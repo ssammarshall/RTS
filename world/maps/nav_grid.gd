@@ -9,6 +9,7 @@ const LOG_SIZE := 512
 
 @export var tile_size: float = 48.0
 @export var carve_height_margin: float = 2.0
+@export var footprint_margin: float = 0.5
 @export var edge_connection_margin: float = 1.5
 @export var query_pad: float = 48.0
 
@@ -255,13 +256,15 @@ func _count_change() -> void:
 	_forgotten = _log_changes[0]
 
 # A Building's solid collision shape as a projected obstruction: [outline, elevation, height], or empty on failure. It
-# isn't a carve, so the bake widens it by the agent radius and paths keep a unit's width from the walls.
+# isn't a carve, so the bake widens it by the agent radius. That alone left paths a median 0.19 m from the walls (0.5 m
+# cells, an outline simplified by up to 0.65 m), so the footprint grows by footprint_margin first.
 func _obstruction(building: Building) -> Array:
 	var points := _collision_world_points(building)
 	if points.size() < 3: return []
 
 	var footprint := _footprint_hull(points)
 	if footprint.size() < 3: return []
+	if footprint_margin > 0.0: footprint = _grown(footprint, footprint_margin)
 
 	var min_y := INF
 	var max_y := -INF
@@ -310,6 +313,13 @@ func _footprint_hull(points: PackedVector3Array) -> PackedVector3Array:
 	for h in hull:
 		outline.append(Vector3(h.x, 0.0, h.y))
 	return outline
+
+func _grown(outline: PackedVector3Array, margin: float) -> PackedVector3Array:
+	var flat := PackedVector2Array()
+	for v in outline: flat.append(Vector2(v.x, v.z))
+	var grown := PackedVector3Array()
+	for p in Geometry2D.offset_polygon(flat, margin, Geometry2D.JOIN_MITER)[0]: grown.append(Vector3(p.x, 0.0, p.y))
+	return grown
 
 func _footprint_aabb(footprint: PackedVector3Array) -> AABB:
 	var min_v := footprint[0]
