@@ -6,11 +6,16 @@ const JOIN_DISTANCE := 3.0
 const ARRIVAL_DEPTH := 0.1 # The arrival point is this far inside the unit's reach rather than on its edge.
 const ARRIVAL_REACHED := 0.5 # A walking unit whose reach never touches the target stops this close to the path's end.
 const ARRIVAL_NEAR := 3.0 # Within this of the arrival point a walking unit checks its reach every tick (it cuts corners).
+const STUCK_TIME := 2.0
+const PROGRESS := 0.5
+const STUCK_TRIES := 3
 
 static var queries := 0
 static var legs := 0
 static var straight_legs := 0 # Legs that ended before their path query ran.
 static var repaths := 0 # After a re-bake.
+static var stuck_repaths := 0
+static var stuck_legs := 0
 
 var unit: Unit
 var target := Vector3.ZERO
@@ -32,6 +37,10 @@ var _jump_tick := 0
 var _arrival_index := -1
 var _arrival_point := Vector3.ZERO
 var _arrival_touches := false # Whether the unit's reach touches the target on the way, at _arrival_point.
+var _progress_index := -1
+var _progress_distance := 0.0
+var _progress_tick := 0
+var _stuck_tries := 0
 
 func _init(owner_unit: Unit) -> void:
 	unit = owner_unit
@@ -58,6 +67,32 @@ func end_pathing() -> void:
 func think() -> void:
 	if not unit.pathing: return
 	if _needs_path or _rebaked(): _request_path()
+	elif unit.detail == Unit.Detail.DORMANT or unit.driven: _progress_index = -1
+	else: _check_progress()
+
+# A walking unit that hasn't come PROGRESS closer to its next point in STUCK_TIME re-paths from where it stands; its
+# leg ends when that has failed STUCK_TRIES times. The next point is measured from the first think on each path.
+func _check_progress() -> void:
+	var heading := is_instance_valid(_reach) and _arrival_index >= 0 and _index >= _arrival_index
+	var next := _arrival_point if heading else _path[mini(_index, _path.size() - 1)]
+	var pos := unit.global_position
+	var distance := Vector2(next.x - pos.x, next.z - pos.z).length()
+	if _progress_index < 0 or _index != _progress_index or distance <= _progress_distance - PROGRESS:
+		if _progress_index >= 0: _stuck_tries = 0
+		_progress_index = _index
+		_progress_distance = distance
+		_progress_tick = Scheduler.tick
+		return
+	if Scheduler.tick - _progress_tick < STUCK_TIME * Engine.physics_ticks_per_second: return
+	if _stuck_tries >= STUCK_TRIES:
+		stuck_legs += 1
+		_finish_leg()
+		return
+	_stuck_tries += 1
+	stuck_repaths += 1
+	_progress_index = -1
+	_route = ""
+	_request_path()
 
 # Whether the map has merged a re-bake of a tile under the path since it was found.
 func _rebaked() -> bool:
@@ -182,6 +217,8 @@ func _start_leg(pos: Vector3, route := "", reach: Building = null) -> void:
 	_query = null
 	_route = route
 	_reach = reach
+	_progress_index = -1
+	_stuck_tries = 0
 	_jump_tick = Scheduler.tick
 	jumped = 0.0 if unit.detail == Unit.Detail.DORMANT else -INF
 	unit.pathing = true
@@ -227,6 +264,7 @@ func _join(shared: RouteCache.Route) -> bool:
 	_index = index
 	_arrival_index = -1
 	_needs_path = false
+	_progress_index = -1
 	_tiles = shared.tiles
 	_change = Map.current.nav_grid.changes
 	return true
@@ -242,6 +280,7 @@ func _take_path(query: PathQuery) -> void:
 	_index = 0
 	_arrival_index = -1
 	_needs_path = false
+	_progress_index = -1
 	_tiles = Map.current.nav_grid.tiles_under(_path)
 	_change = query.change
 
