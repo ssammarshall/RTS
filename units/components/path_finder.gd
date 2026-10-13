@@ -9,6 +9,8 @@ const ARRIVAL_NEAR := 3.0 # Within this of the arrival point a walking unit chec
 const STUCK_TIME := 2.0
 const PROGRESS := 0.5
 const STUCK_TRIES := 3
+const PASSED_NEAR := 3.0
+const BUILDING_GUARD := 4.0
 
 static var queries := 0
 static var legs := 0
@@ -16,6 +18,9 @@ static var straight_legs := 0 # Legs that ended before their path query ran.
 static var repaths := 0 # After a re-bake.
 static var stuck_repaths := 0
 static var stuck_legs := 0
+static var passed_points := 0
+static var guarded_points := 0
+static var _found: Array = []
 
 var unit: Unit
 var target := Vector3.ZERO
@@ -42,6 +47,8 @@ var _progress_index := -1
 var _progress_distance := 0.0
 var _progress_tick := 0
 var _stuck_tries := 0
+var _clear_index := -1
+var _clear := false
 
 func _init(owner_unit: Unit) -> void:
 	unit = owner_unit
@@ -115,7 +122,9 @@ func steer() -> void:
 	while _index < followed:
 		var point := _path[_index]
 		var reached := SPOT_REACHED if not reach_leg and _index == followed - 1 else WAYPOINT_REACHED
-		if Vector2(point.x - pos.x, point.z - pos.z).length_squared() > reached * reached: break
+		var to_point := Vector2(point.x - pos.x, point.z - pos.z)
+		var distance := to_point.length_squared()
+		if distance > reached * reached and (distance > PASSED_NEAR * PASSED_NEAR or not _passed(to_point)): break
 		_index += 1
 	var next: Vector3
 	if reach_leg:
@@ -134,6 +143,30 @@ func steer() -> void:
 	var dir := Vector2(next.x - pos.x, next.z - pos.z).normalized()
 	desired_velocity = Vector3(dir.x, 0.0, dir.y) * unit.current_speed
 	desired_yaw = atan2(-dir.x, -dir.y)
+
+# A unit pushed beside its path, within PASSED_NEAR of a point, has passed it once it's beyond it toward the first point
+# at least WAYPOINT_REACHED further on (paths have duplicate points and tiny jogs), unless the point is near a building:
+# one squeezed between its path and a building before a corner is beyond it too.
+func _passed(to_point: Vector2) -> bool:
+	if _index + 1 >= _path.size(): return false
+	var point := _path[_index]
+	var out := Vector2.ZERO
+	for i in range(_index + 1, _path.size()):
+		out = Vector2(_path[i].x - point.x, _path[i].z - point.z)
+		if out.length_squared() >= WAYPOINT_REACHED * WAYPOINT_REACHED: break
+	if to_point.dot(out) >= 0.0: return false
+	if _clear_index != _index:
+		_clear_index = _index
+		_clear = not _near_building(_path[_index])
+		if not _clear: guarded_points += 1
+	if _clear: passed_points += 1
+	return _clear
+
+static func _near_building(point: Vector3) -> bool:
+	Map.current.building_grid.query_circle(Vector2(point.x, point.z), Building.AREA_BOUND + BUILDING_GUARD, _found)
+	for building: Building in _found:
+		if building.area_distance(point) <= BUILDING_GUARD: return true
+	return false
 
 # Jumps count from `ticks_ago`: a leg a Dormant unit has been walking that long. The leg isn't jumped whole.
 func start_jumping(ticks_ago := 0) -> void:
@@ -216,6 +249,7 @@ func _start_leg(pos: Vector3, route := "", reach: Building = null) -> void:
 	_path = PackedVector3Array([pos])
 	_index = 0
 	_arrival_index = -1
+	_clear_index = -1
 	_query = null
 	_route = route
 	_reach = reach
@@ -266,6 +300,7 @@ func _join(shared: RouteCache.Route) -> bool:
 	_path = route
 	_index = index
 	_arrival_index = -1
+	_clear_index = -1
 	_needs_path = false
 	_progress_index = -1
 	_tiles = shared.tiles
@@ -282,6 +317,7 @@ func _take_path(query: PathQuery) -> void:
 	_path = query.path
 	_index = 0
 	_arrival_index = -1
+	_clear_index = -1
 	_needs_path = false
 	_progress_index = -1
 	_tiles = Map.current.nav_grid.tiles_under(_path)
