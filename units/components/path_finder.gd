@@ -1,6 +1,7 @@
 class_name PathFinder extends RefCounted
 
 const WAYPOINT_REACHED := 1.0
+const SPOT_REACHED := 0.25 # The last point of a leg without a target building.
 const JOIN_DISTANCE := 3.0
 const ARRIVAL_DEPTH := 0.1 # The arrival point is this far inside the unit's reach rather than on its edge.
 const ARRIVAL_REACHED := 0.5 # A walking unit whose reach never touches the target stops this close to the path's end.
@@ -76,7 +77,8 @@ func steer() -> void:
 	var followed := _arrival_index if reach_leg else _path.size()
 	while _index < followed:
 		var point := _path[_index]
-		if Vector2(point.x - pos.x, point.z - pos.z).length_squared() > WAYPOINT_REACHED * WAYPOINT_REACHED: break
+		var reached := SPOT_REACHED if not reach_leg and _index == followed - 1 else WAYPOINT_REACHED
+		if Vector2(point.x - pos.x, point.z - pos.z).length_squared() > reached * reached: break
 		_index += 1
 	var next: Vector3
 	if reach_leg:
