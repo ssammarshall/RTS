@@ -22,6 +22,7 @@ var target := Vector3.ZERO
 var desired_velocity := Vector3.ZERO
 var desired_yaw := 0.0
 var jumped := 0.0 # How far a Dormant unit has jumped along this leg; -INF if it walked part of it.
+var gave_up := false
 
 var _path := PackedVector3Array()
 var _index := 0
@@ -86,6 +87,7 @@ func _check_progress() -> void:
 	if Scheduler.tick - _progress_tick < STUCK_TIME * Engine.physics_ticks_per_second: return
 	if _stuck_tries >= STUCK_TRIES:
 		stuck_legs += 1
+		gave_up = true
 		_finish_leg()
 		return
 	_stuck_tries += 1
@@ -219,6 +221,7 @@ func _start_leg(pos: Vector3, route := "", reach: Building = null) -> void:
 	_reach = reach
 	_progress_index = -1
 	_stuck_tries = 0
+	gave_up = false
 	_jump_tick = Scheduler.tick
 	jumped = 0.0 if unit.detail == Unit.Detail.DORMANT else -INF
 	unit.pathing = true
