@@ -6,12 +6,13 @@ var user: User
 @export var available_units: AvailableUnitsContainer
 @export var select_info: SelectInfoContainer
 @export var building_panel: BuildingPanel
-@export var stock_label: Label
+@export var totals_label: Label
 
 @onready var fps_label = $FPSLabel
 
 var selected_objects: Array[SelectableObject]
 var _shown_stock := PackedInt64Array()
+var _shown_population: Dictionary[Caste, int] = {}
 
 func _ready() -> void:
 	await owner.ready
@@ -39,11 +40,15 @@ func _physics_process(_delta: float) -> void:
 	fps_label.set_text("FPS: %d" % Engine.get_frames_per_second())
 
 func _process(_delta: float) -> void:
-	if not user or not user.faction or user.faction.stock == _shown_stock: return
-	_shown_stock = user.faction.stock
+	if not user or not user.faction: return
+	var faction := user.faction
+	if faction.stock == _shown_stock and faction.population == _shown_population: return
+	_shown_stock = faction.stock
+	_shown_population = faction.population.duplicate()
 	var parts := PackedStringArray()
 	for kind in _shown_stock.size(): parts.append("%s %d" % [StrategicResource.Type.keys()[kind], _shown_stock[kind]])
-	stock_label.text = "    ".join(parts)
+	for caste in _shown_population: parts.append("%s %d" % [caste.title, _shown_population[caste]])
+	totals_label.text = "    ".join(parts)
 
 func _on_clear_all_selected() -> void:
 	for object in selected_objects:

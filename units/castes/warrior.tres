@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="Caste" format=3]
+
+[ext_resource type="Script" path="res://units/caste.gd" id="1_caste"]
+
+[resource]
+script = ExtResource("1_caste")
+title = "Warrior"

@@ -19,9 +19,9 @@ enum Action { SELF_ASSIGN = 1, FIGHT = 2, GIVE_ORDERS = 4, ABILITIES = 8 } # Mov
 @export var crouch_speed := 3.0 # For the third-person controller.
 
 @export_group("Control")
-@export var allowed_jobs: Array[Script] = []
+@export var caste: Caste
 @export_flags("Self-assign jobs", "Fight", "Give orders", "Abilities") var actions := 15
 @export var lowest_detail: Unit.Detail = Unit.Detail.DORMANT # Its units never drop below this simulation detail level.
 
 func allows_job(job: Job) -> bool:
-	return allowed_jobs.has(job.get_script())
+	return caste != null and caste.allows(job)

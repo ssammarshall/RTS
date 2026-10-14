@@ -28,7 +28,11 @@ var body: RigidBody3D # From the Units pool while the unit is Full.
 
 # Set in the inspector for a unit placed in a scene, and by Units.spawn. Change the type with set_type.
 @export var type: UnitType
-@export var faction: Faction
+@export var faction: Faction:
+	set(value):
+		_count_in_faction(-1)
+		faction = value
+		_count_in_faction(1)
 var identity: UnitIdentity # Kept through type and faction changes, cleared on release.
 signal type_changed
 
@@ -90,6 +94,7 @@ func _enter_tree() -> void:
 	think_task = Scheduler.add(think, INF)
 	_snap_to_ground()
 	Units.register(self)
+	_count_in_faction(1)
 	if command or pathing: wake()
 
 func _exit_tree() -> void:
@@ -98,13 +103,16 @@ func _exit_tree() -> void:
 	if body:
 		_detach_body()
 		detail = Detail.REDUCED
+	_count_in_faction(-1)
 	Units.unregister(self)
 
-# The type's look, stats and carry limit; a job the type doesn't allow is dropped. A registered unit also stands at
+# The type's look, stats and carry limit; a job its caste doesn't allow is dropped. A registered unit also stands at
 # its new height, takes a body of its new size, and is kept at or above the type's lowest detail level.
 func set_type(value: UnitType) -> void:
 	var resized := value.radius != radius or value.height != height
+	_count_in_faction(-1)
 	type = value
+	_count_in_faction(1)
 	_applied_type = value
 	current_speed = value.speed
 	turn_speed = value.turn_speed
@@ -124,6 +132,9 @@ func set_type(value: UnitType) -> void:
 			if detail == Detail.FULL: _attach_body()
 		Units.retyped(self)
 	type_changed.emit()
+
+func _count_in_faction(delta: int) -> void:
+	if registry_index >= 0 and faction and type and type.caste: faction.add_population(type.caste, delta)
 
 # The selection ring around the unit's feet.
 func _fit_ring() -> void:

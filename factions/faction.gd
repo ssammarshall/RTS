@@ -7,9 +7,15 @@ class_name Faction extends Resource
 @export var roster: Array[UnitType] = []
 
 var stock := PackedInt64Array()
+var population: Dictionary[Caste, int] = {}
 
 func _init() -> void:
 	stock.resize(StrategicResource.Type.size())
 
 func add_stock(material: int, delta: int) -> void:
 	stock[material] += delta
+
+func add_population(caste: Caste, delta: int) -> void:
+	var count: int = population.get(caste, 0) + delta
+	if count == 0: population.erase(caste)
+	else: population[caste] = count
