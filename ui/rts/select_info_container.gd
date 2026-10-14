@@ -21,8 +21,12 @@ func _process(_delta: float) -> void:
 	if selected_building: display_building_info(selected_building)
 
 func display_building_info(building: Building) -> void:
-	text = building.title
-	
-	var resource: StrategicResource = building.resource
-	if resource:
-		text += "\n" + str(resource.amount) + " / " + str(building.resource_limit)
+	var info := building.type.title
+	var stock := building.stock
+	if stock.capacity > 0:
+		for kind in StrategicResource.Type.values():
+			if stock.allows(kind): info += "\n%s %d" % [StrategicResource.Type.keys()[kind], stock.amount(kind)]
+		info += "\n%d / %d" % [stock.total, stock.capacity]
+	var spawn := building as ResourceSpawn
+	if spawn: info += "\n%s %d" % [StrategicResource.Type.keys()[spawn.resource.type], spawn.resource.amount]
+	text = info

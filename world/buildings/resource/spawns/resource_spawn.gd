@@ -3,6 +3,7 @@ class_name ResourceSpawn extends Building
 signal depleted(spawn: ResourceSpawn)
 signal nearby_buildings_changed(spawn: ResourceSpawn)
 
+@export var resource: StrategicResource
 var nearby_resource_buildings: Array[ResourceBuilding]
 
 func _ready() -> void:
@@ -41,7 +42,7 @@ func remove_nearby_building(building: ResourceBuilding) -> void:
 func extract(amount := 1) -> int:
 	var extracted := clampi(resource.amount, 0, amount)
 	if extracted <= 0: return 0
-	resource.amount -= extracted # eventually update to have more than one type of resource
+	resource.amount -= extracted
 	if resource.amount <= 0: depleted.emit(self) # Fires once, on the crossing to empty.
 	return extracted
 

@@ -31,7 +31,7 @@ func physics_update(user: User, _delta: float) -> void:
 	var actions := PackedStringArray()
 	if not use.is_empty(): actions.append("E: " + use)
 	if not work.is_empty(): actions.append("F: Work here (%s)" % work)
-	user.third_person_hud.set_prompt("%s — %s" % [" · ".join(actions), building.title] if building else "")
+	user.third_person_hud.set_prompt("%s — %s" % [" · ".join(actions), building.type.title] if building else "")
 	user.third_person_hud.set_job("Working: %s — move to take control" % _job_name(unit.current_job) if working else "")
 
 # The AI's own interaction with the building, in place of the unit's job and commands.

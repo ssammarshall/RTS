@@ -82,15 +82,26 @@ font_color = Color(0.783523, 0.783523, 0.783523, 1)
 outline_size = 1
 outline_color = Color(0, 0, 0, 1)
 
-[node name="GUI" type="CanvasLayer" unique_id=350942766 node_paths=PackedStringArray("available_units", "select_info", "building_panel")]
+[node name="GUI" type="CanvasLayer" unique_id=350942766 node_paths=PackedStringArray("available_units", "select_info", "building_panel", "stock_label")]
 script = ExtResource("1_eg5nj")
 available_units = NodePath("AvailableUnits/MarginContainer/available_units")
 select_info = NodePath("SelectInfo")
 building_panel = NodePath("BuildingsPanel")
+stock_label = NodePath("StockLabel")
 
 [node name="FPSLabel" type="Label" parent="." unique_id=1346069019]
 offset_right = 40.0
 offset_bottom = 23.0
+
+[node name="StockLabel" type="Label" parent="." unique_id=1827364519]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -20.0
+offset_right = 20.0
+offset_bottom = 23.0
+grow_horizontal = 2
+horizontal_alignment = 1
 
 [node name="AvailableUnits" type="PanelContainer" parent="." unique_id=1360940973]
 anchors_preset = 7

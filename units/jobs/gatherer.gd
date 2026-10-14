@@ -242,7 +242,7 @@ func find_building_with_space() -> ResourceBuilding:
 	var closest: ResourceBuilding = null
 	var closest_distance: float = INF
 	for building in resource_spawn.nearby_resource_buildings:
-		if building.resource.amount >= building.resource_limit: continue
+		if building.stock.space() == 0: continue
 		var dist := resource_spawn.global_position.distance_squared_to(building.global_position)
 		if dist < closest_distance:
 			closest_distance = dist

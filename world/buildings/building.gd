@@ -5,9 +5,16 @@ signal removed(building: Building)
 const UNIT_REACH_BOUND := 3.0 # More than any unit's reach.
 const AREA_BOUND := 16.0 # More than any building's area reaches from its position.
 
-@export var title: String
-@export var resource: StrategicResource # eventually update to have more than one type of resource
-var resource_limit: int = 1000
+var stock := Stockpile.new()
+@export var type: BuildingType:
+	set(value):
+		type = value
+		stock.allowed = value.stores if value else 0
+		stock.capacity = value.capacity if value else 0
+@export var faction: Faction:
+	set(value):
+		faction = value
+		if grid_handle >= 0: stock.faction = value
 @export var item_data: ItemData
 var job: Job = null
 
@@ -38,12 +45,14 @@ func _enter_tree() -> void:
 	if not map or not map.is_ancestor_of(self): return
 	_map = map
 	grid_handle = map.building_grid.insert(self, Vector2(global_position.x, global_position.z))
+	stock.faction = faction
 	if get_collision_layer_value(Global.COLLISION_LAYER.WORLD): map.nav_grid.add_obstruction(self)
 
 func _exit_tree() -> void:
 	if grid_handle < 0: return
 	_map.building_grid.remove(grid_handle)
 	_map.nav_grid.remove_obstruction(self)
+	stock.faction = null
 	grid_handle = -1
 	_map = null
 

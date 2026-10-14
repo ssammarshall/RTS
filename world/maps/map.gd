@@ -63,13 +63,3 @@ func _on_building_remove_last() -> void:
 		if last_building.construction_complete: return # Cannot remove last on already constructed Building.
 		buildings.remove_at(size - 1)
 		last_building.remove()
-
-func find_buildings(building_type: Variant, _resource: StrategicResource = null) -> Array[Building]:
-	var building_list: Array[Building]
-	for building in buildings:
-		if is_instance_of(building, building_type):
-			if _resource:
-				if building.resource.type == _resource.type: building_list.append(building)
-				else: continue
-			else: building_list.append(building)
-	return building_list
