@@ -31,12 +31,15 @@ var _tps := 60
 var _deadline := 0
 var _over_budget := false
 
-func _ready() -> void:
-	process_physics_priority = -1000
-	_rng.seed = 1
+# The wheel exists before _ready: units placed in the main scene enter the tree before the autoloads are ready.
+func _init() -> void:
 	for i in WHEEL_SIZE:
 		_slot_tasks.append([])
 		_slot_dues.append([])
+
+func _ready() -> void:
+	process_physics_priority = -1000
+	_rng.seed = 1
 
 func _exit_tree() -> void:
 	PathQuery.finish()
