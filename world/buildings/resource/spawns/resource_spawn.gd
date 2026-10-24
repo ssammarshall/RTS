@@ -34,6 +34,14 @@ func has_slot_for(job_template: Job) -> bool:
 	var job_script := job_template.get_script() as Script
 	return nearby_resource_buildings.any(func(building: ResourceBuilding) -> bool: return building.free_slots(job_script) > 0)
 
+# At the nearest building it delivers to that has a worker to free.
+func make_room(job_template: Job) -> bool:
+	var buildings := nearby_resource_buildings.duplicate()
+	buildings.sort_custom(func(a: Building, b: Building) -> bool: return global_position.distance_squared_to(a.global_position) < global_position.distance_squared_to(b.global_position))
+	for building in buildings:
+		if building.make_room(job_template): return true
+	return false
+
 func add_nearby_building(building: ResourceBuilding) -> void:
 	if nearby_resource_buildings.has(building): return
 	nearby_resource_buildings.append(building)

@@ -100,15 +100,28 @@ func remove() -> void:
 	queue_free()
 	_update_workforce()
 
-func assign_worker(unit: Unit) -> void:
+# With `take_over`, a full building frees a worker's place for the unit.
+func assign_worker(unit: Unit, take_over := false) -> void:
 	if construction_complete:
-		give_job(unit)
+		give_job(unit, take_over)
 		return
 	if not pending_workers.has(unit): pending_workers.append(unit)
 	unit.set_command(InteractCommand.new(self))
 
-func give_job(unit: Unit) -> void:
-	if job and unit.type.allows_job(job) and has_slot_for(job): unit.set_job(job.copy())
+func give_job(unit: Unit, take_over := false) -> void:
+	if not job or not unit.type.allows_job(job): return
+	if not has_slot_for(job) and not (take_over and make_room(job) and has_slot_for(job)): return
+	unit.set_job(job.copy())
+
+# Frees the place of the newest worker in the job that the player isn't driving; false if there's none.
+func make_room(job_template: Job) -> bool:
+	var job_script := job_template.get_script() as Script
+	for i in range(workers.size() - 1, -1, -1):
+		var worker := workers[i]
+		if worker.driven or worker.current_job.get_script() != job_script: continue
+		worker.set_job(null)
+		return true
+	return false
 
 func cap(job_script: Script) -> int:
 	return fixed.get(job_script, slots.get(job_script, 0))

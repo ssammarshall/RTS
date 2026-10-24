@@ -49,7 +49,7 @@ func self_assign(user: User) -> void:
 	unit.take_control()
 	unit.driven = false
 	unit.drive = Vector3.ZERO
-	building.assign_worker(unit)
+	building.assign_worker(unit, true)
 
 static func _work_name(unit: Unit, candidate: Building) -> String:
 	if not candidate.job or not unit.type.allows_job(candidate.job): return ""
