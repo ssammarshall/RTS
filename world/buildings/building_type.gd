@@ -6,3 +6,7 @@ class_name BuildingType extends Resource
 @export_group("Storage")
 @export_flags("Food", "Wood", "Gold", "Stone") var stores := 0
 @export var capacity := 0
+
+@export_group("Work")
+@export_range(1, 5) var priority := 3 # 1 is the highest.
+@export var slots: Dictionary[Script, int] = {}

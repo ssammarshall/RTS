@@ -29,6 +29,11 @@ func _exit_tree() -> void:
 			if building is ResourceBuilding: (building as ResourceBuilding).remove_spawn(self)
 	super._exit_tree()
 
+# A gatherer sent here takes a slot at a building it delivers to.
+func has_slot_for(job_template: Job) -> bool:
+	var job_script := job_template.get_script() as Script
+	return nearby_resource_buildings.any(func(building: ResourceBuilding) -> bool: return building.free_slots(job_script) > 0)
+
 func add_nearby_building(building: ResourceBuilding) -> void:
 	if nearby_resource_buildings.has(building): return
 	nearby_resource_buildings.append(building)

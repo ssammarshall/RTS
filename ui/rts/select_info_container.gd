@@ -27,6 +27,9 @@ func display_building_info(building: Building) -> void:
 		for kind in StrategicResource.Type.values():
 			if stock.allows(kind): info += "\n%s %d" % [StrategicResource.Type.keys()[kind], stock.amount(kind)]
 		info += "\n%d / %d" % [stock.total, stock.capacity]
+	if building.job and not building.slots.is_empty():
+		var job_script := building.job.get_script() as Script
+		info += "\nPriority %d\n%s %d / %d" % [building.priority, job_script.get_global_name(), building.filled(job_script), building.cap(job_script)]
 	var spawn := building as ResourceSpawn
 	if spawn: info += "\n%s %d" % [StrategicResource.Type.keys()[spawn.resource.type], spawn.resource.amount]
 	text = info

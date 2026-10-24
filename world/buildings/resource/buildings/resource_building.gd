@@ -46,6 +46,7 @@ func add_spawn(rs: ResourceSpawn) -> void:
 	if nearby_resource_spawns.size() == 1: # The only nearby spawn.
 		var g := job as Gatherer
 		g.resource_spawn = rs
+		_offer_slots()
 
 func remove_spawn(rs: ResourceSpawn) -> void:
 	if not nearby_resource_spawns.has(rs): return
@@ -56,6 +57,10 @@ func remove_spawn(rs: ResourceSpawn) -> void:
 	var g := job as Gatherer
 	if g.resource_spawn == rs:
 		g.resource_spawn = nearby_resource_spawns[0] if not nearby_resource_spawns.is_empty() else null
+
+# Gatherers need a spawn to work.
+func free_slots(job_script: Script) -> int:
+	return super.free_slots(job_script) if not nearby_resource_spawns.is_empty() else 0
 
 func start_construction() -> void:
 	super.start_construction()

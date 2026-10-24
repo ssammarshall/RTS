@@ -3,6 +3,13 @@ class_name Job extends Resource
 # Available Commands.
 var schedule: Array[UnitCommand] = []
 var current_command_index: int = 0
+var workplace: Building
+
+func work_at(unit: Unit, building: Building) -> void:
+	if building == workplace: return
+	if is_instance_valid(workplace): workplace.release_slot(unit, get_script())
+	workplace = building
+	if workplace: workplace.take_slot(unit, get_script())
 
 func start_schedule(_unit: Unit) -> void:
 	current_command_index = 0

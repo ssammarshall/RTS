@@ -1,9 +1,13 @@
 [gd_resource type="Resource" script_class="BuildingType" format=3]
 
 [ext_resource type="Script" path="res://world/buildings/building_type.gd" id="1_type"]
+[ext_resource type="Script" uid="uid://66el7lriyj8x" path="res://units/jobs/gatherer.gd" id="2_gatherer"]
 
 [resource]
 script = ExtResource("1_type")
 title = "Stone Mine"
 stores = 8
 capacity = 1000
+slots = Dictionary[Script, int]({
+ExtResource("2_gatherer"): 50
+})

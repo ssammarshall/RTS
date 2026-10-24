@@ -11,12 +11,27 @@ var stock := Stockpile.new()
 		type = value
 		stock.allowed = value.stores if value else 0
 		stock.capacity = value.capacity if value else 0
+		if value:
+			priority = value.priority
+			slots = value.slots.duplicate()
 @export var faction: Faction:
 	set(value):
 		faction = value
 		if grid_handle >= 0: stock.faction = value
+		_update_workforce()
 @export var item_data: ItemData
 var job: Job = null
+
+# Work.
+var priority := 3:
+	set(value):
+		priority = value
+		if _workforce: _workforce.resort(self)
+var slots: Dictionary[Script, int] = {}
+var fixed: Dictionary[Script, int] = {}
+var workers: Array[Unit] = []
+var _filled: Dictionary[Script, int] = {}
+var _workforce: Workforce
 
 @export_category("RequiredChildren")
 @export var mesh: Node3D
@@ -46,6 +61,7 @@ func _enter_tree() -> void:
 	_map = map
 	grid_handle = map.building_grid.insert(self, Vector2(global_position.x, global_position.z))
 	stock.faction = faction
+	_update_workforce()
 	if get_collision_layer_value(Global.COLLISION_LAYER.WORLD): map.nav_grid.add_obstruction(self)
 
 func _exit_tree() -> void:
@@ -54,6 +70,7 @@ func _exit_tree() -> void:
 	_map.nav_grid.remove_obstruction(self)
 	stock.faction = null
 	grid_handle = -1
+	_update_workforce()
 	_map = null
 
 func _ready() -> void:
@@ -81,6 +98,7 @@ func remove() -> void:
 			unit.set_command(null)
 	pending_workers.clear()
 	queue_free()
+	_update_workforce()
 
 func assign_worker(unit: Unit) -> void:
 	if construction_complete:
@@ -90,7 +108,47 @@ func assign_worker(unit: Unit) -> void:
 	unit.set_command(InteractCommand.new(self))
 
 func give_job(unit: Unit) -> void:
-	if job and unit.type.allows_job(job): unit.set_job(job.copy())
+	if job and unit.type.allows_job(job) and has_slot_for(job): unit.set_job(job.copy())
+
+func cap(job_script: Script) -> int:
+	return fixed.get(job_script, slots.get(job_script, 0))
+
+func filled(job_script: Script) -> int:
+	return _filled.get(job_script, 0)
+
+func free_slots(job_script: Script) -> int:
+	return cap(job_script) - filled(job_script) if construction_complete else 0
+
+func has_slot_for(job_template: Job) -> bool:
+	return free_slots(job_template.get_script()) > 0
+
+func take_slot(unit: Unit, job_script: Script) -> void:
+	workers.append(unit)
+	_filled[job_script] = filled(job_script) + 1
+
+func release_slot(unit: Unit, job_script: Script) -> void:
+	workers.erase(unit)
+	_filled[job_script] = filled(job_script) - 1
+	_offer_slots()
+
+# A count below 0 hands the job back to auto-sort.
+func set_fixed(job_script: Script, count: int) -> void:
+	if count < 0: fixed.erase(job_script)
+	else: fixed[job_script] = mini(count, slots.get(job_script, 0))
+	for i in range(workers.size() - 1, -1, -1):
+		if filled(job_script) <= cap(job_script): break
+		if workers[i].current_job.get_script() == job_script: workers[i].set_job(null)
+	_offer_slots()
+
+func _offer_slots() -> void:
+	if _workforce: _workforce.wake()
+
+func _update_workforce() -> void:
+	var joined := faction.workforce if faction and job and grid_handle >= 0 and construction_complete and not slots.is_empty() and not is_queued_for_deletion() else null
+	if joined == _workforce: return
+	if _workforce: _workforce.remove_building(self)
+	_workforce = joined
+	if _workforce: _workforce.add_building(self)
 
 func select(value: bool) -> void:
 	selectable_object.is_selected = value
@@ -208,6 +266,7 @@ func start_construction() -> void:
 	set_building_collision_layer(Global.COLLISION_LAYER.WORLD, true) # Allow Building to interact with world.
 	construction_complete = true
 	if _map: _map.nav_grid.add_obstruction(self)
+	_update_workforce()
 	SignalBus.building_constructed.emit(self)
 
 	for unit in pending_workers:

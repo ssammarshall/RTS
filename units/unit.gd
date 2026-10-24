@@ -31,13 +31,16 @@ var body: RigidBody3D # From the Units pool while the unit is Full.
 @export var faction: Faction:
 	set(value):
 		_count_in_faction(-1)
+		if faction: faction.workforce.set_idle(self, false)
 		faction = value
 		_count_in_faction(1)
+		_update_idle()
 var identity: UnitIdentity # Kept through type and faction changes, cleared on release.
 signal type_changed
 
 # Jobs.
 var current_job: Job
+var held_by_player := false
 
 # Selection.
 signal selected(value: bool)
@@ -95,6 +98,7 @@ func _enter_tree() -> void:
 	_snap_to_ground()
 	Units.register(self)
 	_count_in_faction(1)
+	_update_idle()
 	if command or pathing: wake()
 
 func _exit_tree() -> void:
@@ -105,6 +109,7 @@ func _exit_tree() -> void:
 		detail = Detail.REDUCED
 	_count_in_faction(-1)
 	Units.unregister(self)
+	_update_idle()
 
 # The type's look, stats and carry limit; a job its caste doesn't allow is dropped. A registered unit also stands at
 # its new height, takes a body of its new size, and is kept at or above the type's lowest detail level.
@@ -125,6 +130,7 @@ func set_type(value: UnitType) -> void:
 	model.material_override = value.material
 	if resized: _fit_ring()
 	if current_job and not value.allows_job(current_job): set_job(null)
+	_update_idle()
 	if registry_index >= 0:
 		if resized:
 			if body: _detach_body()
@@ -135,6 +141,9 @@ func set_type(value: UnitType) -> void:
 
 func _count_in_faction(delta: int) -> void:
 	if registry_index >= 0 and faction and type and type.caste: faction.add_population(type.caste, delta)
+
+func _update_idle() -> void:
+	if faction: faction.workforce.set_idle(self, registry_index >= 0 and not current_job and not held_by_player and type and type.caste and not type.caste.jobs.is_empty())
 
 # The selection ring around the unit's feet.
 func _fit_ring() -> void:
@@ -349,6 +358,7 @@ func reset() -> void:
 	drive = Vector3.ZERO
 	_yaw = 0.0
 	identity = null
+	held_by_player = false
 	pinned_detail = Detail.DORMANT
 	select(false)
 	group_num = -1
@@ -357,15 +367,20 @@ func set_group_num(num: int) -> void:
 	group_num = num
 
 func set_job(job: Job) -> void:
-	if current_job and current_job != job: current_job.teardown(self)
+	if current_job and current_job != job:
+		current_job.teardown(self)
+		current_job.work_at(self, null)
 	current_job = job
+	if job: held_by_player = false
 	if current_job: current_job.start_schedule(self)
+	_update_idle()
 
 func clear_commands() -> void:
 	command_queue.clear()
 	set_command(null)
 
 func take_control() -> void:
+	held_by_player = true
 	set_job(null)
 	clear_commands()
 

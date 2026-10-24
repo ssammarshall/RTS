@@ -78,6 +78,7 @@ func select_derived() -> void:
 				resource_spawn = spawn
 	elif resource_spawn and not resource_building:
 		for building in resource_spawn.nearby_resource_buildings:
+			if not _can_work_at(building): continue
 			var dist := resource_spawn.global_position.distance_squared_to(building.global_position)
 			if dist < closest_distance:
 				closest_distance = dist
@@ -173,6 +174,7 @@ func _connect(unit: Unit) -> void:
 
 	_connected_building = resource_building
 	_connected_spawn = resource_spawn
+	work_at(unit, resource_building)
 
 func _disconnect() -> void:
 	if _connected_building:
@@ -242,12 +244,15 @@ func find_building_with_space() -> ResourceBuilding:
 	var closest: ResourceBuilding = null
 	var closest_distance: float = INF
 	for building in resource_spawn.nearby_resource_buildings:
-		if building.stock.space() == 0: continue
+		if building.stock.space() == 0 or not _can_work_at(building): continue
 		var dist := resource_spawn.global_position.distance_squared_to(building.global_position)
 		if dist < closest_distance:
 			closest_distance = dist
 			closest = building
 	return closest
+
+func _can_work_at(building: Building) -> bool:
+	return building == workplace or building.free_slots(get_script()) > 0
 
 func _on_capacity_available(_building: ResourceBuilding) -> void:
 	if _waiting: _request(Replan.CAPACITY_AVAILABLE)
