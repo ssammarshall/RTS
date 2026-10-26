@@ -56,9 +56,12 @@ static func _ranks_before(a: Building, b: Building) -> bool:
 func _think(_delta: float) -> void:
 	if not auto_sort: return
 	var deadline := Time.get_ticks_usec() + BUDGET_USEC
-	var open: Array[Building] = _buildings.filter(func(building: Building) -> bool: return building.free_slots(building.job.get_script()) > 0)
+	var open: Array[Building] = _buildings.filter(func(building: Building) -> bool: return building.free_slots(building.work_job().get_script()) > 0)
 	var spots := PackedVector2Array()
-	for building in open: spots.append(Vector2(building.global_position.x, building.global_position.z))
+	var jobs: Array[Job] = []
+	for building in open:
+		spots.append(Vector2(building.global_position.x, building.global_position.z))
+		jobs.append(building.work_job())
 	var i := _idle.size() - 1
 	while i >= 0 and not open.is_empty():
 		if Time.get_ticks_usec() >= deadline:
@@ -67,13 +70,13 @@ func _think(_delta: float) -> void:
 		var unit := _idle[i]
 		i -= 1
 		if unit.driven: continue
-		var building := _best_for(unit, open, spots)
-		if building: building.give_job(unit)
+		var building := _best_for(unit, open, spots, jobs)
+		if building: building.assign_worker(unit)
 	_steal(deadline)
 
 # The nearest building with a slot the unit may take, at the highest priority that has one. Only a building nearer
 # than the best so far is checked for a slot.
-func _best_for(unit: Unit, open: Array[Building], spots: PackedVector2Array) -> Building:
+func _best_for(unit: Unit, open: Array[Building], spots: PackedVector2Array, jobs: Array[Job]) -> Building:
 	var best: Building = null
 	var best_distance := INF
 	var pos := Vector2(unit.global_position.x, unit.global_position.z)
@@ -82,7 +85,7 @@ func _best_for(unit: Unit, open: Array[Building], spots: PackedVector2Array) -> 
 		if best and building.priority > best.priority: break
 		var distance := pos.distance_squared_to(spots[b])
 		if distance >= best_distance: continue
-		if building.free_slots(building.job.get_script()) <= 0 or not unit.type.allows_job(building.job): continue
+		if building.free_slots(jobs[b].get_script()) <= 0 or not unit.type.allows_job(jobs[b]): continue
 		best = building
 		best_distance = distance
 	return best
@@ -91,7 +94,7 @@ func _steal(deadline: int) -> void:
 	var delay := roundi(STEAL_DELAY * Engine.physics_ticks_per_second)
 	var next := -1
 	for building in _buildings:
-		var job_script := building.job.get_script() as Script
+		var job_script := building.work_job().get_script() as Script
 		if building.free_slots(job_script) <= 0 or building.fixed.has(job_script):
 			_waiting.erase(building)
 			continue
@@ -105,7 +108,7 @@ func _steal(deadline: int) -> void:
 				return
 			var worker := _donor_worker(building)
 			if not worker: break
-			building.give_job(worker)
+			building.assign_worker(worker)
 			if not worker.current_job or worker.current_job.workplace != building: break
 		if building.free_slots(job_script) <= 0: _waiting.erase(building)
 	if next >= 0 and not _task.is_scheduled(): Scheduler.schedule_in(_task, float(next - Scheduler.tick) / Engine.physics_ticks_per_second)
@@ -117,6 +120,6 @@ func _donor_worker(building: Building) -> Unit:
 		if donor.priority <= building.priority: return null
 		for w in range(donor.workers.size() - 1, -1, -1):
 			var worker := donor.workers[w]
-			if worker.driven or not worker.type.allows_job(building.job) or donor.fixed.has(worker.current_job.get_script()): continue
+			if worker.driven or not worker.type.allows_job(building.work_job()) or donor.fixed.has(worker.current_job.get_script()): continue
 			return worker
 	return null

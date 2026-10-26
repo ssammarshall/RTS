@@ -6,11 +6,14 @@ signal nearby_buildings_changed(spawn: ResourceSpawn)
 @export var resource: StrategicResource
 var nearby_resource_buildings: Array[ResourceBuilding]
 
+# Spawns aren't built; set before the type, which gives a site its cost and builders.
+func _init() -> void:
+	construction_complete = true
+
 func _ready() -> void:
 	super._ready()
 	assert(resource != null)
 	
-	construction_complete = true # ResourceSpawns do not need to be constructed.
 	job = Gatherer.new()
 	var g := job as Gatherer
 	g.anchor = Gatherer.ResourceAnchor.SPAWN

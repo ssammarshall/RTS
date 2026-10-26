@@ -96,7 +96,6 @@ static func _move(unit: Unit, spot: Vector3, shift: bool) -> void:
 static func _work(unit: Unit, target, shift: bool) -> void:
 	if not is_instance_valid(target): return
 	if not shift:
-		if not target.construction_complete: unit.set_job(null) # A built building replaces the job with its own.
 		unit.path_finder.end_pathing()
 		unit.clear_commands()
 	target.assign_worker(unit)

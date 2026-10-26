@@ -76,16 +76,14 @@ func _release() -> void:
 	if _spot >= 0 and is_instance_valid(target): (target as Building).release_spot(_spot)
 	_spot = -1
 
-# `times` interactions at once: gathering takes one resource per interaction; a building is used once.
+# `times` interactions at once: gathering takes one resource per interaction; a building is used once. Sites are
+# built with a BuildCommand.
 func interact(unit: Unit, times := 1) -> void:
 	if target is ResourceSpawn:
 		if (target as ResourceSpawn).gather(unit, times): return
 
 	elif target is Building:
 		var b := target as Building
-		if not b.construction_complete:
-			b.start_construction()
-		else:
-			b.unit_interaction(unit)
+		if b.construction_complete: b.unit_interaction(unit)
 	
 	finished.emit()

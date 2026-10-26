@@ -13,11 +13,8 @@ var stock := Stockpile.new()
 @export var type: BuildingType:
 	set(value):
 		type = value
-		stock.allowed = value.stores if value else 0
-		stock.capacity = value.capacity if value else 0
-		if value:
-			priority = value.priority
-			slots = value.slots.duplicate()
+		if value: priority = value.priority
+		_apply_type()
 @export var faction: Faction:
 	set(value):
 		faction = value
@@ -47,7 +44,11 @@ var _workforce: Workforce
 
 # Construction.
 var construction_complete := false
-var pending_workers: Array[Unit] = []
+var _builder: Builder
+var _builders: Array[Unit] = []
+var _built := 0.0
+var _built_tick := 0
+var _build_task: ThinkTask
 
 # Preview.
 var preview_material := ShaderMaterial.new()
@@ -101,30 +102,31 @@ func unit_interaction(_unit: Unit) -> void:
 	pass
 
 # What `unit` interacting here would do, for the third-person prompt; empty if nothing.
-func interaction_name(_unit: Unit) -> String:
-	return "" if construction_complete else "Build"
+func interaction_name(unit: Unit) -> String:
+	return "Build" if can_build() and unit.type.allows_job(work_job()) else ""
 
 func remove() -> void:
 	removed.emit(self)
-	for unit in pending_workers:
-		if is_instance_valid(unit) and unit.command is InteractCommand and (unit.command as InteractCommand).target == self:
-			unit.set_command(null)
-	pending_workers.clear()
+	if not construction_complete: _dismiss_builders()
+	if _build_task: Scheduler.remove(_build_task)
 	queue_free()
 	_update_workforce()
 
-# With `take_over`, a full building frees a worker's place for the unit.
-func assign_worker(unit: Unit, take_over := false) -> void:
-	if construction_complete:
-		give_job(unit, take_over)
-		return
-	if not pending_workers.has(unit): pending_workers.append(unit)
-	unit.set_command(InteractCommand.new(self))
+# The job this building hands out: building it while it's a site, its own once built.
+func work_job() -> Job:
+	if construction_complete: return job
+	if not _builder:
+		_builder = Builder.new()
+		_builder.site = self
+	return _builder
 
-func give_job(unit: Unit, take_over := false) -> void:
-	if not job or not unit.type.allows_job(job): return
-	if not has_slot_for(job) and not (take_over and make_room(job) and has_slot_for(job)): return
-	unit.set_job(job.copy())
+# With `take_over`, a full building frees a worker's place for the unit.
+func assign_worker(unit: Unit, take_over := false) -> bool:
+	var offered := work_job()
+	if not offered or not unit.type.allows_job(offered): return false
+	if not has_slot_for(offered) and not (take_over and make_room(offered) and has_slot_for(offered)): return false
+	unit.set_job(offered.copy())
+	return true
 
 # Frees the place of the newest worker in the job that the player isn't driving; false if there's none.
 func make_room(job_template: Job) -> bool:
@@ -143,7 +145,7 @@ func filled(job_script: Script) -> int:
 	return _filled.get(job_script, 0)
 
 func free_slots(job_script: Script) -> int:
-	return cap(job_script) - filled(job_script) if construction_complete else 0
+	return cap(job_script) - filled(job_script)
 
 func has_slot_for(job_template: Job) -> bool:
 	return free_slots(job_template.get_script()) > 0
@@ -170,7 +172,7 @@ func _offer_slots() -> void:
 	if _workforce: _workforce.wake()
 
 func _update_workforce() -> void:
-	var joined := faction.workforce if faction and job and grid_handle >= 0 and construction_complete and not slots.is_empty() and not is_queued_for_deletion() else null
+	var joined := faction.workforce if faction and work_job() and grid_handle >= 0 and not slots.is_empty() and not is_queued_for_deletion() else null
 	if joined == _workforce: return
 	if _workforce: _workforce.remove_building(self)
 	_workforce = joined
@@ -361,16 +363,89 @@ func set_building_collision_layer(layer: int, value: bool) -> void:
 func set_preview_color(color: Color) -> void:
 	preview_mesh.set_instance_shader_parameter("instance_color", color)
 
-func start_construction() -> void:
-	display_building_preview(false) # Show Building.
-	set_building_collision_layer(Global.COLLISION_LAYER.WORLD, true) # Allow Building to interact with world.
+# A site's storage and slots are its cost and its builders; a built building's are its own.
+func _apply_type() -> void:
+	if not type:
+		stock.allowed = 0
+		stock.capacity = 0
+		return
+	stock.allowed = type.stores if construction_complete else type.cost_flags()
+	stock.capacity = type.capacity if construction_complete else type.cost_total()
+	slots = (type.slots if construction_complete else type.site_slots).duplicate()
+
+# Up to `count` of `material` toward the site's cost; returns how much it took.
+func deliver(material: StrategicResource.Type, count: int) -> int:
+	if construction_complete: return 0
+	_settle()
+	var added := stock.add(material, mini(count, type.cost.get(material, 0) - stock.amount(material)))
+	_plan_build()
+	return added
+
+func add_builder(unit: Unit) -> void:
+	_settle()
+	_builders.append(unit)
+	_plan_build()
+
+func remove_builder(unit: Unit) -> void:
+	_settle()
+	_builders.erase(unit)
+	_plan_build()
+
+func build_progress() -> float:
+	return 1.0 if construction_complete else _built_by(Scheduler.tick) / type.build_seconds
+
+# Whether what's been delivered allows more building than is done.
+func can_build() -> bool:
+	return not construction_complete and _built_by(Scheduler.tick) < _buildable()
+
+func _built_by(tick: int) -> float:
+	return minf(_built + _builders.size() * float(tick - _built_tick) / Engine.physics_ticks_per_second, _buildable())
+
+# A site's capacity is its whole cost.
+func _buildable() -> float:
+	return type.build_seconds if stock.total >= stock.capacity else type.build_seconds * stock.total / stock.capacity
+
+func _settle() -> void:
+	if construction_complete: return
+	_built = _built_by(Scheduler.tick)
+	_built_tick = Scheduler.tick
+
+# Thinks again when the builders here will have built all that's delivered; finishes once it's all built.
+func _plan_build() -> void:
+	if construction_complete: return
+	if _built >= type.build_seconds:
+		complete_construction()
+		return
+	var left := _buildable() - _built
+	if _builders.is_empty() or left <= 0.0:
+		if _build_task: Scheduler.schedule_in(_build_task, INF)
+		return
+	if not _build_task: _build_task = Scheduler.add(_on_build_think, INF)
+	Scheduler.schedule_in(_build_task, left / _builders.size())
+
+func _on_build_think(_delta: float) -> void:
+	_settle()
+	_plan_build()
+
+# Built now, using up the cost delivered.
+func complete_construction() -> void:
+	if construction_complete: return
+	for material in type.cost: stock.take(material, type.cost[material])
 	construction_complete = true
+	_apply_type()
+	if _build_task:
+		Scheduler.remove(_build_task)
+		_build_task = null
+	display_building_preview(false)
+	set_building_collision_layer(Global.COLLISION_LAYER.WORLD, true)
 	if _map: _map.nav_grid.add_obstruction(self)
 	_update_workforce()
+	_offer_slots()
 	SignalBus.building_constructed.emit(self)
+	_dismiss_builders()
 
-	for unit in pending_workers:
-		if not is_instance_valid(unit): continue
-		if unit.command is InteractCommand and (unit.command as InteractCommand).target == self:
-			give_job(unit)
-	pending_workers.clear()
+# Once built, builders take its job where they may and there's a slot. The rest, and anyone else building here, stop.
+func _dismiss_builders() -> void:
+	for unit in workers.duplicate():
+		if not construction_complete or not assign_worker(unit): unit.set_job(null)
+	for unit in _builders.duplicate(): unit.set_command(null)

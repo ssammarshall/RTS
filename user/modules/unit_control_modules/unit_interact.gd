@@ -40,7 +40,8 @@ func interact(user: User) -> void:
 	if not unit or use.is_empty(): return
 	unit.take_control()
 	unit.driven = true
-	unit.set_command(InteractCommand.new(building))
+	var command := InteractCommand.new(building) if building.construction_complete else BuildCommand.new(building)
+	unit.set_command(command)
 
 # The building's job, as an RTS right-click gives it; the AI drives the unit from here.
 func self_assign(user: User) -> void:
@@ -52,9 +53,10 @@ func self_assign(user: User) -> void:
 	building.assign_worker(unit, true)
 
 static func _work_name(unit: Unit, candidate: Building) -> String:
-	if not candidate.job or not unit.type.allows_job(candidate.job): return ""
+	var job := candidate.work_job()
+	if not job or not unit.type.allows_job(job): return ""
 	if (unit.type.actions & UnitType.Action.SELF_ASSIGN) == 0: return ""
-	return _job_name(candidate.job)
+	return _job_name(job)
 
 static func _job_name(job: Job) -> String:
 	return (job.get_script() as Script).get_global_name()

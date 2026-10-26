@@ -60,10 +60,11 @@ func remove_spawn(rs: ResourceSpawn) -> void:
 
 # Gatherers need a spawn to work.
 func free_slots(job_script: Script) -> int:
-	return super.free_slots(job_script) if not nearby_resource_spawns.is_empty() else 0
+	return 0 if nearby_resource_spawns.is_empty() and job_script == job.get_script() else super.free_slots(job_script)
 
-func start_construction() -> void:
-	super.start_construction()
+func complete_construction() -> void:
+	if construction_complete: return
+	super.complete_construction()
 	for spawn in nearby_resource_spawns:
 		spawn.add_nearby_building(self)
 
@@ -82,7 +83,7 @@ func take(material: StrategicResource.Type, count: int) -> int:
 	return taken
 
 func interaction_name(unit: Unit) -> String:
-	if not construction_complete: return "Build"
+	if not construction_complete: return super.interaction_name(unit)
 	var carried := unit.inventory.resource
 	if carried and carried.amount > 0 and stock.allows(carried.type) and stock.space() > 0: return "Deposit"
 	if get_item_type() != ItemData.Type.NONE and not unit.inventory.has_item(get_item_type()):
