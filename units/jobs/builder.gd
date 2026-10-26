@@ -26,6 +26,9 @@ func copy() -> Builder:
 	builder.building = building
 	return builder
 
+func _again(unit: Unit, source: Building) -> bool:
+	return not building.can_build() and super._again(unit, source)
+
 func _plan(unit: Unit) -> UnitCommand:
 	var load := unit.inventory.resource
 	if _amount == 0 and _serves() and building.can_build() and not (load and load.amount > 0 and building.need_of(load.type) > 0):

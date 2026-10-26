@@ -3,6 +3,10 @@ class_name Hauler extends Job
 # board lets it take. The load is reserved at the source and expected at the building until it's handed over. With
 # nothing to fetch it stands and waits to be woken by the board or the building.
 
+# Coarse trips: a Dormant hauler that has jumped both legs of a trip whole makes the next trips from the same source with
+# a HaulTripCommand.
+static var coarse_trips := true
+
 var building: Building
 var queued := 0 # Materials whose queue on the board holds this job.
 
@@ -13,18 +17,49 @@ var _source: Building
 var _loaded := false
 var _waiting := false
 var _replan := false
+var _leg: HaulCommand
+var _in_full := false
+var _steady := false
+var _source_leg := -1.0
+var _source_spot := Vector3.ZERO
 
 func start_schedule(unit: Unit) -> void:
 	super.start_schedule(unit)
 	_unit = unit
+	_steady = false
+	_source_leg = -1.0
 	if not _serves():
 		unit.set_job(null)
 		return
 	work_at(unit, building)
 	unit.set_command(_plan(unit))
 
-func next_command(_previous: UnitCommand = null) -> UnitCommand:
-	return _plan(_unit)
+# The next leg. A Dormant hauler leaving its building, after jumping both legs of a trip whole with its load picked up
+# and handed over in full, makes the next trips from the same source coarsely. The leg to the source only counts from
+# the building.
+func next_command(previous: UnitCommand = null) -> UnitCommand:
+	var ended := _leg if previous == _leg else null
+	var regular := ended != null and _in_full and _unit.detail == Unit.Detail.DORMANT
+	var leg := _unit.path_finder.jumped if regular else -INF
+	_unit.path_finder.jumped = 0.0 # A command that starts at its target walks no leg.
+	var source := _source
+	var command := _plan(_unit)
+	if ended and ended.target != building: # Leaving the source.
+		_source_leg = leg if _steady else -1.0
+		_source_spot = _unit.global_position
+		_steady = false
+		return command
+	var source_leg := _source_leg
+	_source_leg = -1.0
+	_steady = regular and leg >= 0.0 and command == _leg and not _loaded
+	if _steady and source_leg >= 0.0 and _source == source and coarse_trips:
+		var to_source := _walk_ticks(source_leg)
+		return HaulTripCommand.new(self, to_source + _walk_ticks(leg), to_source, _source_spot)
+	return command
+
+# Ticks a walking or jumping unit takes for a leg of `length`; it arrives on the first tick it's there by.
+func _walk_ticks(length: float) -> int:
+	return ceili(length / _unit.current_speed * Engine.physics_ticks_per_second)
 
 func think(unit: Unit, _delta: float) -> void:
 	if not _replan: return
@@ -46,6 +81,7 @@ func arrived(unit: Unit, at: Building) -> void:
 		unit.inventory.swap_resource_type(_material)
 		unit.inventory.resource.amount += got
 		if got < _amount: building.unexpect(_material, _amount - got)
+		_in_full = got == _amount
 		_amount = got
 		_loaded = got > 0
 	elif at == building and _loaded:
@@ -57,8 +93,30 @@ func arrived(unit: Unit, at: Building) -> void:
 		if count > 0: load.amount -= count
 		var given := building.deliver(_material, count, expected)
 		if count > given: load.amount += count - given
+		_in_full = given == expected and count == expected
 
-func teardown(_unit_param: Unit) -> void:
+# A coarse trip: the reserved load picked up and handed over at once, and the next one reserved. False unless it all
+# went in full and the next load is from the same source.
+func make_trip(unit: Unit) -> bool:
+	var source := _source
+	if not _serves() or not is_instance_valid(source): return false
+	arrived(unit, source)
+	var picked_up := _in_full
+	arrived(unit, building)
+	return picked_up and _in_full and _again(unit, source)
+
+# A trip stopped past the source: the load is picked up there. False unless in full.
+func reach_source(unit: Unit) -> bool:
+	if not is_instance_valid(_source): return false
+	arrived(unit, _source)
+	return _in_full
+
+func _again(unit: Unit, source: Building) -> bool:
+	return _serves() and _reserve(unit) and _source == source
+
+func teardown(unit: Unit) -> void:
+	var trip := unit.command as HaulTripCommand
+	if trip and trip.job == self: trip.stop(unit)
 	_release()
 	_waiting = false
 	_replan = false
@@ -85,12 +143,17 @@ func _plan(unit: Unit) -> UnitCommand:
 			_source = null
 			building.expect(_material, _amount)
 	if _amount > 0:
-		if _loaded: return HaulCommand.new(self, building, _source)
-		if is_instance_valid(_source): return HaulCommand.new(self, _source, building)
+		if _loaded: return _haul(building, _source)
+		if is_instance_valid(_source): return _haul(_source, building)
 		_release()
-	if _reserve(unit): return HaulCommand.new(self, _source, building)
+	if _reserve(unit): return _haul(_source, building)
 	_waiting = true
 	return WaitForCapacityCommand.new()
+
+func _haul(to: Building, from: Building) -> HaulCommand:
+	_leg = HaulCommand.new(self, to, from)
+	_in_full = false
+	return _leg
 
 # A load of the needed material whose nearest stock is nearest, reserved there and expected at the building.
 func _reserve(unit: Unit) -> bool:
