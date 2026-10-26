@@ -4,6 +4,10 @@ signal removed(building: Building)
 
 const UNIT_REACH_BOUND := 3.0 # More than any unit's reach.
 const AREA_BOUND := 16.0 # More than any building's area reaches from its position.
+const SPOT_GAP := 1.2 # Two capsule radii plus the separation gap.
+const SPOT_REACH := 1.2 # A unit arrives within 0.25 m of its spot, inside a capsule's 1.5 m reach.
+const SPOT_SNAP := 0.5 # A spot further than this from the navmesh is blocked, and one moved out of SPOT_REACH too.
+const CLAIM_COST := 2.4 # Metres each claim already on a spot adds to it.
 
 var stock := Stockpile.new()
 @export var type: BuildingType:
@@ -53,6 +57,14 @@ var _map: Map
 var _reach_inverse: Transform3D # Placed buildings don't move, so the area's frame is cached on first use.
 var _reach_half := Vector2.ZERO
 
+# Work spots: the outline is found once, and whether each spot is on the navmesh again after a re-bake under them.
+var _outline := PackedVector3Array()
+var _spots := PackedVector3Array()
+var _spot_open := PackedByteArray()
+var _spot_claims := PackedInt32Array()
+var _spots_tiles := Rect2i()
+var _spots_change := -1
+
 static var _found: Array = []
 
 func _enter_tree() -> void:
@@ -71,6 +83,7 @@ func _exit_tree() -> void:
 	stock.faction = null
 	grid_handle = -1
 	_update_workforce()
+	RouteCache.forget(self)
 	_map = null
 
 func _ready() -> void:
@@ -218,6 +231,80 @@ func reach_along(a: Vector3, b: Vector3, radius: float) -> float:
 	for corner in [h, -h, Vector2(h.x, -h.y), Vector2(-h.x, h.y)]:
 		enter = minf(enter, _circle_entry(p - corner, d, radius))
 	return enter if is_finite(enter) else -1.0
+
+# The open spot cheapest for a unit at `from`: its distance plus CLAIM_COST for each claim on it. -1 if there's none.
+func claim_spot(from: Vector3) -> int:
+	if not _check_spots(): return -1
+	var pos := Vector2(from.x, from.z)
+	var best := -1
+	var best_cost := INF
+	for i in _spots.size():
+		if _spot_open[i] == 0: continue
+		var cost := pos.distance_to(Vector2(_spots[i].x, _spots[i].z)) + CLAIM_COST * _spot_claims[i]
+		if cost < best_cost:
+			best_cost = cost
+			best = i
+	if best >= 0: _spot_claims[best] += 1
+	return best
+
+func release_spot(index: int) -> void:
+	_spot_claims[index] -= 1
+
+func spot_position(index: int) -> Vector3:
+	return _spots[index]
+
+func _check_spots() -> bool:
+	if not _map or not _cache_reach(): return false
+	var grid := _map.nav_grid
+	if _outline.is_empty():
+		_outline = _reach_outline()
+		_spots = _outline.duplicate()
+		_spot_open.resize(_outline.size())
+		_spot_claims.resize(_outline.size())
+		_spots_tiles = grid.tiles_under(_outline)
+	elif _spots_change >= 0 and not grid.changed_since(_spots_tiles, _spots_change):
+		_spots_change = grid.changes
+		return true
+	_spots_change = grid.changes
+	var regions := grid.regions_around(global_position)
+	for i in _outline.size():
+		var on := NavGrid.closest_on(regions, _outline[i])
+		_spots[i] = on
+		var moved := Vector2(on.x - _outline[i].x, on.z - _outline[i].z).length()
+		_spot_open[i] = 1 if moved <= SPOT_SNAP and area_distance(on) <= SPOT_REACH + 0.05 else 0
+	return true
+
+# Points SPOT_GAP apart around the area's box grown by SPOT_REACH, on the ground.
+func _reach_outline() -> PackedVector3Array:
+	var h := _reach_half
+	var r := SPOT_REACH
+	var corners := [Vector2(h.x, h.y), Vector2(-h.x, h.y), Vector2(-h.x, -h.y), Vector2(h.x, -h.y)]
+	var sides := [h.y * 2.0, h.x * 2.0, h.y * 2.0, h.x * 2.0]
+	var length := (h.x + h.y) * 4.0 + TAU * r
+	var count := maxi(floori(length / SPOT_GAP), 1)
+	var step := length / count
+	var area := _reach_inverse.affine_inverse()
+	var heightmap := _map.get_heightmap()
+	var points := PackedVector3Array()
+	for n in count:
+		var s := n * step
+		var local := Vector2.ZERO
+		for side in 4:
+			var angle := side * PI * 0.5
+			var start: Vector2 = corners[(side + 3) % 4] + Vector2.from_angle(angle) * r
+			var along := Vector2.from_angle(angle + PI * 0.5)
+			if s <= sides[side]:
+				local = start + along * s
+				break
+			s -= sides[side]
+			if s <= PI * 0.5 * r:
+				local = corners[side] + Vector2.from_angle(angle + s / r) * r
+				break
+			s -= PI * 0.5 * r
+		var point := area * Vector3(local.x, 0.0, local.y)
+		point.y = heightmap.height_at(point.x, point.z) if heightmap else global_position.y
+		points.append(point)
+	return points
 
 func _cache_reach() -> bool:
 	if _reach_half != Vector2.ZERO: return true
