@@ -20,6 +20,7 @@ var stock := Stockpile.new()
 		faction = value
 		if grid_handle >= 0: stock.faction = value
 		_update_workforce()
+		_update_board()
 @export var item_data: ItemData
 var job: Job = null
 
@@ -28,11 +29,22 @@ var priority := 3:
 	set(value):
 		priority = value
 		if _workforce: _workforce.resort(self)
+		_update_board()
 var slots: Dictionary[Script, int] = {}
 var fixed: Dictionary[Script, int] = {}
 var workers: Array[Unit] = []
+var _jobs: Array[Job] = []
 var _filled: Dictionary[Script, int] = {}
 var _workforce: Workforce
+
+# Hauling: what it may give, stock promised to haulers and loads on their way, and what it posted on its faction's board.
+var gives := 0
+var _reserved := _per_material()
+var _incoming := _per_material()
+var _board: Logistics
+var _posted_spare := _per_material()
+var _posted_need := _per_material()
+var _posted_priority := 0
 
 @export_category("RequiredChildren")
 @export var mesh: Node3D
@@ -44,7 +56,7 @@ var _workforce: Workforce
 
 # Construction.
 var construction_complete := false
-var _builder: Builder
+var cancelled := false
 var _builders: Array[Unit] = []
 var _built := 0.0
 var _built_tick := 0
@@ -74,7 +86,9 @@ func _enter_tree() -> void:
 	_map = map
 	grid_handle = map.building_grid.insert(self, Vector2(global_position.x, global_position.z))
 	stock.faction = faction
+	stock.changed = _on_stock_changed
 	_update_workforce()
+	_update_board()
 	if get_collision_layer_value(Global.COLLISION_LAYER.WORLD): map.nav_grid.add_obstruction(self)
 
 func _exit_tree() -> void:
@@ -84,6 +98,7 @@ func _exit_tree() -> void:
 	stock.faction = null
 	grid_handle = -1
 	_update_workforce()
+	_update_board()
 	RouteCache.forget(self)
 	_map = null
 
@@ -103,7 +118,10 @@ func unit_interaction(_unit: Unit) -> void:
 
 # What `unit` interacting here would do, for the third-person prompt; empty if nothing.
 func interaction_name(unit: Unit) -> String:
-	return "Build" if can_build() and unit.type.allows_job(work_job()) else ""
+	if not can_build(): return ""
+	for offered in _jobs:
+		if offered is Builder and unit.type.allows_job(offered): return "Build"
+	return ""
 
 func remove() -> void:
 	removed.emit(self)
@@ -112,17 +130,30 @@ func remove() -> void:
 	queue_free()
 	_update_workforce()
 
-# The job this building hands out: building it while it's a site, its own once built.
-func work_job() -> Job:
-	if construction_complete: return job
-	if not _builder:
-		_builder = Builder.new()
-		_builder.site = self
-	return _builder
+# The jobs it hands out: a site's builders and haulers, or a built building's own job.
+func jobs() -> Array[Job]:
+	return _jobs
+
+# The job to hand out next: the one with the most free slots, of those `unit` may take if it's given.
+func work_job(unit: Unit = null) -> Job:
+	var best: Job = null
+	var best_free := -(1 << 30)
+	for offered in _jobs:
+		if unit and not unit.type.allows_job(offered): continue
+		var free := free_slots(offered.get_script())
+		if free > best_free:
+			best = offered
+			best_free = free
+	return best
+
+func has_free_slot() -> bool:
+	for offered in _jobs:
+		if free_slots(offered.get_script()) > 0: return true
+	return false
 
 # With `take_over`, a full building frees a worker's place for the unit.
 func assign_worker(unit: Unit, take_over := false) -> bool:
-	var offered := work_job()
+	var offered := work_job(unit)
 	if not offered or not unit.type.allows_job(offered): return false
 	if not has_slot_for(offered) and not (take_over and make_room(offered) and has_slot_for(offered)): return false
 	unit.set_job(offered.copy())
@@ -172,7 +203,7 @@ func _offer_slots() -> void:
 	if _workforce: _workforce.wake()
 
 func _update_workforce() -> void:
-	var joined := faction.workforce if faction and work_job() and grid_handle >= 0 and not slots.is_empty() and not is_queued_for_deletion() else null
+	var joined := faction.workforce if faction and not _jobs.is_empty() and grid_handle >= 0 and not slots.is_empty() and not is_queued_for_deletion() else null
 	if joined == _workforce: return
 	if _workforce: _workforce.remove_building(self)
 	_workforce = joined
@@ -363,8 +394,9 @@ func set_building_collision_layer(layer: int, value: bool) -> void:
 func set_preview_color(color: Color) -> void:
 	preview_mesh.set_instance_shader_parameter("instance_color", color)
 
-# A site's storage and slots are its cost and its builders; a built building's are its own.
+# A site's storage, slots and jobs are its cost, its builders and haulers; a built building's are its own.
 func _apply_type() -> void:
+	_jobs.clear()
 	if not type:
 		stock.allowed = 0
 		stock.capacity = 0
@@ -372,14 +404,122 @@ func _apply_type() -> void:
 	stock.allowed = type.stores if construction_complete else type.cost_flags()
 	stock.capacity = type.capacity if construction_complete else type.cost_total()
 	slots = (type.slots if construction_complete else type.site_slots).duplicate()
+	gives = type.gives if construction_complete else 0
+	if construction_complete:
+		if job: _jobs.append(job)
+	else:
+		for job_script: Script in type.site_slots:
+			var hauler: Hauler = job_script.new()
+			hauler.building = self
+			_jobs.append(hauler)
+	_update_board()
 
-# Up to `count` of `material` toward the site's cost; returns how much it took.
-func deliver(material: StrategicResource.Type, count: int) -> int:
-	if construction_complete: return 0
+# Up to `count` of `material` toward the site's cost, of which `expected` was on its way; returns how much it took.
+func deliver(material: StrategicResource.Type, count: int, expected := 0) -> int:
+	_incoming[material] -= expected
+	if construction_complete or cancelled:
+		_post(material)
+		return 0
 	_settle()
 	var added := stock.add(material, mini(count, type.cost.get(material, 0) - stock.amount(material)))
+	if added == 0: _post(material)
 	_plan_build()
+	if added > 0: _wake_workers()
 	return added
+
+# What it may give of `material`: its stock less what's promised to haulers.
+func spare_of(material: int) -> int:
+	return stock.amount(material) - _reserved[material] if gives & (1 << material) else 0
+
+# What a site still needs of `material`, less what's on its way.
+func need_of(material: int) -> int:
+	if construction_complete or cancelled or not type: return 0
+	return maxi(type.cost.get(material, 0) - stock.amount(material) - _incoming[material], 0)
+
+func reserve(material: int, count: int) -> void:
+	_reserved[material] += count
+	_post(material)
+
+func unreserve(material: int, count: int) -> void:
+	_reserved[material] -= count
+	_post(material)
+
+func expect(material: int, count: int) -> void:
+	_incoming[material] += count
+	_post(material)
+
+func unexpect(material: int, count: int) -> void:
+	_incoming[material] -= count
+	_post(material)
+
+# Hands a hauler the stock reserved for it; returns how much there was.
+func pick_up(material: int, count: int) -> int:
+	_reserved[material] -= count
+	var taken := take(material, count)
+	if taken == 0: _post(material)
+	return taken
+
+func take(material: StrategicResource.Type, count: int) -> int:
+	return stock.take(material, count)
+
+func board() -> Logistics:
+	return _board
+
+# A site with deliveries is left where it is as a pile that haulers empty; one without goes.
+func cancel() -> void:
+	if construction_complete or cancelled: return
+	if stock.total == 0:
+		remove()
+		return
+	cancelled = true
+	_dismiss_builders()
+	if _build_task:
+		Scheduler.remove(_build_task)
+		_build_task = null
+	gives = (1 << StrategicResource.Type.size()) - 1
+	slots.clear()
+	_jobs.clear()
+	_update_workforce()
+	_update_board()
+
+func _on_stock_changed(material: int) -> void:
+	_post(material)
+	if cancelled and stock.total == 0: remove()
+
+# Moves what it posts to the board it's on now, at its priority now.
+func _update_board() -> void:
+	var on: Logistics = faction.logistics if faction and grid_handle >= 0 and not is_queued_for_deletion() else null
+	if on != _board or priority != _posted_priority:
+		if _board:
+			for material in _posted_spare.size():
+				_board.post(self, material, 0, -_posted_spare[material], -_posted_need[material], _posted_priority)
+		_posted_spare.fill(0)
+		_posted_need.fill(0)
+		_board = on
+		_posted_priority = priority
+	for material in _posted_spare.size(): _post(material)
+
+func _post(material: int) -> void:
+	if not _board: return
+	var spare := spare_of(material)
+	var need := need_of(material)
+	var spare_delta := spare - _posted_spare[material]
+	var need_delta := need - _posted_need[material]
+	if spare_delta == 0 and need_delta == 0: return
+	_posted_spare[material] = spare
+	_posted_need[material] = need
+	_board.post(self, material, spare, spare_delta, need_delta, priority)
+	if need_delta > 0: _wake_workers()
+
+func _wake_workers() -> void:
+	for worker in workers:
+		var hauler := worker.current_job as Hauler
+		if hauler: hauler.wake_up()
+
+static func _per_material() -> PackedInt32Array:
+	var counts := PackedInt32Array()
+	counts.resize(StrategicResource.Type.size())
+	return counts
 
 func add_builder(unit: Unit) -> void:
 	_settle()
@@ -396,7 +536,7 @@ func build_progress() -> float:
 
 # Whether what's been delivered allows more building than is done.
 func can_build() -> bool:
-	return not construction_complete and _built_by(Scheduler.tick) < _buildable()
+	return not construction_complete and not cancelled and _built_by(Scheduler.tick) < _buildable()
 
 func _built_by(tick: int) -> float:
 	return minf(_built + _builders.size() * float(tick - _built_tick) / Engine.physics_ticks_per_second, _buildable())
@@ -419,6 +559,9 @@ func _plan_build() -> void:
 	var left := _buildable() - _built
 	if _builders.is_empty() or left <= 0.0:
 		if _build_task: Scheduler.schedule_in(_build_task, INF)
+		for unit in _builders:
+			var builder := unit.current_job as Builder
+			if builder: builder.stop_building()
 		return
 	if not _build_task: _build_task = Scheduler.add(_on_build_think, INF)
 	Scheduler.schedule_in(_build_task, left / _builders.size())
@@ -429,9 +572,9 @@ func _on_build_think(_delta: float) -> void:
 
 # Built now, using up the cost delivered.
 func complete_construction() -> void:
-	if construction_complete: return
-	for material in type.cost: stock.take(material, type.cost[material])
+	if construction_complete or cancelled: return
 	construction_complete = true
+	for material in type.cost: stock.take(material, type.cost[material])
 	_apply_type()
 	if _build_task:
 		Scheduler.remove(_build_task)

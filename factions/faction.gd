@@ -9,6 +9,7 @@ class_name Faction extends Resource
 var stock := PackedInt64Array()
 var population: Dictionary[Caste, int] = {}
 var workforce := Workforce.new()
+var logistics := Logistics.new()
 
 func _init() -> void:
 	stock.resize(StrategicResource.Type.size())

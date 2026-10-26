@@ -23,7 +23,7 @@ func _process(_delta: float) -> void:
 func display_building_info(building: Building) -> void:
 	var info := building.type.title
 	var stock := building.stock
-	var site := not building.construction_complete
+	var site := not building.construction_complete and not building.cancelled
 	if site: info += "\nBuilt %d%%" % floori(building.build_progress() * 100.0)
 	if stock.capacity > 0:
 		for kind in StrategicResource.Type.values():
@@ -31,10 +31,12 @@ func display_building_info(building: Building) -> void:
 			info += "\n%s %d" % [StrategicResource.Type.keys()[kind], stock.amount(kind)]
 			if site: info += " / %d" % building.type.cost[kind]
 		if not site: info += "\n%d / %d" % [stock.total, stock.capacity]
-	var job := building.work_job()
-	if job and not building.slots.is_empty():
-		var job_script := job.get_script() as Script
-		info += "\nPriority %d\n%s %d / %d" % [building.priority, job_script.get_global_name(), building.filled(job_script), building.cap(job_script)]
+	if building.cancelled: info += "\nAbandoned"
+	if not building.jobs().is_empty() and not building.slots.is_empty():
+		info += "\nPriority %d" % building.priority
+		for job in building.jobs():
+			var job_script := job.get_script() as Script
+			info += "\n%s %d / %d" % [job_script.get_global_name(), building.filled(job_script), building.cap(job_script)]
 	var spawn := building as ResourceSpawn
 	if spawn: info += "\n%s %d" % [StrategicResource.Type.keys()[spawn.resource.type], spawn.resource.amount]
 	text = info

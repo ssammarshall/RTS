@@ -4,6 +4,7 @@ class_name Stockpile extends RefCounted
 var allowed := 0
 var capacity := 0
 var total := 0
+var changed: Callable
 var faction: Faction:
 	set(value):
 		for material in _amounts.size():
@@ -41,3 +42,4 @@ func _change(material: StrategicResource.Type, delta: int) -> void:
 	_amounts[material] += delta
 	total += delta
 	if faction: faction.add_stock(material, delta)
+	if changed.is_valid(): changed.call(material)

@@ -3,8 +3,9 @@
 [ext_resource type="Script" path="res://units/caste.gd" id="1_caste"]
 [ext_resource type="Script" uid="uid://66el7lriyj8x" path="res://units/jobs/gatherer.gd" id="2_gatherer"]
 [ext_resource type="Script" path="res://units/jobs/builder.gd" id="3_builder"]
+[ext_resource type="Script" path="res://units/jobs/hauler.gd" id="4_hauler"]
 
 [resource]
 script = ExtResource("1_caste")
 title = "Slave"
-jobs = Array[Script]([ExtResource("2_gatherer"), ExtResource("3_builder")])
+jobs = Array[Script]([ExtResource("2_gatherer"), ExtResource("3_builder"), ExtResource("4_hauler")])

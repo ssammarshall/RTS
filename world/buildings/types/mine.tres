@@ -3,12 +3,14 @@
 [ext_resource type="Script" path="res://world/buildings/building_type.gd" id="1_type"]
 [ext_resource type="Script" uid="uid://66el7lriyj8x" path="res://units/jobs/gatherer.gd" id="2_gatherer"]
 [ext_resource type="Script" path="res://units/jobs/builder.gd" id="3_builder"]
+[ext_resource type="Script" path="res://units/jobs/hauler.gd" id="4_hauler"]
 
 [resource]
 script = ExtResource("1_type")
 title = "Stone Mine"
 stores = 8
 capacity = 1000
+gives = 8
 slots = Dictionary[Script, int]({
 ExtResource("2_gatherer"): 50
 })
@@ -17,5 +19,6 @@ cost = Dictionary[int, int]({
 3: 100
 })
 site_slots = Dictionary[Script, int]({
-ExtResource("3_builder"): 10
+ExtResource("3_builder"): 10,
+ExtResource("4_hauler"): 10
 })

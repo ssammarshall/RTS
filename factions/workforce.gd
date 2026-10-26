@@ -56,12 +56,12 @@ static func _ranks_before(a: Building, b: Building) -> bool:
 func _think(_delta: float) -> void:
 	if not auto_sort: return
 	var deadline := Time.get_ticks_usec() + BUDGET_USEC
-	var open: Array[Building] = _buildings.filter(func(building: Building) -> bool: return building.free_slots(building.work_job().get_script()) > 0)
+	var open: Array[Building] = _buildings.filter(func(building: Building) -> bool: return building.has_free_slot())
 	var spots := PackedVector2Array()
-	var jobs: Array[Job] = []
+	var jobs: Array[Array] = []
 	for building in open:
 		spots.append(Vector2(building.global_position.x, building.global_position.z))
-		jobs.append(building.work_job())
+		jobs.append(building.jobs())
 	var i := _idle.size() - 1
 	while i >= 0 and not open.is_empty():
 		if Time.get_ticks_usec() >= deadline:
@@ -76,7 +76,7 @@ func _think(_delta: float) -> void:
 
 # The nearest building with a slot the unit may take, at the highest priority that has one. Only a building nearer
 # than the best so far is checked for a slot.
-func _best_for(unit: Unit, open: Array[Building], spots: PackedVector2Array, jobs: Array[Job]) -> Building:
+func _best_for(unit: Unit, open: Array[Building], spots: PackedVector2Array, jobs: Array[Array]) -> Building:
 	var best: Building = null
 	var best_distance := INF
 	var pos := Vector2(unit.global_position.x, unit.global_position.z)
@@ -85,10 +85,15 @@ func _best_for(unit: Unit, open: Array[Building], spots: PackedVector2Array, job
 		if best and building.priority > best.priority: break
 		var distance := pos.distance_squared_to(spots[b])
 		if distance >= best_distance: continue
-		if building.free_slots(jobs[b].get_script()) <= 0 or not unit.type.allows_job(jobs[b]): continue
+		if not _takes(building, jobs[b], unit): continue
 		best = building
 		best_distance = distance
 	return best
+
+static func _takes(building: Building, jobs: Array, unit: Unit) -> bool:
+	for job: Job in jobs:
+		if building.free_slots(job.get_script()) > 0 and unit.type.allows_job(job): return true
+	return false
 
 func _steal(deadline: int) -> void:
 	var delay := roundi(STEAL_DELAY * Engine.physics_ticks_per_second)

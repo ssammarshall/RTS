@@ -1,24 +1,34 @@
-class_name Builder extends Job
-# Raises its site: stands at a work spot there, adding its share while the site has delivered materials to build with.
+class_name Builder extends Hauler
+# Raises its site while what's delivered allows: stands at a work spot there, adding its share. With nothing to build
+# it hauls for the site.
 
-var site: Building
-
-func start_schedule(unit: Unit) -> void:
-	super.start_schedule(unit)
-	if not is_instance_valid(site) or site.construction_complete:
-		unit.set_job(null)
+# The site woke it: what it was building is built.
+func think(unit: Unit, delta: float) -> void:
+	if _replan and unit.command is BuildCommand:
+		_replan = false
+		unit.set_command(_plan(unit))
 		return
-	schedule.clear()
-	schedule.append(BuildCommand.new(site))
-	work_at(unit, site)
-	unit.set_command(get_current_command())
+	super.think(unit, delta)
+
+func stop_building() -> void:
+	if _replan or not _unit: return
+	_replan = true
+	_unit.wake()
 
 # A builder whose job ends without a new one would otherwise stand building.
 func teardown(unit: Unit) -> void:
 	var command := unit.command as BuildCommand
-	if command and command.target == site: command.stop(unit)
+	if command and command.target == building: command.stop(unit)
+	super.teardown(unit)
 
 func copy() -> Builder:
 	var builder := Builder.new()
-	builder.site = site
+	builder.building = building
 	return builder
+
+func _plan(unit: Unit) -> UnitCommand:
+	var load := unit.inventory.resource
+	if _amount == 0 and _serves() and building.can_build() and not (load and load.amount > 0 and building.need_of(load.type) > 0):
+		_waiting = false
+		return BuildCommand.new(building)
+	return super._plan(unit)
