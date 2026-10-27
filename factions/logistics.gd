@@ -12,7 +12,7 @@ var _free := PackedInt64Array()
 var _unmet := PackedInt64Array() # By material * PRIORITIES + priority - 1, as are the queues.
 var _queues: Array[Array] = []
 var _heads := PackedInt32Array()
-var _queued := 0
+var _queued := PackedInt32Array()
 var _dirty := 0
 var _task: ThinkTask
 
@@ -22,6 +22,7 @@ func _init() -> void:
 		_suppliers.append([])
 		_supplier_index.append({})
 	_free.resize(materials)
+	_queued.resize(materials)
 	_unmet.resize(materials * PRIORITIES)
 	for i in materials * PRIORITIES: _queues.append([])
 	_heads.resize(materials * PRIORITIES)
@@ -40,8 +41,9 @@ func post(building: Building, material: int, spare: int, spare_delta: int, need_
 		if last != building:
 			_suppliers[material][index] = last
 			_supplier_index[material][last] = index
-	_dirty |= 1 << material
-	if _queued > 0: Scheduler.wake(_task)
+	if _queued[material] > 0:
+		_dirty |= 1 << material
+		Scheduler.wake(_task)
 
 # What a building at `priority` may take of `material`: the spare stock less what higher priorities still need.
 func available(material: int, priority: int) -> int:
@@ -68,8 +70,20 @@ func wait(job: Hauler, material: int, priority: int) -> void:
 	if job.queued & bit: return
 	job.queued |= bit
 	_queues[material * PRIORITIES + priority - 1].append(job)
-	_queued += 1
+	_queued[material] += 1
 	if not _task: _task = Scheduler.add(_think, INF)
+
+# A job that ended leaves the queues it's in.
+func forget(job: Job) -> void:
+	for material in _free.size():
+		if job.queued & (1 << material) == 0: continue
+		for q in range(material * PRIORITIES, (material + 1) * PRIORITIES):
+			var at := _queues[q].find(job, _heads[q])
+			if at >= 0:
+				_queues[q].remove_at(at)
+				_queued[material] -= 1
+				break
+	job.queued = 0
 
 # For each material that changed, wakes the waiting haulers each priority's share of it can serve, highest first.
 func _think(_delta: float) -> void:
@@ -92,7 +106,7 @@ func _wake(material: int, p: int, count: int) -> void:
 		var job: Hauler = queue[head]
 		queue[head] = null
 		head += 1
-		_queued -= 1
+		_queued[material] -= 1
 		job.queued &= ~bit
 		if job.wake_up(): count -= 1
 	if head >= queue.size():

@@ -37,8 +37,10 @@ var _jobs: Array[Job] = []
 var _filled: Dictionary[Script, int] = {}
 var _workforce: Workforce
 
-# Hauling: what it may give, stock promised to haulers and loads on their way, and what it posted on its faction's board.
+# Hauling: what it may give, stock promised to haulers and loads on their way, its workers waiting for a load, and what it
+# posted on its faction's board.
 var gives := 0
+var waiting_workers := 0
 var _reserved := _per_material()
 var _incoming := _per_material()
 var _board: Logistics
@@ -512,6 +514,7 @@ func _post(material: int) -> void:
 	if need_delta > 0: _wake_workers()
 
 func _wake_workers() -> void:
+	if waiting_workers == 0: return
 	for worker in workers:
 		var hauler := worker.current_job as Hauler
 		if hauler: hauler.wake_up()

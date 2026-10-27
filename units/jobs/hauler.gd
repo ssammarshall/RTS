@@ -17,6 +17,7 @@ var _source: Building
 var _loaded := false
 var _waiting := false
 var _replan := false
+var _queued_on: Logistics
 var _leg: HaulCommand
 var _in_full := false
 var _steady := false
@@ -85,14 +86,14 @@ func arrived(unit: Unit, at: Building) -> void:
 		_amount = got
 		_loaded = got > 0
 	elif at == building and _loaded:
-		var load := unit.inventory.resource
+		var unit_load := unit.inventory.resource
 		var expected := _amount
 		_amount = 0
 		_loaded = false
-		var count := load.amount if load and load.type == _material else 0
-		if count > 0: load.amount -= count
+		var count := unit_load.amount if unit_load and unit_load.type == _material else 0
+		if count > 0: unit_load.amount -= count
 		var given := building.deliver(_material, count, expected)
-		if count > given: load.amount += count - given
+		if count > given: unit_load.amount += count - given
 		_in_full = given == expected and count == expected
 
 # A coarse trip: the reserved load picked up and handed over at once, and the next one reserved. False unless it all
@@ -118,7 +119,8 @@ func teardown(unit: Unit) -> void:
 	var trip := unit.command as HaulTripCommand
 	if trip and trip.job == self: trip.stop(unit)
 	_release()
-	_waiting = false
+	if queued and _queued_on: _queued_on.forget(self)
+	_wait(false)
 	_replan = false
 	_unit = null
 
@@ -132,7 +134,7 @@ func _serves() -> bool:
 
 # The leg the load is on, or a new load; a load carried from before is delivered first if the building needs it.
 func _plan(unit: Unit) -> UnitCommand:
-	_waiting = false
+	_wait(false)
 	if not _serves(): return WaitForCapacityCommand.new()
 	var load := unit.inventory.resource
 	if _amount == 0 and load and load.amount > 0:
@@ -147,8 +149,13 @@ func _plan(unit: Unit) -> UnitCommand:
 		if is_instance_valid(_source): return _haul(_source, building)
 		_release()
 	if _reserve(unit): return _haul(_source, building)
-	_waiting = true
+	_wait(true)
 	return WaitForCapacityCommand.new()
+
+func _wait(value: bool) -> void:
+	if value == _waiting: return
+	_waiting = value
+	if is_instance_valid(building): building.waiting_workers += 1 if value else -1
 
 func _haul(to: Building, from: Building) -> HaulCommand:
 	_leg = HaulCommand.new(self, to, from)
@@ -166,6 +173,7 @@ func _reserve(unit: Unit) -> bool:
 		if building.need_of(material) <= 0: continue
 		var source := board.nearest_source(material, at, building.priority, building)
 		if not source:
+			_queued_on = board
 			board.wait(self, material, building.priority)
 			continue
 		var distance := at.distance_squared_to(source.global_position)
