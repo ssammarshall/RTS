@@ -59,6 +59,12 @@ func _ready() -> void:
 	
 	Input.set_mouse_mode(Input.MOUSE_MODE_CONFINED)
 
+# Right-click in build mode cancels over the GUI too, before the GUI takes it.
+func _input(event: InputEvent) -> void:
+	if current_mode == MODE.RTS and rts_controller.current_mode == RTSController.MODE.BUILD and event.is_action_pressed("RMB"):
+		rts_controller.handle_input(event)
+		get_viewport().set_input_as_handled()
+
 func _unhandled_input(event: InputEvent) -> void:
 	match current_mode:
 		MODE.RTS:

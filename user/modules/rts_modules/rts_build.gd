@@ -1,7 +1,6 @@
 class_name RTSBuild extends UserModule
 
 var building: Building
-var overlapping_bodies: Array[Node3D]
 var can_place_building := false
 var can_rotate_building := false
 var was_placement_cancelled := false
@@ -9,13 +8,14 @@ var was_placement_cancelled := false
 func _init() -> void:
 	SignalBus.start_building_placement.connect(Callable(_on_start_building_placement))
 
+# Picking a building while placing another swaps the preview.
 func _on_start_building_placement(user: User, bldg: Building) -> void:
+	_discard()
+	can_rotate_building = false
+	was_placement_cancelled = false
 	building = bldg
 	building.faction = user.faction
 	building.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF # The preview follows the mouse every frame.
-	
-	building.building_area.area_entered.connect(Callable(_on_area_entered))
-	building.building_area.area_exited.connect(Callable(_on_area_exited))
 	
 	user.get_tree().get_root().add_child(building)
 	building.display_building_preview(true)
@@ -28,8 +28,7 @@ func start_build(_user: User) -> void:
 	SignalBus.set_build_mode.emit(true)
 
 func stop_build(_user: User) -> void:
-	if building:
-		building.queue_free()
+	_discard()
 	SignalBus.set_build_mode.emit(false)
 
 func update(user: User, _delta: float) -> void:
@@ -46,31 +45,22 @@ func update(user: User, _delta: float) -> void:
 	
 	building.global_position = pos
 
-# Add body to overlapping_bodies array.
-func _on_area_entered(body: Node3D) -> void:
-	if not building: return
-	if body != building:
-		overlapping_bodies.append(body)
-
-# Remove body in overlapping_bodies array.
-func _on_area_exited(body: Node3D) -> void:
-	if overlapping_bodies.has(body):
-		overlapping_bodies.erase(body)
-
 func cancel_building_placement() -> void:
 	if can_rotate_building:
 		was_placement_cancelled = true
 		can_rotate_building = false
-	elif building:
-		building.queue_free()
-		building = null
+	else: _discard()
+
+func _discard() -> void:
+	if building: building.queue_free()
+	building = null
 
 func check_building_placement(user: User) -> bool:
 	if not building: return false
 	
 	building.set_preview_color(Global.RED_TRANSPARENT)
 	
-	if overlapping_bodies.size() > 0 or building.units_in_reach(): return false
+	if building.building_area.has_overlapping_areas() or building.units_in_reach(): return false
 	
 	var area_collision := building.building_area_collision_shape
 	var size: Vector3 = area_collision.get_shape().size * 0.5
