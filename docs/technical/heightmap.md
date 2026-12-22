@@ -67,6 +67,7 @@ Measured 2026-10-02 (editor debug build, `map_0`'s terrain: 24,200 triangles abo
 
 - `world/terrain/heightmap.gd`: `Heightmap` (`height_at`, `bounds`, `terrain_faces`, `bake`, `_raster`, `_fill`)
 - `world/maps/map.gd`: `HEIGHTMAP_CELL`, `get_heightmap`, `heightmap_baked`, the worker task
+- `world/terrain/map_0_terrain_collision.res`: `map_0`'s terrain collision, the triangles its heightmap is baked from; its mesh is `map_0_terrain_mesh.res`. Both were moved out of `map_0.tscn` as binary files on 2026-12-21 (3 MB of text in the scene); the heights came out the same
 - `units/unit.gd`: `_act_full`, `_act_reduced`, `_snap_to_ground`
 - Harness: `--test-heightmap` (`benchmarks/stress_heightmap.gd`): load timing and frames (logged on every run), the bake timed on the main thread, accuracy against raycasts, `height_at` against a raycast, and a preview image (`benchmarks/terrain_heightmap_preview.png`, bright is high)
 
