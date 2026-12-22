@@ -14,7 +14,10 @@ func physics_update(user: User, _delta: float) -> void:
 	use = ""
 	work = ""
 	var working := unit != null and unit.current_job != null and not unit.driven
-	if unit and not working and rig.third_person_camera.flight == ThirdPersonCamera.Flight.NONE:
+	if unit and unit.pulling:
+		building = unit.pulling
+		use = "Let go"
+	elif unit and not working and rig.third_person_camera.flight == ThirdPersonCamera.Flight.NONE:
 		var pos := unit.global_position
 		var nearest := INF
 		Map.current.building_grid.query_circle(Vector2(pos.x, pos.z), Building.AREA_BOUND + unit.reach, _found)
@@ -38,6 +41,9 @@ func physics_update(user: User, _delta: float) -> void:
 func interact(user: User) -> void:
 	var unit := user.camera_rig.unit
 	if not unit or use.is_empty(): return
+	if unit.pulling:
+		unit.pulling.let_go()
+		return
 	unit.take_control()
 	unit.driven = true
 	var command := InteractCommand.new(building) if building.construction_complete else BuildCommand.new(building)

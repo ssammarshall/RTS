@@ -14,6 +14,7 @@ enum COLLISION_LAYER {
 # Buildings.
 # Production Buildings.
 const MINE: PackedScene = preload("uid://g4mdodnqw4f5")
+const STORAGE: PackedScene = preload("res://world/buildings/storage/storage.tscn")
 
 # UI.
 const GROUP_CARD: PackedScene = preload("uid://bk2ukam6im5of")

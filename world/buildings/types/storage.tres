@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BuildingType" format=3]
+
+[ext_resource type="Script" path="res://world/buildings/building_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://units/jobs/builder.gd" id="2_builder"]
+[ext_resource type="Script" path="res://units/jobs/hauler.gd" id="3_hauler"]
+
+[resource]
+script = ExtResource("1_type")
+title = "Storage"
+stores = 15
+capacity = 2000
+gives = 15
+storage = true
+slots = Dictionary[Script, int]({
+ExtResource("3_hauler"): 20
+})
+cost = Dictionary[int, int]({
+1: 50,
+3: 50
+})
+build_seconds = 30.0
+site_slots = Dictionary[Script, int]({
+ExtResource("2_builder"): 5,
+ExtResource("3_hauler"): 5
+})

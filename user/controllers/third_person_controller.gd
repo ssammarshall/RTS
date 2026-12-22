@@ -69,5 +69,5 @@ func _drive() -> void:
 	if not unit.driven:
 		unit.take_control()
 		unit.driven = true
-	var speed := unit.type.crouch_speed if crouch else unit.type.run_speed if run else unit.current_speed
+	var speed := (unit.type.crouch_speed if crouch else unit.type.run_speed if run else unit.type.speed) * unit.speed_factor
 	unit.drive = Basis(Vector3.UP, user.rotation.y) * input.normalized() * speed

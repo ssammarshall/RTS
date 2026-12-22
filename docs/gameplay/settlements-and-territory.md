@@ -46,7 +46,7 @@ The game starts with a small **warband** on the move. The ideal start is to find
 ## Implementation notes
 
 - **Phase 5 stand-in:** the map starts with the cart holding wood and stone (amounts as data). ~~It doesn't move or need pulling~~: changed 2026-10-26, it's pulled ([The cart](#the-cart-decided-2026-10-26)). **Built 2026-10-26 (scope 7):** `map_0` starts with a cart by the starting units holding 300 wood and 500 stone in 1,000, with no haulers of its own ([Logistics](../technical/logistics.md#the-cart)).
-- `world/carts/cart.gd` (`Cart`), `cart_type.gd` (`CartType`: the castes that may pull it, `pull_speed`, `hitch`), `cart.tres`, `cart.tscn` (a box placeholder until its model). In code a `Cart` extends `Building` for its stockpile, the board and interaction, but it isn't placed, built or staffed, isn't carved into the navmesh and units don't collide with it. The puller's `Unit.speed_factor` slows it; `Unit.pulling` is its cart.
+- `world/carts/cart.gd` (`Cart`), `cart_type.gd` (`CartType`: the castes that may pull it, `pull_speed`, `hitch`), `cart.tres`, `cart.tscn` (a box placeholder on two back wheels, with handles at its front, until its model). In code a `Cart` extends `Building` for its stockpile, the board and interaction, but it isn't placed, built or staffed, isn't carved into the navmesh and units don't collide with it. The puller's `Unit.speed_factor` slows it; `Unit.pulling` is its cart.
 - Weight and several pullers: `CartType.castes` and `pull_speed` are where the labor rule goes; the cart follows one puller on a fixed shaft (`hitch`).
 
 ## Related

@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://dr5innv7stjn6"]
+
+[ext_resource type="Script" uid="uid://bjnp42etvynyf" path="res://world/buildings/building.gd" id="1_building"]
+[ext_resource type="Resource" path="res://world/buildings/types/storage.tres" id="2_type"]
+[ext_resource type="Script" uid="uid://ba4xrxb1iruiy" path="res://selectable_object.gd" id="3_select"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(8, 4, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_area"]
+size = Vector3(9, 5, 9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
+albedo_color = Color(0.55, 0.47, 0.33, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_storage"]
+material = SubResource("StandardMaterial3D_wall")
+size = Vector3(8, 4, 8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_highlight"]
+size = Vector3(8.2, 4.2, 8.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_highlight"]
+emission_enabled = true
+emission = Color(0.920995, 0.920995, 0.920995, 1)
+
+[node name="Storage" type="StaticBody3D" unique_id=782053982 node_paths=PackedStringArray("mesh", "preview_mesh", "collision_shape", "building_area", "building_area_collision_shape", "selectable_object")]
+script = ExtResource("1_building")
+type = ExtResource("2_type")
+mesh = NodePath("mesh")
+preview_mesh = NodePath("preview")
+collision_shape = NodePath("CollisionShape3D")
+building_area = NodePath("BuildingArea")
+building_area_collision_shape = NodePath("BuildingArea/CollisionShape3D")
+selectable_object = NodePath("selectable object")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1234510876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="BuildingArea" type="Area3D" parent="." unique_id=725402751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BuildingArea" unique_id=940213052]
+shape = SubResource("BoxShape3D_area")
+
+[node name="mesh" type="Node3D" parent="." unique_id=436877311]
+
+[node name="placeholder" type="MeshInstance3D" parent="mesh" unique_id=1513078247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+mesh = SubResource("BoxMesh_storage")
+
+[node name="preview" type="MeshInstance3D" parent="." unique_id=69599035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+visible = false
+mesh = SubResource("BoxMesh_storage")
+
+[node name="selectable object" type="Node3D" parent="." unique_id=231212510 node_paths=PackedStringArray("highlight")]
+script = ExtResource("3_select")
+highlight = NodePath("highlight")
+
+[node name="highlight" type="MeshInstance3D" parent="selectable object" unique_id=1481266010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+visible = false
+mesh = SubResource("BoxMesh_highlight")
+surface_material_override/0 = SubResource("StandardMaterial3D_highlight")

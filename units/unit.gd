@@ -56,6 +56,8 @@ var pathing: bool = false
 
 # From the type, read every tick.
 var current_speed := 10.0
+var speed_factor := 1.0
+var pulling: Cart
 var turn_speed := 10.0
 var height := 2.0
 var radius := 0.5 # Of the body's capsule.
@@ -119,7 +121,7 @@ func set_type(value: UnitType) -> void:
 	type = value
 	_count_in_faction(1)
 	_applied_type = value
-	current_speed = value.speed
+	current_speed = value.speed * speed_factor
 	turn_speed = value.turn_speed
 	height = value.height
 	radius = value.radius
@@ -130,6 +132,7 @@ func set_type(value: UnitType) -> void:
 	model.material_override = value.material
 	if resized: _fit_ring()
 	if current_job and not value.allows_job(current_job): set_job(null)
+	if pulling and not pulling.may_pull(self): pulling.let_go()
 	_update_idle()
 	if registry_index >= 0:
 		if resized:
@@ -346,6 +349,7 @@ func create_unit_card(index: int) -> UnitCard:
 
 # Back to a new unit's state, for reuse through Units.release.
 func reset() -> void:
+	if pulling: pulling.let_go()
 	set_job(null)
 	clear_commands()
 	path_finder.end_pathing()
@@ -366,7 +370,9 @@ func reset() -> void:
 func set_group_num(num: int) -> void:
 	group_num = num
 
+# A unit given a job lets go of the cart it's pulling.
 func set_job(job: Job) -> void:
+	if job and pulling: pulling.let_go()
 	if current_job and current_job != job:
 		current_job.teardown(self)
 		current_job.work_at(self, null)
@@ -374,6 +380,10 @@ func set_job(job: Job) -> void:
 	if job: held_by_player = false
 	if current_job: current_job.start_schedule(self)
 	_update_idle()
+
+func set_speed_factor(value: float) -> void:
+	speed_factor = value
+	if type: current_speed = type.speed * value
 
 func clear_commands() -> void:
 	command_queue.clear()

@@ -1,0 +1,100 @@
+[gd_scene format=3 uid="uid://da23diy0vq6na"]
+
+[ext_resource type="Script" uid="uid://bicdjgwv7x7vt" path="res://world/carts/cart.gd" id="1_cart"]
+[ext_resource type="Resource" path="res://world/carts/cart.tres" id="2_type"]
+[ext_resource type="Script" uid="uid://ba4xrxb1iruiy" path="res://selectable_object.gd" id="3_select"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(2, 1.6, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_area"]
+size = Vector3(2.2, 2, 4.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wood"]
+albedo_color = Color(0.45, 0.3, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_cart"]
+material = SubResource("StandardMaterial3D_wood")
+size = Vector3(2, 1.25, 3.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_handle"]
+material = SubResource("StandardMaterial3D_wood")
+size = Vector3(0.18, 0.18, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wheel"]
+albedo_color = Color(0.25, 0.17, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wheel"]
+material = SubResource("StandardMaterial3D_wheel")
+height = 0.15
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_highlight"]
+size = Vector3(2.1, 1.35, 3.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_highlight"]
+emission_enabled = true
+emission = Color(0.920995, 0.920995, 0.920995, 1)
+
+[node name="Cart" type="StaticBody3D" unique_id=637719205 node_paths=PackedStringArray("mesh", "preview_mesh", "collision_shape", "building_area", "building_area_collision_shape", "selectable_object")]
+collision_layer = 8
+script = ExtResource("1_cart")
+type = ExtResource("2_type")
+mesh = NodePath("mesh")
+preview_mesh = NodePath("preview")
+collision_shape = NodePath("CollisionShape3D")
+building_area = NodePath("BuildingArea")
+building_area_collision_shape = NodePath("BuildingArea/CollisionShape3D")
+selectable_object = NodePath("selectable object")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=143015730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7910156, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="BuildingArea" type="Area3D" parent="." unique_id=1475091232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BuildingArea" unique_id=1751782051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5947876)
+shape = SubResource("BoxShape3D_area")
+
+[node name="mesh" type="Node3D" parent="." unique_id=1614980273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+
+[node name="placeholder" type="MeshInstance3D" parent="mesh" unique_id=1059570493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("BoxMesh_cart")
+
+[node name="handle_l" type="MeshInstance3D" parent="mesh" unique_id=714219974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.2, -2.2)
+mesh = SubResource("BoxMesh_handle")
+
+[node name="handle_r" type="MeshInstance3D" parent="mesh" unique_id=2000055807]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.2, -2.2)
+mesh = SubResource("BoxMesh_handle")
+
+[node name="wheel_l" type="MeshInstance3D" parent="mesh" unique_id=755181847]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -1.1, 0.3, 1.1)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="wheel_r" type="MeshInstance3D" parent="mesh" unique_id=801414421]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 1.1, 0.3, 1.1)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="preview" type="MeshInstance3D" parent="." unique_id=700489797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+visible = false
+mesh = SubResource("BoxMesh_cart")
+
+[node name="selectable object" type="Node3D" parent="." unique_id=1342475012 node_paths=PackedStringArray("highlight")]
+script = ExtResource("3_select")
+highlight = NodePath("highlight")
+
+[node name="highlight" type="MeshInstance3D" parent="selectable object" unique_id=935390295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+visible = false
+mesh = SubResource("BoxMesh_highlight")
+surface_material_override/0 = SubResource("StandardMaterial3D_highlight")

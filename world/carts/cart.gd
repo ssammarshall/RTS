@@ -1,0 +1,69 @@
+class_name Cart extends Building
+# Not a building: an object a unit takes up and pulls behind it, slowed by it. Standing, it's a storage on its
+# faction's board; taken up, it leaves the board, and haulers on their way to it plan again.
+
+@export var starting_stock: Dictionary[StrategicResource.Type, int] = {}
+var puller: Unit
+
+func _init() -> void:
+	construction_complete = true
+
+func _ready() -> void:
+	super._ready()
+	for material in starting_stock: stock.add(material, starting_stock[material])
+	set_physics_process(false)
+
+func may_pull(unit: Unit) -> bool:
+	return unit.type != null and (type as CartType).castes.has(unit.type.caste)
+
+func interaction_name(unit: Unit) -> String:
+	return "Pull" if not puller and may_pull(unit) else ""
+
+# A right-click: its puller lets go; a unit that may pull it walks over and takes it up.
+func assign_worker(unit: Unit, _take_over := false) -> bool:
+	if unit == puller:
+		let_go()
+		return true
+	if puller or not may_pull(unit): return false
+	unit.take_control()
+	unit.set_command(InteractCommand.new(self))
+	return true
+
+func unit_interaction(unit: Unit) -> void:
+	if not puller and may_pull(unit): take_up(unit)
+
+func take_up(unit: Unit) -> void:
+	if unit.pulling: unit.pulling.let_go()
+	puller = unit
+	unit.pulling = self
+	unit.set_speed_factor((type as CartType).pull_speed)
+	_open(false)
+	set_physics_process(true)
+
+func let_go() -> void:
+	if is_instance_valid(puller):
+		puller.pulling = null
+		puller.set_speed_factor(1.0)
+	puller = null
+	set_physics_process(false)
+	moved()
+	_open(true)
+
+func _open(value: bool) -> void:
+	gives = type.gives if value else 0
+	storage = value
+	_update_board()
+
+# On a shaft `hitch` long behind its puller, facing it (the model's front is -Z).
+func _physics_process(_delta: float) -> void:
+	if not is_instance_valid(puller):
+		let_go()
+		return
+	var at := puller.global_position
+	var away := Vector3(global_position.x - at.x, 0.0, global_position.z - at.z)
+	if away.length_squared() < 0.0001: return
+	away = away.normalized()
+	var pos := at + away * (type as CartType).hitch
+	var heightmap := _map.get_heightmap() if _map else null
+	pos.y = heightmap.height_at(pos.x, pos.z) if heightmap else global_position.y
+	global_transform = Transform3D(Basis.looking_at(-away), pos)

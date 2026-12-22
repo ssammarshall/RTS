@@ -37,16 +37,20 @@ var _jobs: Array[Job] = []
 var _filled: Dictionary[Script, int] = {}
 var _workforce: Workforce
 
-# Hauling: what it may give, stock promised to haulers and loads on their way, its workers waiting for a load, and what it
-# posted on its faction's board.
+# Hauling: what it may give, whether it's a built storage, stock promised to haulers and loads on their way, its workers
+# waiting for a load, and what it posted on its faction's board.
 var gives := 0
+var storage := false
 var waiting_workers := 0
 var _reserved := _per_material()
 var _incoming := _per_material()
+var _incoming_total := 0
+var _full := false
 var _board: Logistics
 var _posted_spare := _per_material()
-var _posted_need := _per_material()
+var _posted_unmet := _per_material()
 var _posted_priority := 0
+var _posted_storage := false
 
 @export_category("RequiredChildren")
 @export var mesh: Node3D
@@ -128,6 +132,9 @@ func interaction_name(unit: Unit) -> String:
 func remove() -> void:
 	removed.emit(self)
 	if not construction_complete: _dismiss_builders()
+	else:
+		for unit in workers.duplicate():
+			if unit.current_job is Hauler: unit.set_job(null)
 	if _build_task: Scheduler.remove(_build_task)
 	queue_free()
 	_update_workforce()
@@ -305,8 +312,8 @@ func _check_spots() -> bool:
 	for i in _outline.size():
 		var on := NavGrid.closest_on(regions, _outline[i])
 		_spots[i] = on
-		var moved := Vector2(on.x - _outline[i].x, on.z - _outline[i].z).length()
-		_spot_open[i] = 1 if moved <= SPOT_SNAP and area_distance(on) <= SPOT_REACH + 0.05 else 0
+		var snapped_by := Vector2(on.x - _outline[i].x, on.z - _outline[i].z).length()
+		_spot_open[i] = 1 if snapped_by <= SPOT_SNAP and area_distance(on) <= SPOT_REACH + 0.05 else 0
 	return true
 
 # Points SPOT_GAP apart around the area's box grown by SPOT_REACH, on the ground.
@@ -375,6 +382,14 @@ static func _slab(a: float, b: float, half: float) -> Vector2:
 	var t1 := (half - a) / d
 	return Vector2(maxf(minf(t0, t1), 0.0), minf(maxf(t0, t1), 1.0))
 
+# After it moved (a cart let go): its reach, work spots, routes and place in the map's grid are found again.
+func moved() -> void:
+	_reach_half = Vector2.ZERO
+	_outline.clear()
+	_spots_change = -1
+	RouteCache.forget(self)
+	if grid_handle >= 0: _map.building_grid.move(grid_handle, Vector2(global_position.x, global_position.z))
+
 # The map's other buildings within `radius` of this one, on the ground plane.
 func buildings_near(radius: float) -> Array[Building]:
 	var near: Array[Building] = []
@@ -396,7 +411,8 @@ func set_building_collision_layer(layer: int, value: bool) -> void:
 func set_preview_color(color: Color) -> void:
 	preview_mesh.set_instance_shader_parameter("instance_color", color)
 
-# A site's storage, slots and jobs are its cost, its builders and haulers; a built building's are its own.
+# A site's storage, slots and jobs are its cost, its builders and haulers; a built building's are its own, its haulers
+# made here.
 func _apply_type() -> void:
 	_jobs.clear()
 	if not type:
@@ -407,18 +423,24 @@ func _apply_type() -> void:
 	stock.capacity = type.capacity if construction_complete else type.cost_total()
 	slots = (type.slots if construction_complete else type.site_slots).duplicate()
 	gives = type.gives if construction_complete else 0
-	if construction_complete:
-		if job: _jobs.append(job)
-	else:
-		for job_script: Script in type.site_slots:
-			var hauler: Hauler = job_script.new()
-			hauler.building = self
-			_jobs.append(hauler)
+	storage = construction_complete and type.storage
+	if construction_complete and job: _jobs.append(job)
+	for job_script: Script in slots:
+		if job and job_script == job.get_script(): continue
+		var hauler: Hauler = job_script.new()
+		hauler.building = self
+		_jobs.append(hauler)
 	_update_board()
 
-# Up to `count` of `material` toward the site's cost, of which `expected` was on its way; returns how much it took.
+# Up to `count` of `material` toward the site's cost or into the storage, of which `expected` was on its way; returns how
+# much it took.
 func deliver(material: StrategicResource.Type, count: int, expected := 0) -> int:
 	_incoming[material] -= expected
+	_incoming_total -= expected
+	if storage:
+		var stored := stock.add(material, mini(count, room()))
+		if stored == 0: _post(material)
+		return stored
 	if construction_complete or cancelled:
 		_post(material)
 		return 0
@@ -433,10 +455,15 @@ func deliver(material: StrategicResource.Type, count: int, expected := 0) -> int
 func spare_of(material: int) -> int:
 	return stock.amount(material) - _reserved[material] if gives & (1 << material) else 0
 
-# What a site still needs of `material`, less what's on its way.
+# What its haulers still bring of `material`, less what's on its way: the rest of a site's cost, or a storage's room.
 func need_of(material: int) -> int:
+	if storage: return room() if stock.allows(material) else 0
 	if construction_complete or cancelled or not type: return 0
 	return maxi(type.cost.get(material, 0) - stock.amount(material) - _incoming[material], 0)
+
+# A storage's space less what's on its way.
+func room() -> int:
+	return maxi(stock.capacity - stock.total - _incoming_total, 0)
 
 func reserve(material: int, count: int) -> void:
 	_reserved[material] += count
@@ -448,16 +475,18 @@ func unreserve(material: int, count: int) -> void:
 
 func expect(material: int, count: int) -> void:
 	_incoming[material] += count
+	_incoming_total += count
 	_post(material)
 
 func unexpect(material: int, count: int) -> void:
 	_incoming[material] -= count
+	_incoming_total -= count
 	_post(material)
 
-# Hands a hauler the stock reserved for it; returns how much there was.
+# Hands a hauler the stock reserved for it; returns how much there was. Nothing if it stopped giving (a cart taken up).
 func pick_up(material: int, count: int) -> int:
 	_reserved[material] -= count
-	var taken := take(material, count)
+	var taken := take(material, count) if gives & (1 << material) else 0
 	if taken == 0: _post(material)
 	return taken
 
@@ -488,30 +517,40 @@ func _on_stock_changed(material: int) -> void:
 	_post(material)
 	if cancelled and stock.total == 0: remove()
 
-# Moves what it posts to the board it's on now, at its priority now.
+# Moves what it posts to the board it's on now, at its priority now, as a storage or not.
 func _update_board() -> void:
 	var on: Logistics = faction.logistics if faction and grid_handle >= 0 and not is_queued_for_deletion() else null
-	if on != _board or priority != _posted_priority:
+	if on != _board or priority != _posted_priority or storage != _posted_storage:
 		if _board:
 			for material in _posted_spare.size():
-				_board.post(self, material, 0, -_posted_spare[material], -_posted_need[material], _posted_priority)
+				_board.post(self, material, 0, -_posted_spare[material], -_posted_unmet[material], _posted_priority, not _posted_storage)
 		_posted_spare.fill(0)
-		_posted_need.fill(0)
+		_posted_unmet.fill(0)
 		_board = on
 		_posted_priority = priority
+		_posted_storage = storage
 	for material in _posted_spare.size(): _post(material)
 
+# Its unmet need is what's below its minimum, which lower priorities can't take: all of a site's need. A storage's
+# minimum is 0 and its maximum its capacity (decided 2026-10-26).
 func _post(material: int) -> void:
+	if storage: _check_room()
 	if not _board: return
 	var spare := spare_of(material)
-	var need := need_of(material)
+	var unmet := 0 if storage else need_of(material)
 	var spare_delta := spare - _posted_spare[material]
-	var need_delta := need - _posted_need[material]
-	if spare_delta == 0 and need_delta == 0: return
+	var unmet_delta := unmet - _posted_unmet[material]
+	if spare_delta == 0 and unmet_delta == 0: return
 	_posted_spare[material] = spare
-	_posted_need[material] = need
-	_board.post(self, material, spare, spare_delta, need_delta, priority)
-	if need_delta > 0: _wake_workers()
+	_posted_unmet[material] = unmet
+	_board.post(self, material, spare, spare_delta, unmet_delta, priority, not storage)
+	if unmet_delta > 0: _wake_workers()
+
+# A full storage's haulers wait until there's room again.
+func _check_room() -> void:
+	var full := room() == 0
+	if _full and not full: _wake_workers()
+	_full = full
 
 func _wake_workers() -> void:
 	if waiting_workers == 0: return

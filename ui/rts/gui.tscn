@@ -190,7 +190,7 @@ text = "text: text
 text: text"
 label_settings = SubResource("LabelSettings_tlfhx")
 
-[node name="BuildingsPanel" type="PanelContainer" parent="." unique_id=1106928216 node_paths=PackedStringArray("button")]
+[node name="BuildingsPanel" type="PanelContainer" parent="." unique_id=1106928216 node_paths=PackedStringArray("button", "storage_button")]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -199,6 +199,7 @@ offset_right = 357.0
 grow_vertical = 0
 script = ExtResource("4_p4rjp")
 button = NodePath("MarginContainer/HBoxContainer/Button")
+storage_button = NodePath("MarginContainer/HBoxContainer/StorageButton")
 
 [node name="MarginContainer" type="MarginContainer" parent="BuildingsPanel" unique_id=448624565]
 layout_mode = 2
@@ -215,3 +216,7 @@ size_flags_vertical = 0
 layout_mode = 2
 text = "Mine
 "
+
+[node name="StorageButton" type="Button" parent="BuildingsPanel/MarginContainer/HBoxContainer" unique_id=1873402215]
+layout_mode = 2
+text = "Storage"

@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://ba6ai74copm0v"]
+[gd_scene format=3 uid="uid://ba6ai74copm0v"]
 
 [ext_resource type="PackedScene" uid="uid://c255mfpdlax5t" path="res://user/user.tscn" id="1_02coj"]
 [ext_resource type="Script" uid="uid://bwyunalip7vr0" path="res://world/maps/map.gd" id="1_ui85b"]
@@ -6,10 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://bwl1yw33tcmm4" path="res://units/unit.tscn" id="3_juqk2"]
 [ext_resource type="Texture2D" uid="uid://dc0baus7ni7bp" path="res://world/environments/overcast_soil_puresky_1k.hdr" id="3_u7d17"]
 [ext_resource type="Script" uid="uid://bnxy0ta2hvx1x" path="res://items/strategic_resource.gd" id="4_iucdn"]
-[ext_resource type="Resource" uid="uid://r7fet4hfoufp" path="res://units/types/green_capsule.tres" id="12_gtype"]
-[ext_resource type="Resource" uid="uid://bu2t6xurs6a5b" path="res://units/types/red_capsule.tres" id="13_rtype"]
-[ext_resource type="Resource" uid="uid://575w48agn3pq" path="res://factions/green.tres" id="14_gfact"]
-[ext_resource type="Resource" uid="uid://w1lpudhbjs0o" path="res://factions/red.tres" id="15_rfact"]
 [ext_resource type="Texture2D" uid="uid://bvrbfibd28dwn" path="res://world/terrain/BlendMap.png" id="5_h46m8"]
 [ext_resource type="Shader" uid="uid://de03x0khyw5cw" path="res://world/terrain/texture_blend.gdshader" id="6_pe6vi"]
 [ext_resource type="Texture2D" uid="uid://kbbr4j7wonwj" path="res://world/terrain/grass_rgba.dds" id="7_mth5w"]
@@ -17,7 +13,12 @@
 [ext_resource type="Texture2D" uid="uid://rjmudhwn5ntr" path="res://world/terrain/grass_normal.jpg" id="9_6vstq"]
 [ext_resource type="Texture2D" uid="uid://77wsujm00r4j" path="res://world/terrain/rock_normal.jpg" id="10_r33n0"]
 [ext_resource type="Script" uid="uid://d28xdy05t86pc" path="res://world/maps/nav_grid.gd" id="11_navgr"]
-[ext_resource type="ConcavePolygonShape3D" uid="uid://csspojs3yhfc7" path="res://world/terrain/map_0_terrain_collision.res" id="17_tcoll"]
+[ext_resource type="Resource" uid="uid://r7fet4hfoufp" path="res://units/types/green_capsule.tres" id="12_gtype"]
+[ext_resource type="Resource" uid="uid://bu2t6xurs6a5b" path="res://units/types/red_capsule.tres" id="13_rtype"]
+[ext_resource type="Resource" uid="uid://575w48agn3pq" path="res://factions/green.tres" id="14_gfact"]
+[ext_resource type="Resource" uid="uid://w1lpudhbjs0o" path="res://factions/red.tres" id="15_rfact"]
+[ext_resource type="PackedScene" uid="uid://da23diy0vq6na" path="res://world/carts/cart.tscn" id="16_cart"]
+[ext_resource type="Shape3D" uid="uid://csspojs3yhfc7" path="res://world/terrain/map_0_terrain_collision.res" id="17_tcoll"]
 [ext_resource type="ArrayMesh" uid="uid://djmu7vwkxu7v8" path="res://world/terrain/map_0_terrain_mesh.res" id="18_tmesh"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_8ome4"]
@@ -39,6 +40,12 @@ fog_enabled = true
 fog_sun_scatter = 1.0
 fog_density = 0.002
 fog_sky_affect = 0.1
+
+[sub_resource type="Resource" id="Resource_30qru"]
+resource_local_to_scene = true
+script = ExtResource("4_iucdn")
+type = 3
+amount = 1000
 
 [sub_resource type="Resource" id="Resource_86875"]
 script = ExtResource("4_iucdn")
@@ -225,6 +232,7 @@ environment = SubResource("Environment_pebsn")
 
 [node name="stone" parent="Terrain" unique_id=1662919658 instance=ExtResource("2_0krni")]
 transform = Transform3D(0.412023, 0, -0.911173, 0, 1, 0, 0.911173, 0, 0.412023, 174.653, 1, -206.286)
+resource = SubResource("Resource_30qru")
 
 [node name="stone2" parent="Terrain" unique_id=1174612256 instance=ExtResource("2_0krni")]
 transform = Transform3D(0.750722, 0, 0.660618, 0, 1, 0, -0.660618, 0, 0.750722, 171.197, 1, -198.104)
@@ -277,3 +285,11 @@ faction = ExtResource("15_rfact")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, -14)
 type = ExtResource("13_rtype")
 faction = ExtResource("15_rfact")
+
+[node name="Cart" parent="." unique_id=1730493317 instance=ExtResource("16_cart")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 198, 0, -195)
+starting_stock = Dictionary[int, int]({
+1: 300,
+3: 500
+})
+faction = ExtResource("14_gfact")

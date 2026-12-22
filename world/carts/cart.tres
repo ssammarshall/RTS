@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CartType" format=3]
+
+[ext_resource type="Script" path="res://world/carts/cart_type.gd" id="1_type"]
+[ext_resource type="Script" path="res://units/caste.gd" id="2_caste"]
+[ext_resource type="Resource" path="res://units/castes/slave.tres" id="3_slave"]
+
+[resource]
+script = ExtResource("1_type")
+title = "Cart"
+stores = 10
+capacity = 1000
+gives = 10
+storage = true
+castes = Array[ExtResource("2_caste")]([ExtResource("3_slave")])
+pull_speed = 0.6
+hitch = 2.8

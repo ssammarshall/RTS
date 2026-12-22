@@ -7,6 +7,13 @@ func _init(hauler: Hauler, _to: Building, _from: Building = null) -> void:
 	super(_to, _from)
 	job = hauler
 
+# A source that stops giving on the way (a cart taken up) ends the leg, and the job plans again.
+func think(unit: Unit, delta: float) -> void:
+	if unit.current_job == job and is_instance_valid(target) and not job.leg_open(target as Building):
+		finished.emit()
+		return
+	super.think(unit, delta)
+
 func interact(unit: Unit, _times := 1) -> void:
 	if unit.current_job == job: job.arrived(unit, target as Building)
 	finished.emit()
