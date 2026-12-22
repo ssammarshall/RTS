@@ -52,6 +52,7 @@ folder_colors={
 "res://ui/": "pink",
 "res://ui/rts/": "orange",
 "res://units/": "blue",
+"res://units/castes/": "orange",
 "res://units/components/": "red",
 "res://units/groups/": "yellow",
 "res://units/groups/formations/": "green",
