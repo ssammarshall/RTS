@@ -4,7 +4,6 @@
 [ext_resource type="Resource" path="res://world/buildings/types/mine.tres" id="2_type"]
 [ext_resource type="Script" uid="uid://ba4xrxb1iruiy" path="res://selectable_object.gd" id="3_swa43"]
 [ext_resource type="Resource" uid="uid://chh0a7qa4mi6j" path="res://items/pickaxe.tres" id="3_uk7rd"]
-[ext_resource type="Shader" uid="uid://okr7b764mwr0" path="res://world/buildings/building_preview.gdshader" id="4_ai1i3"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_nhjhm"]
 points = PackedVector3Array(2.97661, 3, 4.97616, -2.97656, -1, -0.976161, -2.97656, -1, 4.97616, -2.97656, 3, -0.976161, 2.97661, -1, -0.976161, -2.97656, 3, 4.97616, 2.97661, -1, 4.97616, 2.97661, 3, -0.976161)
@@ -88,10 +87,6 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_caqmo")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5jixe"]
-render_priority = 0
-shader = ExtResource("4_ai1i3")
-
 [sub_resource type="ArrayMesh" id="ArrayMesh_igmvf"]
 _surfaces = [{
 "aabb": AABB(-3.05, -1.03536, -1.05, 6.1, 4.07071, 6.08536),
@@ -147,7 +142,6 @@ skeleton = NodePath("")
 [node name="preview" type="MeshInstance3D" parent="." unique_id=1538426994]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 visible = false
-material_override = SubResource("ShaderMaterial_5jixe")
 instance_shader_parameters/instance_color = Color(1, 1, 1, 0.286275)
 mesh = SubResource("ArrayMesh_sjgth")
 skeleton = NodePath("")

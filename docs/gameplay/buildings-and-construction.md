@@ -197,6 +197,7 @@ Each scope is its own commit; the docs are updated as each is built.
 - `units/unit_type.gd`: `caste` (scope 2) holds the caste → job table; `allowed_jobs` is gone.
 - `user/modules/rts_modules/rts_build.gd`: `check_building_placement()` is where the deposit snap goes.
 - The only building model is a hut (`mine.tscn`), a placeholder for every building but storage and the cart (boxes since scope 7); which side is its open end is checked in the game when the snap is built.
+- A placement preview shows the building's own materials, half see-through (`Building.PREVIEW_TRANSPARENCY`, 0.5) so the ground and units under it show, under a tint from one material every building shares (`Global.BUILDING_PREVIEW_MATERIAL`, `world/buildings/building_preview_material.tres`; each preview sets its own colour through the shader's instance uniform). Changed 2026-12-21: the mine's preview no longer overrides its materials with a flat ghost, to match storage, and buildings no longer make a preview material each.
 - **Building types as data** (rule 7): a `BuildingType` resource with cost, construction work, storage, slots per job (by caste), placement rule and recipes.
 
 ## Related

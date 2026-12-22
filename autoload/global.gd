@@ -20,8 +20,8 @@ const STORAGE: PackedScene = preload("res://world/buildings/storage/storage.tscn
 const GROUP_CARD: PackedScene = preload("uid://bk2ukam6im5of")
 const UNIT_CARD: PackedScene = preload("uid://cmvjcr2lua8ob")
 
-# Shaders.
-const BUILDING_PREVIEW: Shader = preload("res://world/buildings/building_preview.gdshader")
+# Materials.
+const BUILDING_PREVIEW_MATERIAL: ShaderMaterial = preload("res://world/buildings/building_preview_material.tres")
 
 # Colors.
 var GREEN_TRANSPARENT := Color("43e34366")

@@ -68,8 +68,7 @@ var _built := 0.0
 var _built_tick := 0
 var _build_task: ThinkTask
 
-# Preview.
-var preview_material := ShaderMaterial.new()
+const PREVIEW_TRANSPARENCY := 0.5
 
 var grid_handle := -1 # In the map's building_grid while the building is under the map.
 var _map: Map
@@ -115,8 +114,8 @@ func _ready() -> void:
 	building_area.set_collision_layer_value(Global.COLLISION_LAYER.BUILDING, true)
 	building_area.set_collision_mask_value(Global.COLLISION_LAYER.BUILDING, true)
 	
-	preview_mesh.material_overlay = preview_material
-	preview_material.shader = Global.BUILDING_PREVIEW
+	preview_mesh.material_overlay = Global.BUILDING_PREVIEW_MATERIAL
+	preview_mesh.transparency = PREVIEW_TRANSPARENCY
 
 # This function needs to be overriden by Node inheriting Building.
 func unit_interaction(_unit: Unit) -> void:
