@@ -1,0 +1,8 @@
+# Personal settings and Claude Code's runtime files stay local; the shared settings and hooks are committed.
+*
+!.gitignore
+!settings.json
+!hooks/
+!hooks/*.py
+!skills/
+!skills/**
