@@ -628,8 +628,12 @@ func complete_construction() -> void:
 	SignalBus.building_constructed.emit(self)
 	_dismiss_builders()
 
-# Once built, builders take its job where they may and there's a slot. The rest, and anyone else building here, stop.
+# Once built, builders take its job where they may and there's a slot, the site's slots given back first so they don't
+# count against the building's. The rest, and anyone else building here, stop.
 func _dismiss_builders() -> void:
-	for unit in workers.duplicate():
+	var crew := workers.duplicate()
+	if construction_complete:
+		for unit in crew: unit.current_job.work_at(unit, null)
+	for unit in crew:
 		if not construction_complete or not assign_worker(unit): unit.set_job(null)
 	for unit in _builders.duplicate(): unit.set_command(null)

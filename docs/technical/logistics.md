@@ -61,7 +61,7 @@ Each faction's `Logistics` board (`factions/logistics.gd`, `Faction.logistics`) 
 
 ### Slots
 
-- **A site hands out builders and haulers** (`BuildingType.site_slots`, the mine 10 and 10). `Building.work_job(unit)` is the job with the most free slots that the unit may take, so auto-sort, right-clicks and `F` fill a building's jobs evenly ([Workforce](workforce.md)).
+- **A site hands out builders and haulers** (`BuildingType.site_slots`, the mine 10 and 10). When a site is built its crew gives back the site's slots before taking the building's jobs (`Building._dismiss_builders`), or the site's haulers' slots would count against the building's haulers. `Building.work_job(unit)` is the job with the most free slots that the unit may take, so auto-sort, right-clicks and `F` fill a building's jobs evenly ([Workforce](workforce.md)).
 
 ## Open questions
 
@@ -83,7 +83,7 @@ Each faction's `Logistics` board (`factions/logistics.gd`, `Faction.logistics`) 
 ## Implementation notes
 
 - `factions/logistics.gd` (`post`, `available`, `nearest_source`, `wait`, `forget`, `_think`, `_line`, `_relist`), `factions/faction.gd` (`logistics`)
-- `world/buildings/building.gd`: `gives`, `storage`, `waiting_workers`, `spare_of`, `need_of`, `room`, `reserve` / `unreserve`, `expect` / `unexpect`, `pick_up`, `take`, `deliver(material, count, expected)`, `cancel`, `cancelled`, `board()`, `_update_board`, `_post`, `_check_room`, `_wake_workers`, `jobs()`, `work_job(unit)`, `has_free_slot()`, `moved()`
+- `world/buildings/building.gd`: `gives`, `storage`, `waiting_workers`, `spare_of`, `need_of`, `room`, `reserve` / `unreserve`, `expect` / `unexpect`, `pick_up`, `take`, `deliver(material, count, expected)`, `cancel`, `cancelled`, `board()`, `_update_board`, `_post`, `_check_room`, `_wake_workers`, `_dismiss_builders`, `jobs()`, `work_job(unit)`, `has_free_slot()`, `moved()`
 - `world/buildings/stockpile.gd`: `changed`, called with the material after every change
 - `world/buildings/building_type.gd`: `gives`, `storage`; `world/buildings/types/mine.tres` gives stone, its site 10 builders and 10 haulers; `storage.tres`; `world/buildings/storage/storage.tscn` (a box placeholder until its model); the RTS build panel has a Storage button
 - `world/carts/cart.gd` (`Cart`), `cart_type.gd` (`CartType`), `cart.tres`, `cart.tscn` (a box placeholder on two back wheels, with handles at its front); `map_0.tscn` places the cart; `units/unit.gd` (`pulling`, `speed_factor`, `set_speed_factor`); `commands/unit_commands/haul_command.gd` (`think`); `units/jobs/hauler.gd` (`leg_open`); `user/modules/rts_modules/rts_order.gd` (the nearest selected unit takes a cart); `user/modules/unit_control_modules/unit_interact.gd` ("E: Let go"); `third_person_controller.gd` (run and crouch slowed too)
