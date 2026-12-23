@@ -173,6 +173,7 @@ Decided 2026-10-13: haulers belong to a building and keep it stocked from the ne
 ### Phase 6: Crafting, tools & weapons
 **Doc:** [gameplay/crafting-and-materials.md](gameplay/crafting-and-materials.md) · **Status:** Idea
 
+- [ ] **Unit stats**, the first scope (decided 2026-12-22, [unit types](gameplay/unit-types.md#stats-decided-2026-12-22)): each unit has its own values, set from its type's base and kept in its identity record; only the stats a phase reads, so intelligence here (the bar for skilled jobs) and strength in Phase 7
 - [ ] Items and materials as data (replace the fixed `ItemData.Type` / `StrategicResource.Type` enums)
 - [ ] Staffed production buildings, crafting on the scheduler
 - [ ] **Tool shop** (name pending): wood + stone → tools and basic weapons
@@ -193,6 +194,7 @@ Decided 2026-10-13: haulers belong to a building and keep it stocked from the ne
 Gives Phase 6's weapons and armor a purpose, and unblocks conquest, revolts, notoriety, and warrior duties.
 
 - [ ] Design the combat model (see open questions: melee/ranged, damage vs armor, morale)
+- [ ] The strength stat on each unit, as Phase 6 added intelligence (decided 2026-12-22)
 - [ ] Health, damage, death; corpses pooled
 - [ ] Weapons and armor take effect; tools usable as weapons at much lesser effect
 - [ ] RTS combat commands (attack, attack-move, stances)
@@ -251,7 +253,7 @@ Write lore alongside the systems it touches, so each feature ships with its fict
 | 2 | Orc culture: warrior/strength culture and its tribal inspirations | [lore/factions.md](lore/factions.md) |
 | 5 | Caste system and the slave economy | [lore/factions.md](lore/factions.md) |
 | 6 | Orc appearance and gear (feathers, bones, paint, bone/skull armor, obsidian); human metal smithing | [lore/factions.md](lore/factions.md) |
-| 9 | Who the chief is and where they came from; lords and commanders | [lore/world.md](lore/world.md) |
+| 9 | Who the chief is and where they came from; captains | [lore/world.md](lore/world.md) |
 | 10 | Pit origins and corruption; first-discovery text (drafted) | [lore/world.md](lore/world.md), [lore/flavor-text.md](lore/flavor-text.md) |
 | Any | How flavor text is displayed (overlay, narrator, codex) | [lore/flavor-text.md](lore/flavor-text.md) |
 | Later | Human factions in depth, opponents, campaign/story arc | [lore/factions.md](lore/factions.md), [lore/world.md](lore/world.md) |
@@ -269,7 +271,7 @@ _Other:_
 
 - ~~**RTS orders vs jobs** (found in Phase 1): a move order doesn't cancel a unit's job, and afterwards the unit skips to the job's next command.~~ Decided 2026-10-09: a move order ends the job; moved into Phase 3 (scope 4).
 - ~~**Object leak at exit** (low priority, found in Phase 0): 17 objects and 11 resources leak when the game closes.~~ **Fixed 2026-10-11:** the objects were 7 `Node`s and 11 `Node3D`s made with `.new()` that never entered the tree (the camera modules, the controller and its modules, the 11 `Group`s) and the resources their scripts. `CameraModule`, `Controller`, `UserModule` and `Group` extend `RefCounted` now; `map_0` and the harness quit with nothing leaked.
-- **Livestock / animals** as unit types with their own few actions
+- **Livestock / animals** as unit types with their own few actions: selected and followed but never controlled, directed by the player's units interacting with them (decided 2026-12-22)
 - **Human factions (playable content)**: rosters, buildings, how they get units, metal smithing (iron, steel, gold) for weapons and armor
 - **Stolen human gear** for orcs (looting, raids)
 - **Direct `RenderingServer` / `PhysicsServer3D` crowds**: only once profiling shows node overhead is the bottleneck. Phase 2 prepares the ground (a full data/view split with no node for Dormant units was considered for Phase 2 and left here, 2026-09-30).
