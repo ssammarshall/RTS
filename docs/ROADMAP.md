@@ -176,15 +176,15 @@ Decided 2026-10-13: haulers belong to a building and keep it stocked from the ne
 - [ ] **Unit stats**, the first scope (decided 2026-12-22, [unit types](gameplay/unit-types.md#stats-decided-2026-12-22)): each unit has its own values, set from its type's base and kept in its identity record; only the stats a phase reads, so intelligence here (the bar for skilled jobs) and strength in Phase 7
 - [ ] Items and materials as data (replace the fixed `ItemData.Type` / `StrategicResource.Type` enums)
 - [ ] Staffed production buildings, crafting on the scheduler; their own input and output buffers, with a minimum stockpile the player sets (decided 2026-12-22)
-- [ ] **Workshop** (named 2026-12-22): wood + stone → tools and basic weapons
+- [ ] **Workshop** (named 2026-12-22): wood + stone → tools and basic weapons (decided 2026-12-22: pickaxe, woodaxe and hammer from wood and stone; clubs and spears from wood)
 - [ ] **Stonecutter:** stone → sharpened stone → better tools / sharper weapons
-- [ ] Tools set gathering speed (replaces the fixed `InteractCommand.INTERACT_INTERVAL`) and speed up construction and crafting
-- [ ] **Blacksmith:** weapons from various materials
-- [ ] **Obsidian:** difficult gathering, difficult crafting, top-tier weapons
+- [ ] Tools set gathering speed (replaces the fixed `InteractCommand.INTERACT_INTERVAL`) and speed up construction and crafting; tiers by material set speed and, more, durability; tools and weapons wear out and break (decided 2026-12-22)
+- [ ] **Blacksmith:** ~~weapons from various materials~~ adds obsidian edges to wooden weapons (changed 2026-12-22)
+- [ ] **Obsidian:** rare deposits in volcanic areas, loose pieces any slave can collect, rich deposits needing a high-tier pickaxe and time; a brittle edge on wooden clubs and spears, weapons only (decided 2026-12-22)
 - [ ] **Laborer** and **skilled** castes (decided 2026-12-22, [castes](gameplay/castes.md)): laborers are free workers, and those with enough intelligence become skilled through work
 - [ ] Slaves make basic tools/equipment; the skilled are required for better weapons (obsidian)
 - [ ] Worker specialization (better and/or faster output): through experience, specialized jobs gated by a minimum intelligence, the skill kept when moved; each skilled job allows or disallows slaves, at a penalty (decided 2026-12-22)
-- [ ] Orc armor: bones, skulls (source open)
+- [ ] ~~Orc armor: bones, skulls (source open)~~ Moved out of the roadmap (2026-12-22): bones come only from humans and animals and need more design
 
 **Done when:** the full wood/stone → sharpened stone → tools/weapons chain runs with staffed buildings, and tools measurably speed up construction. Weapon and armor *effects* arrive in Phase 7.
 
@@ -275,8 +275,8 @@ _Other:_
 - ~~**RTS orders vs jobs** (found in Phase 1): a move order doesn't cancel a unit's job, and afterwards the unit skips to the job's next command.~~ Decided 2026-10-09: a move order ends the job; moved into Phase 3 (scope 4).
 - ~~**Object leak at exit** (low priority, found in Phase 0): 17 objects and 11 resources leak when the game closes.~~ **Fixed 2026-10-11:** the objects were 7 `Node`s and 11 `Node3D`s made with `.new()` that never entered the tree (the camera modules, the controller and its modules, the 11 `Group`s) and the resources their scripts. `CameraModule`, `Controller`, `UserModule` and `Group` extend `RefCounted` now; `map_0` and the harness quit with nothing leaked.
 - **Livestock / animals** as unit types with their own few actions: selected and followed but never controlled, directed by the player's units interacting with them (decided 2026-12-22)
-- **Human factions (playable content)**: rosters, buildings, how they get units, metal smithing (iron, steel, gold) for weapons and armor
-- **Stolen human gear** for orcs (looting, raids)
+- **Human factions (playable content)**: rosters, buildings, how they get units, metal smithing (iron, steel, alloys) for weapons and armor
+- **Stolen human gear** for orcs: looted from humans, raided from other tribes or traded for, and used as it is (decided 2026-12-22)
 - **Direct `RenderingServer` / `PhysicsServer3D` crowds**: only once profiling shows node overhead is the bottleneck. Phase 2 prepares the ground (a full data/view split with no node for Dormant units was considered for Phase 2 and left here, 2026-09-30).
 - **Vertex animation textures** for crowd animation
 - **Additional formation shapes** beyond `BOX` / `SCATTER`: line (fighting) and column (marching) after box; wedge with the charge command (decided 2026-12-22)
