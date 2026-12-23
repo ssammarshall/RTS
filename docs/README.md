@@ -29,6 +29,7 @@ docs/
 │   ├── combat.md
 │   ├── slave-revolts.md
 │   ├── faction-conquest.md
+│   ├── settlements-and-territory.md
 │   ├── navigation.md
 │   ├── formations.md
 │   ├── chief.md
@@ -61,7 +62,7 @@ docs/
 | [Castes](gameplay/castes.md) | Gameplay | In progress (Phase 5 scope 2, 2026-10-13): slave and warrior castes as data, per-faction counts; slaves do all labor (building since scope 5); slave masters later; laborers and skilled in Phase 6, caste changes and labor shortages decided 2026-12-22 |
 | [Combat](gameplay/combat.md) | Gameplay | Idea |
 | [Slave Revolts](gameplay/slave-revolts.md) | Gameplay | Idea (triggers, warnings, spreading, the end and the aftermath decided 2026-12-22) |
-| [Settlements & Territory](gameplay/settlements-and-territory.md) | Gameplay | Idea (warband start, capture, claimed territory; Phase 5 uses a cart stand-in, on `map_0` since 2026-10-26, pulled by a slave; weight and upgrades later) |
+| [Settlements & Territory](gameplay/settlements-and-territory.md) | Gameplay | Idea (warband start, capture, claimed territory; Phase 5 uses a cart stand-in, on `map_0` since 2026-10-26, pulled by a slave; weight and upgrades later; claims, capture, starts and the cart's pullers decided 2026-12-22) |
 | [Navigation](gameplay/navigation.md) | Gameplay | Done (Phase 4, 2026-10-13; work spots built in Phase 5 scope 4, 2026-10-23): scoped navmesh queries on worker threads, every solid building an obstruction, big orders handed out over ticks, re-bakes re-path only what they touch) |
 | [Group Formations](gameplay/formations.md) | Gameplay | Idea (stub code exists) |
 | [Chief Unit](gameplay/chief.md) | Gameplay | Idea (actions, third-person orders, succession and becoming chieftain decided 2026-12-22) |
