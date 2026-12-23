@@ -52,11 +52,11 @@ docs/
 | [Spatial grid](technical/spatial-grid.md) | Technical | Done for Phase 2 (cell size rechecked in Phase 7) |
 | [Heightmap](technical/heightmap.md) | Technical | Done (Phase 2 scope 7) |
 | [Workforce](technical/workforce.md) | Technical | Done for Phase 5 scope 3 (job slots, priorities, auto-sort; 2026-10-13); sites and builders since scope 5, several jobs per building since scope 6 (2026-10-26) |
-| [Logistics](technical/logistics.md) | Technical | In progress (Phase 5 scope 6, 2026-10-26: the board, haulers into sites, cancelled sites as piles, coarse trips; scope 7 the same day: storage and the cart, outputs to storage next) |
+| [Logistics](technical/logistics.md) | Technical | In progress (Phase 5 scope 6, 2026-10-26: the board, haulers into sites, cancelled sites as piles, coarse trips; scope 7: storage and the cart the same day, outputs carried to storage 2026-12-21) |
 | [Unit Types](gameplay/unit-types.md) | Gameplay | In progress (types and factions are data; actions per type, control tiers dropped 2026-10-09) |
 | [Warrior Identity](gameplay/warrior-identity.md) | Gameplay | Idea |
 | [Faction Conquest](gameplay/faction-conquest.md) | Gameplay | Idea |
-| [Buildings & Construction](gameplay/buildings-and-construction.md) | Gameplay | In progress (Phase 5, designed 2026-10-13; scopes 1–3 built the same day: building types and stockpiles, castes, slots and auto-sort; scope 4 2026-10-23: work spots; scope 5 2026-10-26: construction over time; scope 6 the same day: hauling into sites, coarse trips; scope 7: storage and the cart, outputs next): haulers keep their building stocked, priorities 1–5 with min/max, job slots and auto-sort, built as materials arrive |
+| [Buildings & Construction](gameplay/buildings-and-construction.md) | Gameplay | In progress (Phase 5, designed 2026-10-13; scopes 1–3 built the same day: building types and stockpiles, castes, slots and auto-sort; scope 4 2026-10-23: work spots; scope 5 2026-10-26: construction over time; scope 6 the same day: hauling into sites, coarse trips; scope 7: storage and the cart, then outputs carried to storage 2026-12-21): haulers keep their building stocked, priorities 1–5 with min/max, job slots and auto-sort, built as materials arrive |
 | [Crafting & Materials](gameplay/crafting-and-materials.md) | Gameplay | Idea |
 | [Castes](gameplay/castes.md) | Gameplay | In progress (Phase 5 scope 2, 2026-10-13): slave and warrior castes as data, per-faction counts; slaves do all labor (building since scope 5); slave masters later |
 | [Combat](gameplay/combat.md) | Gameplay | Idea |

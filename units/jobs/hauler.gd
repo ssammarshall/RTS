@@ -1,7 +1,8 @@
 class_name Hauler extends Job
 # Keeps its building stocked: a load at a time of what the building still needs, from the nearest stock the faction's
-# board lets it take (a storage's from producers and piles). The load is reserved at the source and expected where it
-# goes until it's handed over. With nothing to fetch it stands and waits to be woken by the board or the building.
+# board lets it take (a storage's from producers and piles). A producer's haulers with nothing to fetch for it carry its
+# outputs to the nearest storage with room. The load is reserved at the source and expected where it goes until it's
+# handed over. With nothing to carry it stands and waits to be woken by the board or the building.
 
 # Coarse trips: a Dormant hauler that has jumped both legs of a trip whole makes the next trips between the same source
 # and destination with a HaulTripCommand.
@@ -9,6 +10,7 @@ static var coarse_trips := true
 
 var building: Building
 var queued := 0 # The board's lines whose queue holds this job (Logistics._line).
+var output_queued := false
 
 var _unit: Unit
 var _material := 0
@@ -129,6 +131,7 @@ func teardown(unit: Unit) -> void:
 	if trip and trip.job == self: trip.stop(unit)
 	_release()
 	if queued and _queued_on: _queued_on.forget(self)
+	if output_queued and is_instance_valid(building): building.forget_output_wait(self)
 	_wait(false)
 	_replan = false
 	_unit = null
@@ -139,13 +142,18 @@ func copy() -> Hauler:
 	return hauler
 
 func _serves() -> bool:
-	return is_instance_valid(building) and (building.storage or not building.construction_complete and not building.cancelled)
+	return is_instance_valid(building) and (building.storage or _carries() or not building.construction_complete and not building.cancelled)
+
+# A built producer's haulers carry its outputs.
+func _carries() -> bool:
+	return building.construction_complete and not building.storage and building.gives != 0
 
 # Its building, or a storage that still takes loads. Untyped: it may have been freed.
 func _open(dest) -> bool:
 	return is_instance_valid(dest) and (dest == building or dest.storage)
 
-# The leg the load is on, or a new load; a load carried from before is delivered first if the building needs it.
+# The leg the load is on, or a new load. A load carried from before goes first: to the building if it needs it, or a
+# producer's hauler's to the nearest storage with room.
 func _plan(unit: Unit) -> UnitCommand:
 	_wait(false)
 	if not _serves(): return WaitForCapacityCommand.new()
@@ -153,6 +161,12 @@ func _plan(unit: Unit) -> UnitCommand:
 	var load := unit.inventory.resource
 	if _amount == 0 and load and load.amount > 0:
 		var to := building if building.need_of(load.type) > 0 else null
+		var board := building.board()
+		if not to and _carries() and board:
+			to = board.nearest_room(load.type, unit.global_position)
+			if not to:
+				_queued_on = board
+				board.wait(self, load.type, building.priority, Logistics.Line.ROOM)
 		if to:
 			_amount = mini(load.amount, to.need_of(load.type))
 			_material = load.type
@@ -175,7 +189,8 @@ func _haul(to: Building, from: Building) -> HaulCommand:
 	_in_full = false
 	return _leg
 
-# A load of the needed material whose nearest stock is nearest, reserved there and expected at the building.
+# A load of the needed material whose nearest stock is nearest, reserved there and expected at the building; with none
+# needed, a producer's outputs.
 func _reserve(unit: Unit) -> bool:
 	var board := building.board()
 	if not board: return false
@@ -188,19 +203,54 @@ func _reserve(unit: Unit) -> bool:
 		var source := board.nearest_source(material, at, building.priority, building, outputs)
 		if not source:
 			_queued_on = board
-			board.wait(self, material, building.priority, outputs)
+			board.wait(self, material, building.priority, Logistics.Line.OUTPUTS if outputs else Logistics.Line.ANY)
 			continue
 		var distance := at.distance_squared_to(source.global_position)
 		if distance < best_distance:
 			best_distance = distance
 			_source = source
 			_material = material
-	if not _source: return false
+	if not _source: return _carries() and _reserve_output(unit, board)
 	_dest = building
 	_amount = mini(unit.inventory.resource_limit, mini(building.need_of(_material), mini(_source.spare_of(_material), board.available(_material, building.priority, outputs))))
 	_loaded = false
 	_source.reserve(_material, _amount)
 	building.expect(_material, _amount)
+	return true
+
+# A load of the building's spare stock whose nearest storage with room is nearest, reserved here and expected there. It
+# fills that storage, so it's what the storage's priority may take of outputs. It waits at the building with nothing to
+# spare, on the board for room with no storage that has some, and on the board for outputs if what's spare is held back
+# for higher priorities.
+func _reserve_output(unit: Unit, board: Logistics) -> bool:
+	var at := building.global_position
+	var best_distance := INF
+	var spare := false
+	_dest = null
+	for material in StrategicResource.Type.size():
+		if building.spare_of(material) <= 0: continue
+		spare = true
+		var dest := board.nearest_room(material, at)
+		if not dest:
+			_queued_on = board
+			board.wait(self, material, building.priority, Logistics.Line.ROOM)
+			continue
+		if board.available(material, dest.priority, true) <= 0:
+			_queued_on = board
+			board.wait(self, material, dest.priority, Logistics.Line.OUTPUTS)
+			continue
+		var distance := at.distance_squared_to(dest.global_position)
+		if distance < best_distance:
+			best_distance = distance
+			_dest = dest
+			_material = material
+	if not spare: building.wait_for_outputs(self)
+	if not _dest: return false
+	_source = building
+	_amount = mini(unit.inventory.resource_limit, mini(building.spare_of(_material), mini(_dest.need_of(_material), board.available(_material, _dest.priority, true))))
+	_loaded = false
+	_source.reserve(_material, _amount)
+	_dest.expect(_material, _amount)
 	return true
 
 func _release() -> void:

@@ -1,18 +1,22 @@
 class_name Logistics extends RefCounted
-# A faction's board of stock. Per material: the buildings with some to spare and how much in all, and what buildings
-# still need below their minimums, by priority. A hauler takes the nearest stock its priority may take; a storage's
-# haulers only take outputs, the stock spare anywhere but at a storage. One that finds none waits here, and a wake-only
-# think wakes as many as the stock that may have come for them can serve.
+# A faction's board of stock. Per material: the buildings with some to spare and how much in all, what buildings still
+# need below their minimums, by priority, and the storages with room for it. A hauler takes the nearest stock its
+# priority may take; a storage's haulers only take outputs, the stock spare anywhere but at a storage; a producer's
+# carry its outputs to the nearest storage with room. One that finds none waits here, and a wake-only think wakes as many
+# as the stock or room that may have come for them can serve.
+
+enum Line { ANY, OUTPUTS, ROOM } # Per material: stock spare anywhere, outputs only, room in a storage.
 
 const PRIORITIES := 5
 const LOAD := 10
 
-var _suppliers: Array[Array] = [] # By line (_line): every supplier of a material, then the outputs'.
-var _supplier_index: Array[Dictionary] = []
+var _offers: Array[Array] = [] # By line (_line): the suppliers of a material, then of its outputs, then the storages with room for it.
+var _offer_index: Array[Dictionary] = []
 var _free := PackedInt64Array()
 var _free_outputs := PackedInt64Array()
+var _room := PackedInt64Array()
 var _unmet := PackedInt64Array() # By material * PRIORITIES + priority - 1.
-var _queues: Array[Array] = [] # By line * PRIORITIES + priority - 1 (_line).
+var _queues: Array[Array] = [] # By line * PRIORITIES + priority - 1.
 var _heads := PackedInt32Array()
 var _queued := PackedInt32Array() # By line, as are the dirty bits and a job's `queued`.
 var _dirty := 0
@@ -20,13 +24,14 @@ var _task: ThinkTask
 
 func _init() -> void:
 	var materials := StrategicResource.Type.size()
-	for line in materials * 2:
-		_suppliers.append([])
-		_supplier_index.append({})
+	for line in materials * Line.size():
+		_offers.append([])
+		_offer_index.append({})
 	_free.resize(materials)
 	_free_outputs.resize(materials)
+	_room.resize(materials)
 	_unmet.resize(materials * PRIORITIES)
-	_queued.resize(materials * 2)
+	_queued.resize(materials * Line.size())
 	for i in _queued.size() * PRIORITIES: _queues.append([])
 	_heads.resize(_queues.size())
 
@@ -36,12 +41,27 @@ func post(building: Building, material: int, spare: int, spare_delta: int, unmet
 	_free[material] += spare_delta
 	if output: _free_outputs[material] += spare_delta
 	_unmet[material * PRIORITIES + priority - 1] += unmet_delta
-	if _supplier_index[material].has(building) != (spare > 0):
+	if _offer_index[material].has(building) != (spare > 0):
 		_relist(material, building)
 		if output: _relist(material + _free.size(), building)
 	var dirty := 1 << material if _queued[material] > 0 else 0
 	var outputs := material + _free.size()
 	if output and _queued[outputs] > 0: dirty |= 1 << outputs
+	if dirty:
+		_dirty |= dirty
+		Scheduler.wake(_task)
+
+# A storage's room is now `room`, changed by `delta`, for each material in `allowed`.
+func post_room(building: Building, allowed: int, room: int, delta: int) -> void:
+	var materials := _free.size()
+	var relist := (room > 0) != (room - delta > 0)
+	var dirty := 0
+	for material in materials:
+		if allowed & (1 << material) == 0: continue
+		_room[material] += delta
+		var line := material + Line.ROOM * materials
+		if relist: _relist(line, building)
+		if delta > 0 and _queued[line] > 0: dirty |= 1 << line
 	if dirty:
 		_dirty |= dirty
 		Scheduler.wake(_task)
@@ -57,7 +77,7 @@ func nearest_source(material: int, to: Vector3, priority: int, exclude: Building
 	if available(material, priority, outputs) <= 0: return null
 	var best: Building = null
 	var best_distance := INF
-	for building: Building in _suppliers[_line(material, outputs)]:
+	for building: Building in _offers[material + _free.size() if outputs else material]:
 		if building == exclude: continue
 		var distance := to.distance_squared_to(building.global_position)
 		if distance < best_distance:
@@ -65,9 +85,20 @@ func nearest_source(material: int, to: Vector3, priority: int, exclude: Building
 			best = building
 	return best
 
-# Until `material` may have come for it. A job is queued once per line until it's woken.
-func wait(job: Hauler, material: int, priority: int, outputs := false) -> void:
-	var line := _line(material, outputs)
+# The storage with room for `material` nearest `to`.
+func nearest_room(material: int, to: Vector3) -> Building:
+	var best: Building = null
+	var best_distance := INF
+	for building: Building in _offers[_line(material, Line.ROOM)]:
+		var distance := to.distance_squared_to(building.global_position)
+		if distance < best_distance:
+			best_distance = distance
+			best = building
+	return best
+
+# Until `material` (or room for it) may have come for it. A job is queued once per line until it's woken.
+func wait(job: Hauler, material: int, priority: int, kind := Line.ANY) -> void:
+	var line := _line(material, kind)
 	var bit := 1 << line
 	if job.queued & bit: return
 	job.queued |= bit
@@ -87,7 +118,8 @@ func forget(job: Job) -> void:
 				break
 	job.queued = 0
 
-# For each line that changed, wakes the waiting haulers each priority's share of it can serve, highest first.
+# For each line that changed, wakes the waiting haulers each priority's share of it can serve, highest first. Room isn't
+# held back by priority.
 func _think(_delta: float) -> void:
 	var dirty := _dirty
 	_dirty = 0
@@ -95,27 +127,36 @@ func _think(_delta: float) -> void:
 	for line in _queued.size():
 		if dirty & (1 << line) == 0: continue
 		var material := line % materials
+		@warning_ignore("integer_division")
+		var kind := line / materials
+		if kind == Line.ROOM:
+			var count := ceili(_room[material] / float(LOAD))
+			for p in PRIORITIES:
+				if count <= 0: break
+				count = _wake(line, p, count)
+			continue
 		var free := _free[material]
 		for p in PRIORITIES:
-			var can := mini(free, _free_outputs[material]) if line >= materials else free
+			var can := mini(free, _free_outputs[material]) if kind == Line.OUTPUTS else free
 			if can <= 0: break
 			_wake(line, p, ceili(can / float(LOAD)))
 			free -= _unmet[material * PRIORITIES + p]
 
-# Adds a supplier to the line's list, or takes it out.
+# Adds a building to the line's list, or takes it out.
 func _relist(line: int, building: Building) -> void:
-	var index: int = _supplier_index[line].get(building, -1)
+	var index: int = _offer_index[line].get(building, -1)
 	if index < 0:
-		_supplier_index[line][building] = _suppliers[line].size()
-		_suppliers[line].append(building)
+		_offer_index[line][building] = _offers[line].size()
+		_offers[line].append(building)
 		return
-	var last: Building = _suppliers[line].pop_back()
-	_supplier_index[line].erase(building)
+	var last: Building = _offers[line].pop_back()
+	_offer_index[line].erase(building)
 	if last != building:
-		_suppliers[line][index] = last
-		_supplier_index[line][last] = index
+		_offers[line][index] = last
+		_offer_index[line][last] = index
 
-func _wake(line: int, p: int, count: int) -> void:
+# Wakes up to `count` of the line's queued haulers at priority `p`; returns how many more it could have woken.
+func _wake(line: int, p: int, count: int) -> int:
 	var q := line * PRIORITIES + p
 	var queue := _queues[q]
 	var head := _heads[q]
@@ -134,7 +175,7 @@ func _wake(line: int, p: int, count: int) -> void:
 		_queues[q] = queue.slice(head)
 		head = 0
 	_heads[q] = head
+	return count
 
-# `material` from any supplier, or from outputs only.
-func _line(material: int, outputs: bool) -> int:
-	return material + _free.size() if outputs else material
+func _line(material: int, kind: Line) -> int:
+	return material + kind * _free.size()

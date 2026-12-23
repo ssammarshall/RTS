@@ -1,8 +1,9 @@
 class_name HaulTripCommand extends UnitCommand
 # A Dormant hauler's trips made coarsely: one think per trip instead of walking each leg. Each think picks up the
-# reserved load and hands it over at once, when the unit would arrive back where it delivers, and reserves the next load
-# between the same two; the source gives up its stock a leg late. The trip's length was recorded from a trip the unit
-# walked. Between thinks the unit stands where it left the place it delivers to.
+# reserved load and hands it over at once, when the unit would arrive back where it delivers (its building, or the
+# storage it carries its building's outputs to), and reserves the next load between the same two; the source gives up its
+# stock a leg late. The trip's length was recorded from a trip the unit walked. Between thinks the unit stands where it
+# left the place it delivers to.
 
 var job: Hauler
 var trip_ticks: int

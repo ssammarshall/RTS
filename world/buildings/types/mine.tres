@@ -12,7 +12,8 @@ stores = 8
 capacity = 1000
 gives = 8
 slots = Dictionary[Script, int]({
-ExtResource("2_gatherer"): 50
+ExtResource("2_gatherer"): 50,
+ExtResource("4_hauler"): 50
 })
 cost = Dictionary[int, int]({
 1: 50,

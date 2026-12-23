@@ -38,10 +38,11 @@ var _filled: Dictionary[Script, int] = {}
 var _workforce: Workforce
 
 # Hauling: what it may give, whether it's a built storage, stock promised to haulers and loads on their way, its workers
-# waiting for a load, and what it posted on its faction's board.
+# waiting for a load (its own haulers waiting for its outputs also queued), and what it posted on its faction's board.
 var gives := 0
 var storage := false
 var waiting_workers := 0
+var _output_queue: Array[Hauler] = []
 var _reserved := _per_material()
 var _incoming := _per_material()
 var _incoming_total := 0
@@ -51,6 +52,8 @@ var _posted_spare := _per_material()
 var _posted_unmet := _per_material()
 var _posted_priority := 0
 var _posted_storage := false
+var _posted_room := 0
+var _posted_room_flags := 0
 
 @export_category("RequiredChildren")
 @export var mesh: Node3D
@@ -523,8 +526,10 @@ func _update_board() -> void:
 		if _board:
 			for material in _posted_spare.size():
 				_board.post(self, material, 0, -_posted_spare[material], -_posted_unmet[material], _posted_priority, not _posted_storage)
+			_board.post_room(self, _posted_room_flags, 0, -_posted_room)
 		_posted_spare.fill(0)
 		_posted_unmet.fill(0)
+		_posted_room = 0
 		_board = on
 		_posted_priority = priority
 		_posted_storage = storage
@@ -544,12 +549,37 @@ func _post(material: int) -> void:
 	_posted_unmet[material] = unmet
 	_board.post(self, material, spare, spare_delta, unmet_delta, priority, not storage)
 	if unmet_delta > 0: _wake_workers()
+	if spare_delta > 0 and not _output_queue.is_empty(): _wake_output_queue(ceili(spare_delta / float(Logistics.LOAD)))
 
-# A full storage's haulers wait until there's room again.
+# A full storage's haulers wait until there's room again. The board knows its room for each material it takes.
 func _check_room() -> void:
-	var full := room() == 0
-	if _full and not full: _wake_workers()
-	_full = full
+	var room := room()
+	if _full and room > 0: _wake_workers()
+	_full = room == 0
+	if not _board or room == _posted_room and stock.allowed == _posted_room_flags: return
+	if stock.allowed != _posted_room_flags:
+		_board.post_room(self, _posted_room_flags, 0, -_posted_room)
+		_posted_room = 0
+		_posted_room_flags = stock.allowed
+	_board.post_room(self, stock.allowed, room, room - _posted_room)
+	_posted_room = room
+
+# Until it has outputs to spare. A hauler is queued once until it's woken.
+func wait_for_outputs(hauler: Hauler) -> void:
+	if hauler.output_queued: return
+	hauler.output_queued = true
+	_output_queue.append(hauler)
+
+func forget_output_wait(hauler: Hauler) -> void:
+	if not hauler.output_queued: return
+	hauler.output_queued = false
+	_output_queue.erase(hauler)
+
+func _wake_output_queue(count: int) -> void:
+	while count > 0 and not _output_queue.is_empty():
+		var hauler: Hauler = _output_queue.pop_back()
+		hauler.output_queued = false
+		if hauler.wake_up(): count -= 1
 
 func _wake_workers() -> void:
 	if waiting_workers == 0: return
