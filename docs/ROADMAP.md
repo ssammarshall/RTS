@@ -254,7 +254,7 @@ Write lore alongside the systems it touches, so each feature ships with its fict
 | 2 | Faction and subfaction list (enough to shape the `Faction` data) | [lore/factions.md](lore/factions.md) |
 | 2 | Orc culture: warrior/strength culture and its tribal inspirations | [lore/factions.md](lore/factions.md) |
 | 5 | Caste system and the slave economy | [lore/factions.md](lore/factions.md) |
-| 6 | Orc appearance and gear (feathers, bones, paint, bone/skull armor, obsidian); human metal smithing | [lore/factions.md](lore/factions.md) |
+| 6 | Orc appearance and gear (feathers, bones, paint, obsidian edges; bone armor later); human metal smithing | [lore/factions.md](lore/factions.md) |
 | 9 | Who the chief is and where they came from (decided 2026-12-22: a generic character for now); captains | [lore/world.md](lore/world.md) |
 | 10 | Pit origins and corruption (decided 2026-12-22: evil, dark magic buried in the land, woken by orc blood); first-discovery text (drafted) | [lore/world.md](lore/world.md), [lore/flavor-text.md](lore/flavor-text.md) |
 | Any | How flavor text is displayed (overlay, narrator, codex) | [lore/flavor-text.md](lore/flavor-text.md) |
