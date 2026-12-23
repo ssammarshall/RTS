@@ -1,14 +1,14 @@
 class_name HaulTripCommand extends UnitCommand
 # A Dormant hauler's trips made coarsely: one think per trip instead of walking each leg. Each think picks up the
-# reserved load and hands it over at once, when the unit would arrive back at its building, and reserves the next load at
-# the same source; the source gives up its stock a leg late. The trip's length was recorded from a trip the unit walked.
-# Between thinks the unit stands where it left the building.
+# reserved load and hands it over at once, when the unit would arrive back where it delivers, and reserves the next load
+# between the same two; the source gives up its stock a leg late. The trip's length was recorded from a trip the unit
+# walked. Between thinks the unit stands where it left the place it delivers to.
 
 var job: Hauler
 var trip_ticks: int
 var source_ticks: int
 var source_spot: Vector3
-var _building_spot: Vector3
+var _dest_spot: Vector3
 var _type: UnitType
 var _start := 0
 var _settled := false
@@ -21,7 +21,7 @@ func _init(hauler: Hauler, trip: int, to_source: int, at_source: Vector3) -> voi
 
 func enter(unit: Unit) -> void:
 	_start = Scheduler.tick
-	_building_spot = unit.global_position
+	_dest_spot = unit.global_position
 	_type = unit.type
 
 # Makes the trips that have ended. A trip that doesn't go in full or whose next load is elsewhere, or a new job or type,
@@ -62,7 +62,7 @@ func settle(unit: Unit) -> int:
 	if loaded:
 		walked -= source_ticks
 		if not job.reach_source(unit): walked = -1
-	unit.global_position = source_spot if loaded else _building_spot
+	unit.global_position = source_spot if loaded else _dest_spot
 	Units.moved(unit)
 	return walked
 

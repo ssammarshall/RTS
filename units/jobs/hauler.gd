@@ -1,10 +1,10 @@
 class_name Hauler extends Job
 # Keeps its building stocked: a load at a time of what the building still needs, from the nearest stock the faction's
-# board lets it take (a storage's from producers and piles). The load is reserved at the source and expected at the
-# building until it's handed over. With nothing to fetch it stands and waits to be woken by the board or the building.
+# board lets it take (a storage's from producers and piles). The load is reserved at the source and expected where it
+# goes until it's handed over. With nothing to fetch it stands and waits to be woken by the board or the building.
 
-# Coarse trips: a Dormant hauler that has jumped both legs of a trip whole makes the next trips from the same source with
-# a HaulTripCommand.
+# Coarse trips: a Dormant hauler that has jumped both legs of a trip whole makes the next trips between the same source
+# and destination with a HaulTripCommand.
 static var coarse_trips := true
 
 var building: Building
@@ -14,6 +14,7 @@ var _unit: Unit
 var _material := 0
 var _amount := 0
 var _source: Building
+var _dest: Building
 var _loaded := false
 var _waiting := false
 var _replan := false
@@ -35,17 +36,18 @@ func start_schedule(unit: Unit) -> void:
 	work_at(unit, building)
 	unit.set_command(_plan(unit))
 
-# The next leg. A Dormant hauler leaving its building, after jumping both legs of a trip whole with its load picked up
-# and handed over in full, makes the next trips from the same source coarsely. The leg to the source only counts from
-# the building.
+# The next leg. A Dormant hauler leaving where it delivered, after jumping both legs of a trip whole with its load picked
+# up and handed over in full, makes the next trips between the same two coarsely. The leg to the source only counts from
+# there.
 func next_command(previous: UnitCommand = null) -> UnitCommand:
 	var ended := _leg if previous == _leg else null
 	var regular := ended != null and _in_full and _unit.detail == Unit.Detail.DORMANT
 	var leg := _unit.path_finder.jumped if regular else -INF
 	_unit.path_finder.jumped = 0.0 # A command that starts at its target walks no leg.
 	var source := _source
+	var dest := _dest
 	var command := _plan(_unit)
-	if ended and ended.target != building: # Leaving the source.
+	if ended and ended.target != dest: # Leaving the source.
 		_source_leg = leg if _steady else -1.0
 		_source_spot = _unit.global_position
 		_steady = false
@@ -53,7 +55,7 @@ func next_command(previous: UnitCommand = null) -> UnitCommand:
 	var source_leg := _source_leg
 	_source_leg = -1.0
 	_steady = regular and leg >= 0.0 and command == _leg and not _loaded
-	if _steady and source_leg >= 0.0 and _source == source and coarse_trips:
+	if _steady and source_leg >= 0.0 and _source == source and _dest == dest and coarse_trips:
 		var to_source := _walk_ticks(source_leg)
 		return HaulTripCommand.new(self, to_source + _walk_ticks(leg), to_source, _source_spot)
 	return command
@@ -74,41 +76,44 @@ func wake_up() -> bool:
 	_unit.wake()
 	return true
 
-# False once the source it's walking to stopped giving the load (a cart taken up).
+# False once the source it's walking to stopped giving the load, or the storage it's taking it to stopped taking it (a
+# cart taken up).
 func leg_open(at: Building) -> bool:
+	if at == _dest: return _open(at)
 	return at != _source or _loaded or _source.gives & (1 << _material) != 0
 
-# At the source the load is picked up; at the building it's handed over.
+# At the source the load is picked up; where it goes it's handed over.
 func arrived(unit: Unit, at: Building) -> void:
 	if _amount == 0: return
 	if at == _source and not _loaded:
 		var got := _source.pick_up(_material, _amount)
 		unit.inventory.swap_resource_type(_material)
 		unit.inventory.resource.amount += got
-		if got < _amount: building.unexpect(_material, _amount - got)
+		if got < _amount and is_instance_valid(_dest): _dest.unexpect(_material, _amount - got)
 		_in_full = got == _amount
 		_amount = got
 		_loaded = got > 0
-	elif at == building and _loaded:
+	elif at == _dest and _loaded:
 		var unit_load := unit.inventory.resource
 		var expected := _amount
 		_amount = 0
 		_loaded = false
 		var count := unit_load.amount if unit_load and unit_load.type == _material else 0
 		if count > 0: unit_load.amount -= count
-		var given := building.deliver(_material, count, expected)
+		var given := _dest.deliver(_material, count, expected)
 		if count > given: unit_load.amount += count - given
 		_in_full = given == expected and count == expected
 
 # A coarse trip: the reserved load picked up and handed over at once, and the next one reserved. False unless it all
-# went in full and the next load is from the same source.
+# went in full and the next load is between the same two.
 func make_trip(unit: Unit) -> bool:
 	var source := _source
-	if not _serves() or not is_instance_valid(source): return false
+	var dest := _dest
+	if not _serves() or not is_instance_valid(source) or not _open(dest): return false
 	arrived(unit, source)
 	var picked_up := _in_full
-	arrived(unit, building)
-	return picked_up and _in_full and _again(unit, source)
+	arrived(unit, dest)
+	return picked_up and _in_full and _again(unit, source, dest)
 
 # A trip stopped past the source: the load is picked up there. False unless in full.
 func reach_source(unit: Unit) -> bool:
@@ -116,8 +121,8 @@ func reach_source(unit: Unit) -> bool:
 	arrived(unit, _source)
 	return _in_full
 
-func _again(unit: Unit, source: Building) -> bool:
-	return _serves() and _reserve(unit) and _source == source
+func _again(unit: Unit, source: Building, dest: Building) -> bool:
+	return _serves() and _reserve(unit) and _source == source and _dest == dest
 
 func teardown(unit: Unit) -> void:
 	var trip := unit.command as HaulTripCommand
@@ -136,23 +141,27 @@ func copy() -> Hauler:
 func _serves() -> bool:
 	return is_instance_valid(building) and (building.storage or not building.construction_complete and not building.cancelled)
 
+# Its building, or a storage that still takes loads. Untyped: it may have been freed.
+func _open(dest) -> bool:
+	return is_instance_valid(dest) and (dest == building or dest.storage)
+
 # The leg the load is on, or a new load; a load carried from before is delivered first if the building needs it.
 func _plan(unit: Unit) -> UnitCommand:
 	_wait(false)
 	if not _serves(): return WaitForCapacityCommand.new()
+	if _amount > 0 and not (_open(_dest) and (_loaded or is_instance_valid(_source) and _source.gives & (1 << _material))): _release()
 	var load := unit.inventory.resource
 	if _amount == 0 and load and load.amount > 0:
-		_amount = mini(load.amount, building.need_of(load.type))
-		if _amount > 0:
+		var to := building if building.need_of(load.type) > 0 else null
+		if to:
+			_amount = mini(load.amount, to.need_of(load.type))
 			_material = load.type
 			_loaded = true
 			_source = null
-			building.expect(_material, _amount)
-	if _amount > 0:
-		if _loaded: return _haul(building, _source)
-		if is_instance_valid(_source) and _source.gives & (1 << _material): return _haul(_source, building)
-		_release()
-	if _reserve(unit): return _haul(_source, building)
+			_dest = to
+			to.expect(_material, _amount)
+	if _amount > 0: return _haul(_dest, _source) if _loaded else _haul(_source, _dest)
+	if _reserve(unit): return _haul(_source, _dest)
 	_wait(true)
 	return WaitForCapacityCommand.new()
 
@@ -187,6 +196,7 @@ func _reserve(unit: Unit) -> bool:
 			_source = source
 			_material = material
 	if not _source: return false
+	_dest = building
 	_amount = mini(unit.inventory.resource_limit, mini(building.need_of(_material), mini(_source.spare_of(_material), board.available(_material, building.priority, outputs))))
 	_loaded = false
 	_source.reserve(_material, _amount)
@@ -196,7 +206,8 @@ func _reserve(unit: Unit) -> bool:
 func _release() -> void:
 	if _amount > 0:
 		if not _loaded and is_instance_valid(_source): _source.unreserve(_material, _amount)
-		if is_instance_valid(building): building.unexpect(_material, _amount)
+		if is_instance_valid(_dest): _dest.unexpect(_material, _amount)
 	_amount = 0
 	_loaded = false
 	_source = null
+	_dest = null
