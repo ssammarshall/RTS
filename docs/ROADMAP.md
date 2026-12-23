@@ -193,11 +193,12 @@ Decided 2026-10-13: haulers belong to a building and keep it stocked from the ne
 
 Gives Phase 6's weapons and armor a purpose, and unblocks conquest, revolts, fame and infamy, and warrior duties.
 
-- [ ] Design the combat model (see open questions: melee/ranged, damage vs armor, morale)
+- [x] Design the combat model (see open questions: melee/ranged, damage vs armor, morale) (2026-12-22: melee and ranged; weapon damage plus a strength bonus, minus armor; basic morale, the losing side's weakest break and flee; slow natural healing; weapons wear out by material tier; numbers open)
 - [ ] The strength stat on each unit, as Phase 6 added intelligence (decided 2026-12-22)
-- [ ] Health, damage, death; corpses pooled
-- [ ] Weapons and armor take effect; tools usable as weapons at much lesser effect
-- [ ] RTS combat commands (attack, attack-move, stances)
+- [ ] Health, damage, death; corpses pooled, staying a while and then sinking into the ground; gear dropped to be looted
+- [ ] Weapons and armor take effect, and weapons wear out; tools usable as weapons at much lesser effect
+- [ ] Basic morale: once most of a force is beaten, its lowest-morale units flee
+- [ ] RTS combat commands: attack, attack-move, guard, fall back; aggressive, defensive (the default), hold ground and passive stances
 - [ ] Third-person combat for the controlled unit (ties into Phase 3)
 - [ ] Duels and challenges (1-to-1)
 - [ ] Warrior duties: guarding stockpiles, policing slaves (raiding and hunting may follow)
