@@ -222,11 +222,11 @@ Gives Phase 6's weapons and armor a purpose, and unblocks conquest, revolts, fam
 **Doc:** [gameplay/chief.md](gameplay/chief.md) · **Status:** Idea
 
 - [ ] Chief `UnitType` with its own actions and distinct visuals
-- [ ] Faster resource collection
+- [ ] ~~Faster resource collection~~ Dropped 2026-12-22: the chieftain does no labor jobs
 - [ ] Always leads formations (plugs into Phase 8)
-- [ ] Leaders can issue orders while player-controlled (third-person, from Phase 3)
+- [ ] Leaders can issue orders while player-controlled (third-person, from Phase 3): hold `Alt` to select units; follow me, attack my target, hold here, fall back (decided 2026-12-22)
 - [ ] Larger health pool (uses Phase 7 combat)
-- [ ] Define the extra actions and authorities
+- [x] Define the extra actions and authorities (2026-12-22: morale from its presence and a big loss at its death; promotes warriors to captains, challenges rivals to duels, sets mandates; no labor jobs)
 
 **Done when:** the chief is selectable, visibly different, leads any group it's in, and can give orders in third person.
 
