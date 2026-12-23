@@ -180,7 +180,8 @@ Decided 2026-10-13: haulers belong to a building and keep it stocked from the ne
 - [ ] Tools set gathering speed (replaces the fixed `InteractCommand.INTERACT_INTERVAL`) and speed up construction and crafting
 - [ ] **Blacksmith:** weapons from various materials
 - [ ] **Obsidian:** difficult gathering, difficult crafting, top-tier weapons
-- [ ] Slaves make basic tools/equipment; skilled/specialized orcs required for better weapons (obsidian)
+- [ ] **Laborer** and **skilled** castes (decided 2026-12-22, [castes](gameplay/castes.md)): laborers are free workers, and those with enough intelligence become skilled through work
+- [ ] Slaves make basic tools/equipment; the skilled are required for better weapons (obsidian)
 - [ ] Worker specialization (better and/or faster output)
 - [ ] Orc armor: bones, skulls (source open)
 

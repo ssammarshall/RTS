@@ -58,7 +58,7 @@ docs/
 | [Faction Conquest](gameplay/faction-conquest.md) | Gameplay | Idea |
 | [Buildings & Construction](gameplay/buildings-and-construction.md) | Gameplay | In progress (Phase 5, designed 2026-10-13; scopes 1–3 built the same day: building types and stockpiles, castes, slots and auto-sort; scope 4 2026-10-23: work spots; scope 5 2026-10-26: construction over time; scope 6 the same day: hauling into sites, coarse trips; scope 7: storage and the cart, then outputs carried to storage 2026-12-21): haulers keep their building stocked, priorities 1–5 with min/max, job slots and auto-sort, built as materials arrive |
 | [Crafting & Materials](gameplay/crafting-and-materials.md) | Gameplay | Idea |
-| [Castes](gameplay/castes.md) | Gameplay | In progress (Phase 5 scope 2, 2026-10-13): slave and warrior castes as data, per-faction counts; slaves do all labor (building since scope 5); slave masters later |
+| [Castes](gameplay/castes.md) | Gameplay | In progress (Phase 5 scope 2, 2026-10-13): slave and warrior castes as data, per-faction counts; slaves do all labor (building since scope 5); slave masters later; laborers and skilled in Phase 6, caste changes and labor shortages decided 2026-12-22 |
 | [Combat](gameplay/combat.md) | Gameplay | Idea |
 | [Slave Revolts](gameplay/slave-revolts.md) | Gameplay | Idea |
 | [Settlements & Territory](gameplay/settlements-and-territory.md) | Gameplay | Idea (warband start, capture, claimed territory; Phase 5 uses a cart stand-in, on `map_0` since 2026-10-26, pulled by a slave; weight and upgrades later) |
