@@ -1,6 +1,6 @@
 # Buildings & Construction
 
-**Status:** In progress (Phase 5: scopes 1–3 built 2026-10-13, scope 4 2026-10-23, scopes 5 and 6 2026-10-26, scope 7 the same day and 2026-12-21)
+**Status:** In progress (Phase 5: scopes 1–3 built 2026-10-13, scope 4 2026-10-23, scopes 5 and 6 2026-10-26, scope 7 the same day and 2026-12-21; the workshop's name, buffers, trees, specialization and damage to sites decided 2026-12-22)
 **Roadmap phase:** 5
 
 ## Summary
@@ -15,10 +15,12 @@ Buildings cost resources and are built by **several workers over time**. **There
 - **Materials must be transported** from one location to another before they can be used (construction sites, production buildings, other storage).
 - **Storage buildings** can be built to hold **whatever combination of materials the player chooses**: the building menu lists the materials with a toggle each, and the allowed materials share the building's one total capacity, set by its type (decided 2026-10-13).
 - Stockpiles are physical and local, so they can be **guarded, raided, and stolen from** (see [Slave Revolts](slave-revolts.md)).
+- **Production buildings have their own input and output buffers** (decided 2026-12-22). The player chooses the minimum stockpile each building keeps of its inputs and outputs; the rest goes to, or stays in, storage buildings.
 
 ### Hauling (decided 2026-10-13)
 
-- **Slaves transport materials** between buildings and to construction sites. Warriors guard stockpiles; they don't haul (see [Castes](castes.md#labor-rules)).
+- **Slaves transport materials** between buildings and to construction sites. Warriors guard stockpiles; they don't haul unless the player or a mandate puts them on labor (see [Castes](castes.md#labor-rules)).
+- **How much a unit carries:** its type's `carry_limit` (10), of one material at a time. Strength raises it, but only very slightly, and not while the unit handles a cart (decided 2026-12-22). Carts carry more, and the more they carry, the more strength or orcs it takes to pull them ([Settlements & Territory](settlements-and-territory.md#the-cart-decided-2026-10-26)).
 - **Haulers belong to a building and keep it stocked.** A slave in a building's hauler slot brings in the materials that building needs: a hauler assigned to the stonecutter fetches stone from storage or straight from the mine. A construction site's haulers bring its cost.
 - **Where they fetch from:** the nearest building that holds the material and may give it (storage, or the producer, e.g. the mine), skipping stock reserved for higher-priority minimums. The player can **pin a source** in the building menu.
 - **Outputs go to a designated storage** the player picks per building. Separate haulers carry them: those of another building (a storage building's haulers fill it with its allowed materials), or the building's own haulers ~~once its own stock is full~~ whenever they have nothing to fetch for it (changed 2026-10-26); until the menu's designated storage (scope 10), to the nearest storage with room.
@@ -49,15 +51,17 @@ Buildings cost resources and are built by **several workers over time**. **There
 - **Built as materials arrive** (decided 2026-10-13): builders can raise the building up to the share of its cost delivered so far (half the stone delivered, up to half built), and wait when they catch up with the deliveries.
 - **Each builder adds a full share, up to a cap per building type** (decided 2026-10-13): double the builders, half the time, until the type's builder slots are full.
 - **Tools speed up construction** (see [Crafting & Materials](crafting-and-materials.md), Phase 6).
+- **Sites can be attacked** (decided 2026-12-22): the materials already applied can be damaged and destroyed.
+- **Finished buildings can't be damaged by ordinary weapons** such as swords (decided 2026-12-22). A suitable tool can: a woodaxe damages a building's wood, destroying that material and making the building less effective until it's replaced. This needs more design before it's built, and depends on the final tools, weapons and materials. Fire and sabotage come later.
 
 ### Buildings
 
 | Building | Role | Stores | Placement |
 |---|---|---|---|
-| **Mine** | Stone drop-off; supplies pickaxes for mining stone deposits | Stone, pickaxes | **Against a stone deposit** (decided 2026-10-13): snapped to the deposit's long side, the hut's open end facing the stone, so it looks attached. The hut is a placeholder model used for every building; the final mine sits on top of or against the deposit. |
-| **Lumber camp** | Wood drop-off; supplies woodaxes for chopping trees | Wood, woodaxes | — |
+| **Mine** | Stone drop-off; supplies pickaxes for mining stone deposits | Stone, pickaxes | **Against a stone deposit** (decided 2026-10-13): snapped to the deposit's long side, the hut's open end facing the stone, so it looks attached. The hut is a placeholder model used for every building; the final mine sits on top of or against the deposit. Later, today's mine becomes a **mining camp** beside a deposit, and **mines** are placed on top of deep stone deposits, which hold much more stone; eventually resource buildings sit on the resource itself (decided 2026-12-22). |
+| **Lumber camp** | Wood drop-off; supplies woodaxes for chopping trees | Wood, woodaxes | **Looser rules than the mine's** (decided 2026-12-22), since the tree line moves away from the camp over time. |
 | **Storage** | General storage | Any combination the player picks (toggles, one capacity) | — |
-| **Tool shop** _(name pending: not a blacksmith; a general tools workshop)_ | Turns wood + stone (and sharpened stone) into tools and basic weapons | Its inputs/outputs | — |
+| **Workshop** (named 2026-12-22; not a blacksmith, a general tools workshop) | Turns wood + stone (and sharpened stone) into tools and basic weapons | Its inputs/outputs | — |
 | **Stonecutter** | Sharpens stone. Sharpened stone makes better tools and sharper weapons. | Its inputs/outputs | — |
 | **Blacksmith** | Makes weapons from various materials, including obsidian | Its inputs/outputs | — |
 
@@ -66,12 +70,18 @@ Full production chain: [Crafting & Materials](crafting-and-materials.md#producti
 ### Trees (decided 2026-10-13)
 
 - **Each tree is its own resource spawn** holding some wood; chopping it down uses it up.
+- **Trees and felled trees' stumps are both obstacles** units path around (decided 2026-12-22). Trees mostly aren't packed tightly, so they shouldn't block paths.
+- **A felled tree leaves a stump, and trees don't grow back** (decided 2026-12-22). Its wood is carried back to the lumber camp.
+- **The first lumber camp handles one simple wood material** (decided 2026-12-22). Later, raw lumber (used as is for basic building, e.g. foundations) is processed into wood (tools and weapons) or refined into planks (advanced buildings), and stumps can be removed.
 
 ### Staffing and specialization
 
-- Production buildings (stonecutter, blacksmith, tool shop) **need orcs working them** to produce anything.
-- **Slaves** can make basic tools and equipment. **Skilled/specialized orcs** are needed for better weapons such as obsidian ([Castes](castes.md)).
-- Workers can **specialize**, producing better materials/weapons, faster, or both.
+- Production buildings (stonecutter, blacksmith, workshop) **need orcs working them** to produce anything.
+- **Slaves** can make basic tools and equipment. **The skilled** are needed for better weapons such as obsidian ([Castes](castes.md)).
+- **Basic skills** (mining, woodcutting, orc extraction) can be done by almost every orc (decided 2026-12-22).
+- **Specialized jobs** (e.g. obsidian smith) **have a minimum intelligence** that most slaves and warriors won't meet, and an orc below it can't be assigned (decided 2026-12-22). When such a building is completed, the game assigns a capable orc, which the player can override.
+- **Workers specialize through experience, gated by stats** (decided 2026-12-22): over time an orc develops the skill, raising its proficiency (e.g. +5%, +10%) in things like material ratios and speed. The skill stays when it's moved.
+- **Each skilled job can allow or disallow slaves** (decided 2026-12-22). Slave labor there has a penalty to output and speed, by how complex the task is. Slave labor jobs such as mining and chopping wood have no such penalty.
 
 ## Phase 5
 
@@ -151,7 +161,7 @@ Each scope is its own commit; the docs are updated as each is built.
    - **Checked** (`--test-outputs`, local, headless): 10 haulers, 200 stone, storages 30 m (room 100) and 45 m (room 60) away: the nearer got the first loads (3.5 s), the other its first at 7.9 s, both full in 9.3 s with 40 left at the mine, then all 10 waiting on the board for room, none scheduled to think; 10 taken out of the nearer woke 1, and it was full again 2.5 s later. Room again: the mine emptied, all 10 waiting at it; 10 stone woke 1, 30 more 3; nothing lost, reserved or expected, and none left queued once their jobs ended. A priority 1 site with no haulers still needing 100 stone: the mine kept its 50, all 10 queued on the board for outputs; the site cancelled, the storage had the 50 4.9 s later. The cart taken up under 10 carrying to it: within 1.0 s none heads there, nothing is expected there, all keep their loads and wait for room; let go, it held all 300 18.7 s later. 10 gatherers and 20 haulers, Dormant, a minute: 2,110 gathered, 1,980–1,990 in the storage, the mine never over 100–110. 40 haulers 45 m from a storage: a trip 6.20 s walking, 6.13 s Dormant jumping each leg, 6.14 s on coarse trips (+0.1%), walking again within 0.5%; promoted, none with the wrong load or leg; the storage removed under all 40 on coarse trips, all waiting 6.5 s later, nothing reserved or lost. `--test-haul` and `--test-storage` unchanged (every case OK).
    - **Costs:** the board's unchanged (`--haul-costs`, three runs each, alternating): the nearest of 30 stone sources 4.87–5.17 µs against 4.99–5.15, a reservation 1.10–1.19 against 1.03–1.15, a gatherer's deposit posted 1.72–1.91 against 1.74–1.80. A stock change at a storage 3.13–3.24 µs against 2.21–2.35, from posting its room (a load reserved for it or picked up there; a delivery posts none): ~1 ms a second if 1,000 loads a second went through storages. The nearest of 30 storages with room 3.6–4.3 µs. The 40 haulers' scheduler time: 3.6–3.7 ms a second jumping each leg (33 thinks), 0.96–0.99 ms on coarse trips (6–7), against 3.8 and 0.72–0.77 ms for 40 hauling into a site the same day. The 30-site case of `--test-haul`: frames 6.90 / 9.90 / 10.8 ms with and without (headless, A/B), none over 16.6 ms.
    - **Found:** haulers that outpace their mine wait between loads and seldom get onto coarse trips: 10 gatherers' 3.5 loads a second, carried by 20 Dormant haulers, took ~15 haulers' thinks and ~2.1 ms of scheduler time a second (3.1–3.2 ms against 0.96–1.03 for the gatherers alone), ~4 thinks a load against 1 on coarse trips. A woken hauler walks from the storage, where it waited, to the mine and back ([Logistics](../technical/logistics.md#open-questions)). Decided 2026-12-21: judged in scope 12's hauling stress test.
-8. **Wood.** Trees as spawns (measured first: thousands of trees can't each be a node with its own area and body), the woodaxe, the lumber camp.
+8. **Wood.** Trees as spawns (measured first: thousands of trees can't each be a node with its own area and body), the woodaxe, the lumber camp. Decided 2026-12-22: trees and stumps are obstacles, a felled tree leaves a stump and doesn't grow back, one wood material, and the camp's placement is looser than the mine's.
 9. **Mine placement** against a deposit's long side.
 10. **The building menu:** priority, min/max, slave counts, pinned sources, designated storage, allowed materials.
 11. **Third person:** a controlled unit can self-assign to hauling and construction (Phase 3's `F`).
@@ -160,19 +170,19 @@ Each scope is its own commit; the docs are updated as each is built.
 ## Open questions
 
 - [x] **How is hauling directed?** Both (decided 2026-10-13): buildings' haulers keep them stocked by priority from the nearest stock; the player pins sources and designates storage.
-- [ ] Name for the tool shop.
-- [ ] How much can one slave carry? Do carts, pack animals or [livestock](unit-types.md) increase it? (Phase 5 uses the type's `carry_limit`, 10, of one material at a time.)
+- [x] Name for the tool shop. **Workshop** (decided 2026-12-22).
+- [ ] How much can one slave carry? Do carts, pack animals or [livestock](unit-types.md) increase it? (Phase 5 uses the type's `carry_limit`, 10, of one material at a time.) **Strength raises it very slightly, not while handling a cart; carts carry more but take more pulling; the cart type sets who can pull, animals better than orcs** (decided 2026-12-22). Still open: the actual numbers.
 - [x] Storage buildings: how is the allowed-materials list set (UI), and what's the capacity? **Toggles in the building menu, one total capacity from the type** (decided 2026-10-13).
-- [ ] Do production buildings have their own input/output buffers, or do they need a nearby storage building? (Phase 6; the priority min/max suggests their own buffers.)
+- [x] Do production buildings have their own input/output buffers, or do they need a nearby storage building? (Phase 6; the priority min/max suggests their own buffers.) **Their own buffers, with a minimum stockpile the player sets; the rest goes to storage** (decided 2026-12-22).
 - [x] How close counts as "next to a stone deposit"? **Snapped against its long side** (decided 2026-10-13). What happens to a mine when its deposit runs out is still open.
-- [ ] Do lumber camps (or other buildings) have placement rules too, e.g. near trees?
+- [ ] Do lumber camps (or other buildings) have placement rules too, e.g. near trees? **Lumber camps' are looser than mines', since the tree line moves away** (decided 2026-12-22). Still open: the exact lumber camp rule, if any.
 - [x] Construction speed: **each builder adds a full share, up to a cap per type** (decided 2026-10-13). **A mine site takes 10 builders and 10 haulers, costs 50 wood and 100 stone, and one builder with everything delivered raises it in 60 s** (placeholders as data, decided 2026-10-23); once built, gatherers and haulers split 100 slots evenly (decided 2026-10-13).
 - [x] How many worker slots does each production building have? **A cap per job per type** (decided 2026-10-13); the numbers are data.
-- [ ] What happens to a felled tree: a stump, gone, regrowing? Does a tree block units and paths?
-- [ ] Default priority, minimums and maximums for each building type. **Priority: 3 for every type, 1 the highest** (decided 2026-10-13). **A site's minimum and maximum are its cost** (decided 2026-10-26); **storage's 0 and its capacity** (decided 2026-10-26); production buildings' in Phase 6.
-- [ ] **How does a worker specialize?** Through experience from working there, a [trait](unit-identity.md), or being assigned? Is it lost when the worker is moved?
-- [ ] Where do the existing **Food** (hunting by warriors?) and **Gold** resources fit?
-- [ ] Can unfinished buildings be damaged or cancelled, and are delivered materials returned? **Cancelled: what was delivered stays on the ground as a pile that haulers carry to storage** (decided 2026-10-23; built with haulers in scope 6). Damage is still open.
+- [x] What happens to a felled tree: a stump, gone, regrowing? Does a tree block units and paths? **A stump that stays; no regrowth; trees and stumps are obstacles units path around** (decided 2026-12-22).
+- [ ] Default priority, minimums and maximums for each building type. **Priority: 3 for every type, 1 the highest** (decided 2026-10-13). **A site's minimum and maximum are its cost** (decided 2026-10-26); **storage's 0 and its capacity** (decided 2026-10-26); production buildings' in Phase 6. **Every building starts at 3 unless the player changes it, and the player sets each building's minimum stockpile** (decided 2026-12-22). Still open: the final starting minimums and maximums for the stonecutter, workshop and blacksmith; placeholders as data until then.
+- [x] **How does a worker specialize?** Through experience from working there, a [trait](unit-identity.md), or being assigned? Is it lost when the worker is moved? **Through experience, gated by a minimum intelligence per specialized job; the skill stays when it's moved** (decided 2026-12-22).
+- [ ] Where do the existing **Food** (hunting by warriors?) and **Gold** resources fit? Later: both are future content (2026-12-22).
+- [ ] Can unfinished buildings be damaged or cancelled, and are delivered materials returned? **Cancelled: what was delivered stays on the ground as a pile that haulers carry to storage** (decided 2026-10-23; built with haulers in scope 6). **Sites can be attacked and their applied materials destroyed; finished buildings only by a suitable tool against their material** (decided 2026-12-22). Still open: the full rules for tools against materials, and whether a destroyed building leaves any materials.
 
 ## Performance considerations
 
@@ -183,7 +193,7 @@ Each scope is its own commit; the docs are updated as each is built.
 - **Production (crafting) runs on the scheduler.** A production building is a timer inside the scheduler, not a `Timer` node and not per-frame work.
 - **Stock levels are counters on each building,** changed on deposit/withdraw events. Faction-wide totals for the UI are cached counters too, never computed by scanning every building.
 - **Placement preview:** the "against a stone deposit" snap runs every frame while placing, so it must be a cheap spatial-grid query, not a physics overlap.
-- **Trees:** thousands of trees can't each be a `Building` node with its own `Area3D` and body. Trees are measured first in their scope: as data in a grid, drawn with a `MultiMesh`, and how a felled tree reaches the navmesh (a re-bake per tree touches one tile; [NavGrid](../technical/nav-grid.md) batches changes once per frame).
+- **Trees:** thousands of trees can't each be a `Building` node with its own `Area3D` and body. Trees are measured first in their scope: as data in a grid, drawn with a `MultiMesh`, and how a felled tree reaches the navmesh (a re-bake per tree touches one tile; [NavGrid](../technical/nav-grid.md) batches changes once per frame). Since a stump stays an obstacle (decided 2026-12-22), felling a tree only needs a re-bake if the stump's footprint differs from the tree's.
 - Builders crowding a site need spread-out work spots around the footprint plus separation steering. **Built in scope 4 (2026-10-23):** Full gatherers −1% against Dormant ones (from −7.4%), Full and Dormant trips within ~1%; claims are counters on the building, checked lazily against re-bakes ([Navigation](navigation.md#work-spots-decided-2026-10-11-moved-to-phase-5-the-same-day-built-2026-10-23)).
 - **Hauling routes are mostly repeated trips,** so they're a good fit for Dormant-level coarse movement far from the camera. Gatherers already work this way (coarse trips, Phase 2 scope 12, see [units](../technical/units.md#coarse-trips)). **Built for haulers in scope 6** ([Logistics](../technical/logistics.md#coarse-trips)): 40 Dormant haulers went from 4.4 to 1.0 ms of scheduler time a second, their trips within 1% of walking ones.
 

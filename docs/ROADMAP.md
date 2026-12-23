@@ -162,7 +162,7 @@ Decided 2026-10-13: haulers belong to a building and keep it stocked from the ne
 - [x] Multi-worker construction over time as materials arrive, replacing instant `start_construction()` (scope 5) (2026-10-26: a site's type gives its cost, build time and builder slots (the mine: 50 wood + 100 stone, 60 s for one builder, 10 builders); building is the slaves' `Builder` job, handed out with the caste and slot checks, so warriors can't build and auto-sort sends builders; progress is the site's, capped at the delivered share of the cost, settled on events with one think per site, so builders at a site don't think; when built, the cost is used up and the builders take the building's job; 30 sites and 300 builders: no frame over 16.6 ms; the cancelled-site pile moved to scope 6, as the harness is the only thing that delivers until haulers)
 - [x] **Hauling:** `Hauler` job; a building's haulers keep it stocked and carry outputs to its designated storage; pinned sources; builders with nothing to build haul; a cancelled site's pile (scope 6) (2026-10-26: a logistics board per faction, posted on events; haulers take one reserved load at a time from the nearest supplier, higher priorities' unmet cost held back; waiting haulers woken by the board; builders haul when there's nothing to build; a cancelled site stays as a pile; 600 slaves hauling and building 30 sites with no frame over 16.6 ms, `crowd500` unchanged. Dormant haulers make coarse trips: 40 of them 1.0 ms of scheduler time a second against 4.4 jumping each leg, trips within 1% of walking. Outputs to storage moved to scope 7, pinned sources to scope 10)
 - [x] **Storage building** holding a player-chosen mix of materials; the stocked cart stand-in; buildings' outputs carried to storage and the mine's 50 haulers (moved from scope 6) (scope 7) (2026-10-26, first part: a storage building (2,000, every material until the menu's toggles) whose 20 haulers fill it from producers and piles, never another storage, waiting at it when it's full; minimum 0 and maximum its capacity, so it holds nothing back; `map_0` starts with a cart of 300 wood and 500 stone, which isn't a building but is pulled by one slave at 0.6 of its speed and works like a storage where it stands (weight, several or strong pullers and upgrades later); the board's costs unchanged. 2026-12-21, second part: the mine's 50 haulers carry its spare stone to the nearest storage with room (the cart included) whenever there's nothing to fetch for it, what's held back for higher priorities left at the mine; they wait at the mine for stone or on the board for room, woken a load's worth at a time; Dormant ones make coarse trips to storage; the board's costs unchanged, a storage's stock change +0.9 µs for posting its room. Found: haulers that outpace their mine seldom get onto coarse trips, ~4 thinks a load, to judge in scope 12)
-- [ ] **Lumber camp:** stores wood and woodaxes; trees as spawns (scope 8)
+- [ ] **Lumber camp:** stores wood and woodaxes; trees as spawns; trees and stumps are obstacles, a felled tree leaves a stump and doesn't grow back, one wood material, placement looser than the mine's (decided 2026-12-22) (scope 8)
 - [ ] **Mine:** stores stone and pickaxes; snapped against a stone deposit (scope 9)
 - [ ] The building menu: priority, min/max, slave counts, pinned sources, designated storage, allowed materials (scope 10)
 - [ ] Controlled unit can self-assign to hauling/construction (ties into Phase 3) (scope 11)
@@ -175,15 +175,15 @@ Decided 2026-10-13: haulers belong to a building and keep it stocked from the ne
 
 - [ ] **Unit stats**, the first scope (decided 2026-12-22, [unit types](gameplay/unit-types.md#stats-decided-2026-12-22)): each unit has its own values, set from its type's base and kept in its identity record; only the stats a phase reads, so intelligence here (the bar for skilled jobs) and strength in Phase 7
 - [ ] Items and materials as data (replace the fixed `ItemData.Type` / `StrategicResource.Type` enums)
-- [ ] Staffed production buildings, crafting on the scheduler
-- [ ] **Tool shop** (name pending): wood + stone → tools and basic weapons
+- [ ] Staffed production buildings, crafting on the scheduler; their own input and output buffers, with a minimum stockpile the player sets (decided 2026-12-22)
+- [ ] **Workshop** (named 2026-12-22): wood + stone → tools and basic weapons
 - [ ] **Stonecutter:** stone → sharpened stone → better tools / sharper weapons
 - [ ] Tools set gathering speed (replaces the fixed `InteractCommand.INTERACT_INTERVAL`) and speed up construction and crafting
 - [ ] **Blacksmith:** weapons from various materials
 - [ ] **Obsidian:** difficult gathering, difficult crafting, top-tier weapons
 - [ ] **Laborer** and **skilled** castes (decided 2026-12-22, [castes](gameplay/castes.md)): laborers are free workers, and those with enough intelligence become skilled through work
 - [ ] Slaves make basic tools/equipment; the skilled are required for better weapons (obsidian)
-- [ ] Worker specialization (better and/or faster output)
+- [ ] Worker specialization (better and/or faster output): through experience, specialized jobs gated by a minimum intelligence, the skill kept when moved; each skilled job allows or disallows slaves, at a penalty (decided 2026-12-22)
 - [ ] Orc armor: bones, skulls (source open)
 
 **Done when:** the full wood/stone → sharpened stone → tools/weapons chain runs with staffed buildings, and tools measurably speed up construction. Weapon and armor *effects* arrive in Phase 7.
