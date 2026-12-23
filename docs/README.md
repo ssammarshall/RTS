@@ -2,14 +2,15 @@
 
 Living design notes for gameplay, lore, and technical foundations. These are the source of truth for *what* the game should become; the code is the source of truth for *what it is now*.
 
-Start with **[ROADMAP.md](ROADMAP.md)**. It orders every feature below into phases.
+Start with **[ROADMAP.md](ROADMAP.md)**, the initial gameplay roadmap. It orders the basic features and orc gameplay below into phases. Ideas for after it are in **[ROADMAP-NEXT.md](ROADMAP-NEXT.md)**, not designed or scheduled yet.
 
 ## Layout
 
 ```
 docs/
 ├── README.md              ← you are here: index + conventions
-├── ROADMAP.md             ← phased plan for all features and story elements
+├── ROADMAP.md             ← initial gameplay roadmap: phased plan for the basic features and orc gameplay
+├── ROADMAP-NEXT.md        ← ideas for after it, not designed or scheduled yet
 ├── _template.md           ← copy this when adding a new feature doc
 ├── technical/             ← cross-cutting engineering rules, and how the core systems work
 │   ├── performance.md     ← performance targets and rules every feature follows

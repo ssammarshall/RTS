@@ -4,6 +4,7 @@
 
 Planned gameplay features and lore live in [docs/](docs/README.md). Start with [docs/ROADMAP.md](docs/ROADMAP.md).
 
+- Ideas for after the initial roadmap are in [docs/ROADMAP-NEXT.md](docs/ROADMAP-NEXT.md). Don't design or build them unless asked.
 - Before working on a feature, read its doc in `docs/gameplay/` or `docs/lore/`.
 - **Performance is a hard constraint** (500 units on screen / 3,000 total on lower-end PCs). Any code that runs per unit or per frame must follow the rules in [docs/technical/performance.md](docs/technical/performance.md#the-rules): split think/act, no per-unit Timers or Area3Ds, use the spatial partition, and keep types as data. Point out existing code that breaks them.
 - If a doc lists an **Open question** the task depends on, ask the user. Don't decide it in code.
