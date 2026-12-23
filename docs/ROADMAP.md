@@ -212,10 +212,11 @@ Gives Phase 6's weapons and armor a purpose, and unblocks conquest, revolts, fam
 **Doc:** [gameplay/formations.md](gameplay/formations.md) · **Status:** Idea (stub code exists)
 
 - [ ] Leader assignment (chief if selected, otherwise imaginary leader)
-- [ ] Right-click press/release to place formation and compute leader transform
+- [ ] Right-click press/release to place formation and compute leader transform: dragging sets its width and facing, a plain click keeps its shape and faces the direction of travel (decided 2026-12-22)
 - [ ] Per-unit offset vectors for `BOX` formation (recomputed only when the group changes)
-- [ ] Movement: reach offset → match leader velocity → override when too far
-- [ ] Re-form when units are added/removed/killed
+- [ ] Movement: reach offset → match leader velocity → override when too far (a fixed distance)
+- [ ] Re-form when units are added/removed/killed: units behind step up to fill the front, waiting for a lull in a fight (decided 2026-12-22)
+- [ ] A setting per formation: hold together once combat starts, or break formation to fight (decided 2026-12-22)
 
 **Done when:** a selected group moves in a box formation and arrives in shape.
 
@@ -278,7 +279,7 @@ _Other:_
 - **Stolen human gear** for orcs (looting, raids)
 - **Direct `RenderingServer` / `PhysicsServer3D` crowds**: only once profiling shows node overhead is the bottleneck. Phase 2 prepares the ground (a full data/view split with no node for Dormant units was considered for Phase 2 and left here, 2026-09-30).
 - **Vertex animation textures** for crowd animation
-- **Additional formation shapes** beyond `BOX` / `SCATTER`
+- **Additional formation shapes** beyond `BOX` / `SCATTER`: line (fighting) and column (marching) after box; wedge with the charge command (decided 2026-12-22)
 - **Opponents / AI**: rival orc factions constantly at war with each other
 
 ## Changelog

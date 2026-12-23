@@ -64,7 +64,7 @@ docs/
 | [Slave Revolts](gameplay/slave-revolts.md) | Gameplay | Idea (triggers, warnings, spreading, the end and the aftermath decided 2026-12-22) |
 | [Settlements & Territory](gameplay/settlements-and-territory.md) | Gameplay | Idea (warband start, capture, claimed territory; Phase 5 uses a cart stand-in, on `map_0` since 2026-10-26, pulled by a slave; weight and upgrades later; claims, capture, starts and the cart's pullers decided 2026-12-22) |
 | [Navigation](gameplay/navigation.md) | Gameplay | Done (Phase 4, 2026-10-13; work spots built in Phase 5 scope 4, 2026-10-23): scoped navmesh queries on worker threads, every solid building an obstruction, big orders handed out over ticks, re-bakes re-path only what they touch) |
-| [Group Formations](gameplay/formations.md) | Gameplay | Idea (stub code exists) |
+| [Group Formations](gameplay/formations.md) | Gameplay | Idea (stub code exists; placing, facing, shapes and re-forming decided 2026-12-22) |
 | [Chief Unit](gameplay/chief.md) | Gameplay | Idea (actions, third-person orders, succession and becoming chieftain decided 2026-12-22) |
 | [Camera & Control Modes](gameplay/camera-and-control.md) | Gameplay | Done (Phase 3, 2026-10-11) |
 | [Orc Pits](gameplay/orc-pits.md) | Gameplay | Idea (extraction decided 2026-12-22: slaves pull orcs out from a pit building; pits infinite for now) |
