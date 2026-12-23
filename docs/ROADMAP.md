@@ -2,7 +2,7 @@
 
 The order for building every planned feature and story element. Phases are ordered by dependency: each one builds on the systems before it. Feature details live in the linked docs; this file only covers **order, scope, and status**.
 
-_Last updated: 2026-10-23_
+_Last updated: 2026-12-22_
 
 ## Guiding constraint: performance
 
@@ -230,10 +230,11 @@ Gives Phase 6's weapons and armor a purpose, and unblocks conquest, revolts, not
 ### Phase 10: Orc pits
 **Doc:** [gameplay/orc-pits.md](gameplay/orc-pits.md) · **Status:** Idea
 
-How the player gets new orcs. Needs working units and gathering but nothing from Phases 8–9, so it can be pulled earlier if needed.
+How the player gets new orcs. Needs working units, gathering and the strength stat, but nothing from Phases 8–9, so it can be pulled earlier if needed.
 
-- [ ] Decide how mining an orc works (who mines, cost, finite or infinite)
-- [ ] Pit map location type + visuals (decay, mud, sunken terrain)
+- [x] Decide how mining an orc works (who mines, cost, finite or infinite) (2026-12-22: slaves with no tool, working from a pit building at the pit's side, more of them for bigger or better orcs; time and manpower, no resource cost; infinite for now)
+- [ ] The pit as its own type (a spawn of units, discovered like a landmark) + visuals as a decal/mesh (decay, mud, sunken terrain)
+- [ ] Pit building at the pit's side; slaves extract orcs from it, or without it at much lower quality
 - [ ] Spawn new orc units from a pit (pooled)
 - [ ] First-discovery trigger showing the [flavor text](lore/flavor-text.md#first-pit-discovery)
 

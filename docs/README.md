@@ -66,7 +66,7 @@ docs/
 | [Group Formations](gameplay/formations.md) | Gameplay | Idea (stub code exists) |
 | [Chief Unit](gameplay/chief.md) | Gameplay | Idea |
 | [Camera & Control Modes](gameplay/camera-and-control.md) | Gameplay | Done (Phase 3, 2026-10-11) |
-| [Orc Pits](gameplay/orc-pits.md) | Gameplay | Idea |
+| [Orc Pits](gameplay/orc-pits.md) | Gameplay | Idea (extraction decided 2026-12-22: slaves pull orcs out from a pit building; pits infinite for now) |
 | [World & Setting](lore/world.md) | Lore | Idea |
 | [Factions](lore/factions.md) | Lore | Idea |
 | [Flavor Text](lore/flavor-text.md) | Lore | Drafting |
