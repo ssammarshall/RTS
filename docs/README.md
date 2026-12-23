@@ -68,7 +68,7 @@ docs/
 | [Chief Unit](gameplay/chief.md) | Gameplay | Idea (actions, third-person orders, succession and becoming chieftain decided 2026-12-22) |
 | [Camera & Control Modes](gameplay/camera-and-control.md) | Gameplay | Done (Phase 3, 2026-10-11) |
 | [Orc Pits](gameplay/orc-pits.md) | Gameplay | Idea (extraction decided 2026-12-22: slaves pull orcs out from a pit building; pits infinite for now) |
-| [World & Setting](lore/world.md) | Lore | Idea |
+| [World & Setting](lore/world.md) | Lore | Idea (where pits and orcs come from, who fights whom, chieftains and the story's shape decided 2026-12-22) |
 | [Factions](lore/factions.md) | Lore | Idea |
 | [Flavor Text](lore/flavor-text.md) | Lore | Drafting |
 

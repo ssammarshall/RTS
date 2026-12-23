@@ -71,7 +71,7 @@ Inspired by Age of Empires and Total War.
 
 ### Death (decided 2026-12-22)
 
-- **In the first version a dead orc's body stays for a while, then sinks into the ground** (in the lore, the web takes it back: [World & Setting](../lore/world.md)).
+- **In the first version a dead orc's body stays for a while, then sinks into the ground** (in the lore, the earth swallows dead orcs: [World & Setting](../lore/world.md#the-corruption-decided-2026-12-22)).
 - **Its gear drops to be looted** ([Crafting & Materials](crafting-and-materials.md)).
 - Bones come only from humans and animals, later.
 

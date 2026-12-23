@@ -5,7 +5,7 @@
 
 ## Summary
 
-Orcs aren't trained or born. They're **mined**, pulled out of the ground at special map locations called **pits**. Pits are how the player gets new units. In the lore, pits and orcs are one living thing: a fungal web under the earth and its fruit ([World & Setting](../lore/world.md)).
+Orcs aren't trained or born. They're **mined**, pulled out of the ground at special map locations called **pits**. Pits are how the player gets new units. In the lore, pits are where evil, dark magic buried in the land wakes to orc blood ([World & Setting](../lore/world.md#the-corruption-decided-2026-12-22)).
 
 ## Design
 
