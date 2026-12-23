@@ -262,7 +262,7 @@ Write lore alongside the systems it touches, so each feature ships with its fict
 
 _Unblocked once Phase 7 (Combat) is done; ready to be scheduled after it:_
 
-- **[Faction conquest](gameplay/faction-conquest.md)**: subjugation (all warriors dead → population enslaved) and confederation (chieftain beaten in a duel or slain). Uses duels (Phase 7) and runtime faction/type swapping (Phase 2).
+- **[Faction conquest](gameplay/faction-conquest.md)**: subjugation (all warriors dead → population enslaved) and confederation (chieftain beaten in a duel or slain, unless its warriors resist; never while the chieftain lives) (decided 2026-12-22). Uses duels (Phase 7) and runtime faction/type swapping (Phase 2).
 - **[Slave revolts](gameplay/slave-revolts.md)**: stolen and hidden weapons, the main force limited by contraband, spreading with no cap while warriors separate slaves from it, ending once its morale is crushed (decided 2026-12-22).
 - **Warrior raiding and hunting**: raids on other tribes and humans; hunting (likely the Food source).
 - **[Unit identity](gameplay/unit-identity.md)**: names, traits, fame and infamy, and standing for nearly every unit (decided 2026-12-22). Fame and infamy are earned by winning battles; the data slot is prepared in Phase 2 and gets each unit's own stats in Phase 6.
