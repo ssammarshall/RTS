@@ -53,7 +53,7 @@ docs/
 | [Spatial grid](technical/spatial-grid.md) | Technical | Done for Phase 2 (cell size rechecked in Phase 7) |
 | [Heightmap](technical/heightmap.md) | Technical | Done (Phase 2 scope 7) |
 | [Workforce](technical/workforce.md) | Technical | Done for Phase 5 scope 3 (job slots, priorities, auto-sort; 2026-10-13); sites and builders since scope 5, several jobs per building since scope 6 (2026-10-26) |
-| [Logistics](technical/logistics.md) | Technical | In progress (Phase 5 scope 6, 2026-10-26: the board, haulers into sites, cancelled sites as piles, coarse trips; scope 7: storage and the cart the same day, outputs carried to storage 2026-12-21) |
+| [Logistics](technical/logistics.md) | Technical | In progress (Phase 5 scope 6, 2026-10-26: the board, haulers into sites, cancelled sites as piles, coarse trips; scope 7: storage and the cart the same day, outputs carried to storage 2026-12-21; waiting at the building and never losing a load decided 2026-12-22) |
 | [Unit Types](gameplay/unit-types.md) | Gameplay | In progress (types and factions are data; actions per type, control tiers dropped 2026-10-09; ranks, stats and animal control decided 2026-12-22, per-unit stats in Phase 6's first scope) |
 | [Unit Identity](gameplay/unit-identity.md) | Gameplay | Idea (who has identity, traits, fame and infamy, standing and names decided 2026-12-22; each unit's own stats come in Phase 6) |
 | [Faction Conquest](gameplay/faction-conquest.md) | Gameplay | Idea (confederation, breaking away, the chieftain duel and the player's own faction decided 2026-12-22) |
