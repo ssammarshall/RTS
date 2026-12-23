@@ -158,18 +158,18 @@ func _plan(unit: Unit) -> UnitCommand:
 	_wait(false)
 	if not _serves(): return WaitForCapacityCommand.new()
 	if _amount > 0 and not (_open(_dest) and (_loaded or is_instance_valid(_source) and _source.gives & (1 << _material))): _release()
-	var load := unit.inventory.resource
-	if _amount == 0 and load and load.amount > 0:
-		var to := building if building.need_of(load.type) > 0 else null
+	var unit_load := unit.inventory.resource
+	if _amount == 0 and unit_load and unit_load.amount > 0:
+		var to := building if building.need_of(unit_load.type) > 0 else null
 		var board := building.board()
 		if not to and _carries() and board:
-			to = board.nearest_room(load.type, unit.global_position)
+			to = board.nearest_room(unit_load.type, unit.global_position)
 			if not to:
 				_queued_on = board
-				board.wait(self, load.type, building.priority, Logistics.Line.ROOM)
+				board.wait(self, unit_load.type, building.priority, Logistics.Line.ROOM)
 		if to:
-			_amount = mini(load.amount, to.need_of(load.type))
-			_material = load.type
+			_amount = mini(unit_load.amount, to.need_of(unit_load.type))
+			_material = unit_load.type
 			_loaded = true
 			_source = null
 			_dest = to
