@@ -70,7 +70,7 @@ docs/
 | [Orc Pits](gameplay/orc-pits.md) | Gameplay | Idea (extraction decided 2026-12-22: slaves pull orcs out from a pit building; pits infinite for now) |
 | [World & Setting](lore/world.md) | Lore | Idea (where pits and orcs come from, who fights whom, chieftains and the story's shape decided 2026-12-22) |
 | [Factions](lore/factions.md) | Lore | Idea (choosing a faction, what subfactions change, why orcs war, human growth and where slaves come from decided 2026-12-22) |
-| [Flavor Text](lore/flavor-text.md) | Lore | Drafting |
+| [Flavor Text](lore/flavor-text.md) | Lore | Drafting (shown as a short overlay over the game and saved to a journal, decided 2026-12-22) |
 
 ## Conventions
 

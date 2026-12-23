@@ -257,7 +257,7 @@ Write lore alongside the systems it touches, so each feature ships with its fict
 | 6 | Orc appearance and gear (feathers, bones, paint, obsidian edges; bone armor later); human metal smithing | [lore/factions.md](lore/factions.md) |
 | 9 | Who the chief is and where they came from (decided 2026-12-22: a generic character for now); captains | [lore/world.md](lore/world.md) |
 | 10 | Pit origins and corruption (decided 2026-12-22: evil, dark magic buried in the land, woken by orc blood); first-discovery text (drafted) | [lore/world.md](lore/world.md), [lore/flavor-text.md](lore/flavor-text.md) |
-| Any | How flavor text is displayed (overlay, narrator, codex) | [lore/flavor-text.md](lore/flavor-text.md) |
+| Any | How flavor text is displayed (overlay, narrator, codex) (decided 2026-12-22: a short overlay over the game, saved to a journal) | [lore/flavor-text.md](lore/flavor-text.md) |
 | Later | Human factions in depth, opponents, campaign/story arc (decided 2026-12-22: a story campaign on a handmade map, and versus mode as a sandbox) | [lore/factions.md](lore/factions.md), [lore/world.md](lore/world.md) |
 
 ## Unplanned (needs design before it can be scheduled)
