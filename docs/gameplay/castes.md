@@ -20,7 +20,7 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 | **Slaves** | **Extracting** resources (mining, chopping); **transporting** materials; **constructing** buildings; making **basic tools and equipment** |
 
 - **Ranks** (decided 2026-12-22), lowest to highest: slaves, skilled slaves, laborers, skilled, warriors, captains, leaders. **Skilled slaves** are slaves who learned a skill (see [Changing caste](#changing-caste-decided-2026-12-22)). The chieftain is the only leader for now.
-- **Slaves and weaklings are one caste** (decided 2026-12-22). A slave is either **born one** (designated when pulled from a [pit](orc-pits.md)) or **captured** from another tribe and enslaved, and either way is branded as a slave. Slaves from your own pit tend to share similar traits; those taken from another tribe share a different set, plus the penalties of recent capture and enslavement (a temporary negative trait, see [Warrior Identity](warrior-identity.md)).
+- **Slaves and weaklings are one caste** (decided 2026-12-22). A slave is either **born one** (designated when pulled from a [pit](orc-pits.md)) or **captured** from another tribe and enslaved, and either way is branded as a slave. Slaves from your own pit tend to share similar traits; those taken from another tribe share a different set, plus the penalties of recent capture and enslavement (a temporary negative trait, see [Unit Identity](unit-identity.md)).
 - Mining, chopping and hauling are typically slave work, but not only slaves do them.
 - **Laborers and skilled arrive in Phase 6** (decided 2026-12-22). "Skilled" is the caste's name.
 - **The number of slaves doesn't directly change warriors' strength** (decided 2026-12-22). Slave labor fuels the economy and the war effort, so a shortage hurts warriors only indirectly, e.g. through low food or poorer weapons.
@@ -43,7 +43,7 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 - **Warrior to slave.** Enemy warriors can be enslaved, and most likely have traits for aggressiveness and willingness to challenge authority. Your own warriors can ideally be enslaved too, most likely as punishment for challenging the chieftain, losing and surviving. Warriors fresh from a pit can be enslaved at once for an extra strong workforce, but are more likely to revolt, escape or challenge authority.
 - **Laborer to skilled: through work and exposure**, with enough intelligence. Very few orcs are born skilled.
 - **Slaves can't learn a skill** unless they already have a trait that helps with it. A slave who learns one stays a slave, since it is already branded, and ranks as a skilled slave. Slaves can also work skilled jobs at a penalty, where the player allows it ([Buildings](buildings-and-construction.md#staffing-and-specialization)).
-- Standing can also fall: shame, part of the future control/respect system, can lower an orc's rank and caste ([Warrior Identity](warrior-identity.md)).
+- Standing can also fall: shame, part of the future control/respect system, can lower an orc's rank and caste ([Unit Identity](unit-identity.md)).
 
 ### Slave masters (described 2026-10-13)
 
@@ -56,7 +56,7 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 ### How castes relate to other systems
 
 - **Actions** ([Unit Types](unit-types.md)): each unit type has its own actions in third person; slaves will have specific, limited ones. There are no control tiers (dropped 2026-10-09).
-- **Standing, and fame and infamy** ([Warrior Identity](warrior-identity.md)): an orc's fame and infamy help set its standing, and standing can raise or lower its rank and caste.
+- **Standing, and fame and infamy** ([Unit Identity](unit-identity.md)): an orc's fame and infamy help set its standing, and standing can raise or lower its rank and caste.
 - **Conquest** ([Faction Conquest](faction-conquest.md)): a subjugated faction's whole population joins the conqueror's slave caste.
 - **Revolts** ([Slave Revolts](slave-revolts.md)): what happens when the slave caste pushes back.
 
@@ -87,7 +87,7 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 ## Related
 
 - [Unit Types](unit-types.md)
-- [Warrior Identity](warrior-identity.md)
+- [Unit Identity](unit-identity.md)
 - [Slave Revolts](slave-revolts.md)
 - [Buildings & Construction](buildings-and-construction.md)
 - [Combat](combat.md)

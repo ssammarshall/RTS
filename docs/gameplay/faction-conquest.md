@@ -49,5 +49,5 @@ Orc factions are constantly at war with each other. A defeated faction isn't sim
 - [Slave Revolts](slave-revolts.md)
 - [Combat](combat.md)
 - [Chief Unit](chief.md)
-- [Warrior Identity](warrior-identity.md): notoriety from duels and conquests
+- [Unit Identity](unit-identity.md): notoriety from duels and conquests
 - [Unit Types](unit-types.md)

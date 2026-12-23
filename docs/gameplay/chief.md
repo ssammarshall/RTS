@@ -15,7 +15,7 @@ The tribe leader: a special unit with more actions and authority than regular un
 - **Visuals:** looks different from regular units.
 - **Stats:** larger health pool and faster resource collection.
 - **Duels:** a chieftain can fight a rival chieftain 1-to-1. A chieftain beaten in a duel or slain in battle means their faction confederates with the victor (see [Faction Conquest](faction-conquest.md)).
-- Chieftains are warriors too, so they have [individual identity](warrior-identity.md) (traits, notoriety, status).
+- Chieftains are warriors too, so they have [individual identity](unit-identity.md) (traits, notoriety, status).
 
 ## Open questions
 
@@ -40,7 +40,7 @@ The tribe leader: a special unit with more actions and authority than regular un
 
 - [Unit Types](unit-types.md)
 - [Faction Conquest](faction-conquest.md)
-- [Warrior Identity](warrior-identity.md)
+- [Unit Identity](unit-identity.md)
 - [Group Formations](formations.md)
 - [Camera & Control Modes](camera-and-control.md)
 - [World & Setting](../lore/world.md)

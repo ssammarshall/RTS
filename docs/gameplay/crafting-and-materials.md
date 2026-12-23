@@ -66,7 +66,7 @@ Various materials (incl. obsidian) ──► Blacksmith ──► Weapons
 - [ ] Where do bones and skulls come from: dead enemies, livestock, hunting? Which building makes bone armor?
 - [ ] **Stolen human armor and weapons:** looted from dead humans, raids, trade? Can orcs ever reuse human metal?
 - [ ] Are paint, feathers and bones purely cosmetic, or do they give bonuses (e.g. status, intimidation)?
-- [ ] Does gear stay with an individual unit (and count toward its [identity](warrior-identity.md))?
+- [ ] Does gear stay with an individual unit (and count toward its [identity](unit-identity.md))?
 
 ## Performance considerations
 
@@ -90,5 +90,5 @@ Various materials (incl. obsidian) ──► Blacksmith ──► Weapons
 - [Combat](combat.md)
 - [Slave Revolts](slave-revolts.md)
 - [Factions](../lore/factions.md): orc appearance, human advantages
-- [Warrior Identity](warrior-identity.md)
+- [Unit Identity](unit-identity.md)
 - [Performance](../technical/performance.md)

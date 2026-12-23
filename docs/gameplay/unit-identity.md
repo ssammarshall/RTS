@@ -1,4 +1,4 @@
-# Warrior Identity
+# Unit Identity
 
 **Status:** Idea
 **Roadmap phase:** Unplanned (needs [Combat](combat.md), Phase 7)

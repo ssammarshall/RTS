@@ -22,7 +22,7 @@ All units share one base, so selection, groups, jobs and commands work the same 
 - Only units of **your own faction** can be taken over.
 - A unit's **[caste](castes.md)** (leader, warrior, skilled, laborer, slave) decides what work it does.
 - Every unit of your faction is selectable and groupable in RTS mode, and every one but its animals is orderable.
-- Units have [individual identity](warrior-identity.md): traits, fame and infamy, standing.
+- Units have [individual identity](unit-identity.md): traits, fame and infamy, standing.
 - A unit's type can change at runtime (e.g. an enemy warrior enslaved through [conquest](faction-conquest.md) becomes a slave of your faction), and its actions with it.
 
 ### Ranks (decided 2026-12-22)
@@ -35,7 +35,7 @@ All units share one base, so selection, groups, jobs and commands work the same 
 - **The primary stats players can see on a unit:** strength, intelligence, speed, menace/charisma, stamina/vigor and experience. Traits and similar effects can change them.
 - **Menace** (orcs) and **charisma** (humans) are the same underlying stat, named and used differently.
 - **Each unit has its own values, set from its type's base** and stored in its identity record.
-- **Built in Phase 6's first scope, only the stats a phase reads:** intelligence in Phase 6 (the bar for [skilled jobs](buildings-and-construction.md#staffing-and-specialization)), strength in Phase 7 ([combat](combat.md), then [pit extraction](orc-pits.md)). The rest come with [warrior identity](warrior-identity.md). Only speed exists today, on `UnitType`.
+- **Built in Phase 6's first scope, only the stats a phase reads:** intelligence in Phase 6 (the bar for [skilled jobs](buildings-and-construction.md#staffing-and-specialization)), strength in Phase 7 ([combat](combat.md), then [pit extraction](orc-pits.md)). The rest come with [unit identity](unit-identity.md). Only speed exists today, on `UnitType`.
 
 ### Livestock / animals
 
@@ -84,7 +84,7 @@ All units share one base, so selection, groups, jobs and commands work the same 
 
 - [Castes](castes.md)
 - [Chief Unit](chief.md)
-- [Warrior Identity](warrior-identity.md)
+- [Unit Identity](unit-identity.md)
 - [Faction Conquest](faction-conquest.md)
 - [Camera & Control Modes](camera-and-control.md)
 - [Performance](../technical/performance.md)

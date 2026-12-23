@@ -10,7 +10,7 @@ The game will have multiple factions: **orc factions** and **human factions**, e
 
 - **Built around warriors and strength.** Strength and a warrior's reputation carry the most weight in orc society.
 - **Heavily inspired by Native American and African tribal societies.**
-- Individual warriors earn **notoriety, fame and status** (see [Warrior Identity](../gameplay/warrior-identity.md)).
+- Individual warriors earn **notoriety, fame and status** (see [Unit Identity](../gameplay/unit-identity.md)).
 - **Caste system:** orcs are divided into castes by type, status and standing in the tribe: leaders, warriors, skilled orcs, and slaves/weaklings (see [Castes](../gameplay/castes.md)).
 - **The economy runs on slave labor.** Slaves extract, haul, build and make basic tools. Warriors guard the stockpiles, police the slaves, raid other tribes and humans, and hunt. Warriors don't do manual labor unless there aren't enough slaves.
 - **Slaves go unarmed** except in a revolt, a challenge or a duel. Slaves planning to revolt steal and hide weapons (see [Slave Revolts](../gameplay/slave-revolts.md)).
@@ -60,6 +60,6 @@ The game will have multiple factions: **orc factions** and **human factions**, e
 - [Castes](../gameplay/castes.md)
 - [Slave Revolts](../gameplay/slave-revolts.md)
 - [Faction Conquest](../gameplay/faction-conquest.md)
-- [Warrior Identity](../gameplay/warrior-identity.md)
+- [Unit Identity](../gameplay/unit-identity.md)
 - [Unit Types](../gameplay/unit-types.md)
 - [Performance](../technical/performance.md)

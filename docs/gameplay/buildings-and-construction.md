@@ -170,7 +170,7 @@ Each scope is its own commit; the docs are updated as each is built.
 - [x] How many worker slots does each production building have? **A cap per job per type** (decided 2026-10-13); the numbers are data.
 - [ ] What happens to a felled tree: a stump, gone, regrowing? Does a tree block units and paths?
 - [ ] Default priority, minimums and maximums for each building type. **Priority: 3 for every type, 1 the highest** (decided 2026-10-13). **A site's minimum and maximum are its cost** (decided 2026-10-26); **storage's 0 and its capacity** (decided 2026-10-26); production buildings' in Phase 6.
-- [ ] **How does a worker specialize?** Through experience from working there, a [trait](warrior-identity.md), or being assigned? Is it lost when the worker is moved?
+- [ ] **How does a worker specialize?** Through experience from working there, a [trait](unit-identity.md), or being assigned? Is it lost when the worker is moved?
 - [ ] Where do the existing **Food** (hunting by warriors?) and **Gold** resources fit?
 - [ ] Can unfinished buildings be damaged or cancelled, and are delivered materials returned? **Cancelled: what was delivered stays on the ground as a pile that haulers carry to storage** (decided 2026-10-23; built with haulers in scope 6). Damage is still open.
 
@@ -211,6 +211,6 @@ Each scope is its own commit; the docs are updated as each is built.
 - [Crafting & Materials](crafting-and-materials.md)
 - [Slave Revolts](slave-revolts.md): slave masters
 - [Unit Types](unit-types.md)
-- [Warrior Identity](warrior-identity.md): specialization may tie into traits
+- [Unit Identity](unit-identity.md): specialization may tie into traits
 - [Navigation](navigation.md): haulers and builders are constantly pathing
 - [Performance](../technical/performance.md)
