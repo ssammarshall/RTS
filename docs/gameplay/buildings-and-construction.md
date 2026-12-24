@@ -25,6 +25,8 @@ Buildings cost resources and are built by **several workers over time**. **There
 - **Where they fetch from:** the nearest building that holds the material and may give it (storage, or the producer, e.g. the mine), skipping stock reserved for higher-priority minimums. The player can **pin a source** in the building menu.
 - **Outputs go to a designated storage** the player picks per building. Separate haulers carry them: those of another building (a storage building's haulers fill it with its allowed materials), or the building's own haulers ~~once its own stock is full~~ whenever they have nothing to fetch for it (changed 2026-10-26); until the menu's designated storage (scope 10), to the nearest storage with room.
 - **Both automatic and player-directed:** the priorities and the nearest-stock rule move materials by themselves; pinned sources and designated storage are the player's routes.
+- **Haulers with nothing to carry wait at their building** (decided 2026-12-22).
+- **Loads are never lost** (decided 2026-12-22): a load a slave can't deliver goes to the nearest storage with room, else back into its building if that stores it, else onto the ground as a pile that haulers empty. A slave the game freed carries its load to storage at once; one the player moved keeps it until it's given a job ([Logistics](../technical/logistics.md#open-questions)).
 - **Later:** miners set mined stone down at the deposit and haulers carry it to the mine's own storage or a central storage, the player's choice. Until then, gatherers carry their loads to the mine as they do now.
 
 ### Priorities and job slots (decided 2026-10-13)
