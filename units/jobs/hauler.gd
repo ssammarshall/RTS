@@ -20,8 +20,8 @@ var _dest: Building
 var _loaded := false
 var _waiting := false
 var _replan := false
-var _queued_on: Logistics
-var _leg: HaulCommand
+var _queued_on := 0
+var _leg := 0
 var _in_full := false
 var _steady := false
 var _source_leg := -1.0
@@ -42,7 +42,7 @@ func start_schedule(unit: Unit) -> void:
 # up and handed over in full, makes the next trips between the same two coarsely. The leg to the source only counts from
 # there.
 func next_command(previous: UnitCommand = null) -> UnitCommand:
-	var ended := _leg if previous == _leg else null
+	var ended := previous as HaulCommand if previous and previous.get_instance_id() == _leg else null
 	var regular := ended != null and _in_full and _unit.detail == Unit.Detail.DORMANT
 	var leg := _unit.path_finder.jumped if regular else -INF
 	_unit.path_finder.jumped = 0.0 # A command that starts at its target walks no leg.
@@ -56,7 +56,7 @@ func next_command(previous: UnitCommand = null) -> UnitCommand:
 		return command
 	var source_leg := _source_leg
 	_source_leg = -1.0
-	_steady = regular and leg >= 0.0 and command == _leg and not _loaded
+	_steady = regular and leg >= 0.0 and command.get_instance_id() == _leg and not _loaded
 	if _steady and source_leg >= 0.0 and _source == source and _dest == dest and coarse_trips:
 		var to_source := _walk_ticks(source_leg)
 		return HaulTripCommand.new(self, to_source + _walk_ticks(leg), to_source, _source_spot)
@@ -130,7 +130,8 @@ func teardown(unit: Unit) -> void:
 	var trip := unit.command as HaulTripCommand
 	if trip and trip.job == self: trip.stop(unit)
 	_release()
-	if queued and _queued_on: _queued_on.forget(self)
+	var board := instance_from_id(_queued_on) as Logistics if queued else null
+	if board: board.forget(self)
 	if output_queued and is_instance_valid(building): building.forget_output_wait(self)
 	_wait(false)
 	_replan = false
@@ -165,8 +166,7 @@ func _plan(unit: Unit) -> UnitCommand:
 		if not to and _carries() and board:
 			to = board.nearest_room(unit_load.type, unit.global_position)
 			if not to:
-				_queued_on = board
-				board.wait(self, unit_load.type, building.priority, Logistics.Line.ROOM)
+				_wait_on(board, unit_load.type, building.priority, Logistics.Line.ROOM)
 		if to:
 			_amount = mini(unit_load.amount, to.need_of(unit_load.type))
 			_material = unit_load.type
@@ -184,10 +184,15 @@ func _wait(value: bool) -> void:
 	_waiting = value
 	if is_instance_valid(building): building.waiting_workers += 1 if value else -1
 
+func _wait_on(board: Logistics, material: int, priority: int, kind: Logistics.Line) -> void:
+	_queued_on = board.get_instance_id()
+	board.wait(self, material, priority, kind)
+
 func _haul(to: Building, from: Building) -> HaulCommand:
-	_leg = HaulCommand.new(self, to, from)
+	var leg := HaulCommand.new(self, to, from)
+	_leg = leg.get_instance_id()
 	_in_full = false
-	return _leg
+	return leg
 
 # A load of the needed material whose nearest stock is nearest, reserved there and expected at the building; with none
 # needed, a producer's outputs.
@@ -202,8 +207,7 @@ func _reserve(unit: Unit) -> bool:
 		if building.need_of(material) <= 0: continue
 		var source := board.nearest_source(material, at, building.priority, building, outputs)
 		if not source:
-			_queued_on = board
-			board.wait(self, material, building.priority, Logistics.Line.OUTPUTS if outputs else Logistics.Line.ANY)
+			_wait_on(board, material, building.priority, Logistics.Line.OUTPUTS if outputs else Logistics.Line.ANY)
 			continue
 		var distance := at.distance_squared_to(source.global_position)
 		if distance < best_distance:
@@ -232,12 +236,10 @@ func _reserve_output(unit: Unit, board: Logistics) -> bool:
 		spare = true
 		var dest := board.nearest_room(material, at)
 		if not dest:
-			_queued_on = board
-			board.wait(self, material, building.priority, Logistics.Line.ROOM)
+			_wait_on(board, material, building.priority, Logistics.Line.ROOM)
 			continue
 		if board.available(material, dest.priority, true) <= 0:
-			_queued_on = board
-			board.wait(self, material, dest.priority, Logistics.Line.OUTPUTS)
+			_wait_on(board, material, dest.priority, Logistics.Line.OUTPUTS)
 			continue
 		var distance := at.distance_squared_to(dest.global_position)
 		if distance < best_distance:
