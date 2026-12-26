@@ -1,6 +1,6 @@
 # Settlements & Territory
 
-**Status:** Idea (claims, capture, starts, the warband's load and the cart's pullers decided 2026-12-22)
+**Status:** Idea (claims, capture, starts, the warband's load and the cart's pullers decided 2026-12-22; a pulled cart open to haulers and the cart's mode decided 2026-12-23)
 **Roadmap phase:** Unplanned (the start needs [Combat](combat.md), Phase 7; Phase 5 uses a stand-in)
 
 ## Summary
@@ -23,7 +23,8 @@ The game starts with a small **warband** on the move. The ideal start is to find
 ### The cart (decided 2026-10-26)
 
 - **The cart isn't a building:** it's an object a unit takes up and pulls behind it. Pulling slows the puller, and later lowers its melee defence too (with [Combat](combat.md); there are no combat stats yet).
-- **Now (Phase 5 scope 7):** one slave pulls it at a time (pulling is labor), at 0.6 of its speed, empty or full. Standing, it works like a storage on its faction's board: haulers fetch from it and outputs go to it. Taken up, it leaves the board; loads promised from it are given back and haulers on their way to it plan again. In RTS, right-clicking it with slaves selected sends the nearest one to take it up, and move orders then pull it; right-clicking it with its puller selected, or giving the puller a job, lets go. In third person, `E` at the cart takes it up or lets go.
+- **Now (Phase 5 scope 7):** one slave pulls it at a time (pulling is labor), at 0.6 of its speed, empty or full. Standing, it works like a storage on its faction's board: haulers fetch from it and outputs go to it. ~~Taken up, it leaves the board; loads promised from it are given back and haulers on their way to it plan again.~~ Changed 2026-12-23 (not built yet): **taken up, it stays a storage on the board,** so haulers fetch from it and outputs go to it while it's pulled; haulers chase it and hand over their load once they're within reach of where it is. In RTS, right-clicking it with slaves selected sends the nearest one to take it up, and move orders then pull it; right-clicking it with its puller selected, or giving the puller a job, lets go. In third person, `E` at the cart takes it up or lets go.
+- **A cart's mode** (decided 2026-12-23): receive only (outputs go to it, nothing is fetched from it), hand out only (haulers fetch from it, nothing is brought to it) or both, the default. Set in the building menu (Phase 5 scope 10).
 - **If its pullers die or flee, the cart stops** until someone starts pulling it again (decided 2026-12-22).
 - **Anyone can take materials from a cart**, whoever owns it (decided 2026-12-22).
 - **Later (a future scope, described 2026-10-26, extended 2026-12-22):** what the cart carries sets its weight, and the more it carries, the more strength or orcs it takes to pull: several small units (slaves) or one or more strong ones (warriors). The **cart type** sets how many orcs can help pull it, and whether animals or livestock can be assigned instead; animals haul by cart better than orcs or slaves. Carts can be upgraded so more units can pull them and they carry more at a time. Strength raises a unit's own carry limit only slightly, and not while it handles a cart ([Buildings](buildings-and-construction.md)).
@@ -62,6 +63,7 @@ The game starts with a small **warband** on the move. The ideal start is to find
 - `world/carts/cart.gd` (`Cart`), `cart_type.gd` (`CartType`: the castes that may pull it, `pull_speed`, `hitch`), `cart.tres`, `cart.tscn` (a box placeholder on two back wheels, with handles at its front, until its model). In code a `Cart` extends `Building` for its stockpile, the board and interaction, but it isn't placed, built or staffed, isn't carved into the navmesh and units don't collide with it. The puller's `Unit.speed_factor` slows it; `Unit.pulling` is its cart.
 - Weight and several pullers: `CartType.castes` and `pull_speed` are where the labor rule goes; the cart follows one puller on a fixed shaft (`hitch`).
 - Not built yet (decided 2026-12-22): today only the cart's own faction's haulers use it, through its faction's board.
+- Not built yet (decided 2026-12-23): a pulled cart staying on the board, in Phase 5 after the hauler fixes and before scope 8 ([Logistics](../technical/logistics.md#the-cart)); its mode with scope 10's building menu.
 
 ## Related
 

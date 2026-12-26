@@ -1,6 +1,6 @@
 # Buildings & Construction
 
-**Status:** In progress (Phase 5: scopes 1–3 built 2026-10-13, scope 4 2026-10-23, scopes 5 and 6 2026-10-26, scope 7 the same day and 2026-12-21; waiting haulers at their building 2026-12-23; the workshop's name, buffers, trees, specialization and damage to sites decided 2026-12-22)
+**Status:** In progress (Phase 5: scopes 1–3 built 2026-10-13, scope 4 2026-10-23, scopes 5 and 6 2026-10-26, scope 7 the same day and 2026-12-21; waiting haulers at their building 2026-12-23; the workshop's name, buffers, trees, specialization and damage to sites decided 2026-12-22; a pulled cart open to haulers, the cart's mode and the work visuals decided 2026-12-23)
 **Roadmap phase:** 5
 
 ## Summary
@@ -35,7 +35,7 @@ Buildings cost resources and are built by **several workers over time**. **There
 - **Each priority comes with a minimum and/or maximum per related material.** A building receives material up to its minimum before lower-priority buildings get any; past that, material can go to lower-priority buildings, and a building stops receiving once it reaches its maximum. A producer stops producing when its output reaches its maximum. Example: a high-priority stonecutter with a minimum of 50 stone is filled to 50 first; then stone also goes to lower-priority buildings, until each reaches its maximum.
 - **Each building type caps slaves per job** (gatherer, hauler, builder).
 - **Auto-sort** fills the slots: idle slaves fill open slots, highest priority first. A higher-priority building with an empty slot takes a slave from the lowest-priority building that has one, after a short delay so slaves don't bounce. Instead, the player can set a number of slaves per building, which auto-sort never touches.
-- **The building menu** (click a building) holds its priority, its minimums and maximums, its slave counts, its pinned sources, its designated storage, and for storage its allowed materials.
+- **The building menu** (click a building) holds its priority, its minimums and maximums, its slave counts, its pinned sources, its designated storage, for storage its allowed materials, and for a cart its mode: receive only, hand out only or both (decided 2026-12-23).
 - **Settled for scope 3 (decided 2026-10-13):**
   - **Priority 1 is the highest;** every type starts at 3 (data on the type).
   - **Slots once built:** gatherers and haulers in equal numbers, 100 in all (the mine: 50 gatherers, 50 haulers).
@@ -165,11 +165,12 @@ Each scope is its own commit; the docs are updated as each is built.
    - **Found:** haulers that outpace their mine wait between loads and seldom get onto coarse trips: 10 gatherers' 3.5 loads a second, carried by 20 Dormant haulers, took ~15 haulers' thinks and ~2.1 ms of scheduler time a second (3.1–3.2 ms against 0.96–1.03 for the gatherers alone), ~4 thinks a load against 1 on coarse trips. A woken hauler walks from the storage, where it waited, to the mine and back ([Logistics](../technical/logistics.md#open-questions)). Decided 2026-12-21: judged in scope 12's hauling stress test.
    - **Changed 2026-12-23: waiting haulers walk back to their building** and wait at a work spot there, keeping its claim; one already within reach (a storage's or site's after a delivery) waits where it stands. A mine's haulers now wait at the mine, so a deposit's hauler picks the load up at once, but it walks back after each delivery it can't follow with another, so haulers that outpace their mine still cost ~4 thinks a load (2.64–2.78 ms of scheduler time a second against 2.32–2.58, A/B). The gatherer gap holds with the mine's 50 haulers waiting at it: Full −2.3 to −2.4% against Dormant (target 5%). The board's costs are unchanged. How it works and the checks: [Logistics](../technical/logistics.md#waiting).
    - **Tests changed 2026-12-23**, stale since the mine's 50 haulers, which fill evenly with its gatherers (no game code changed): `--test-build` expects a finished mine's 10 builders to become 5 gatherers and 5 haulers, not 10 gatherers; `--test-work`'s full mine has its hauler slots filled too (with them open, `F` gave a Hauler and freed nobody); `--test-autosort`'s two mines have no hauler slots (its 20 idle slaves all became the priority 1 mine's haulers, leaving none at the priority 2 mine to order away: 11 script errors). All three pass ([Workforce](../technical/workforce.md#performance-considerations)).
+   - **Changed 2026-12-23 (not built yet): a pulled cart stays open to haulers.** It stays a storage on the board while it's pulled, and haulers chase it and hand over within reach, built after the hauler fixes and before scope 8 ([Logistics](../technical/logistics.md#the-cart)). A cart's mode comes with the menu (scope 10).
 8. **Wood.** Trees as spawns (measured first: thousands of trees can't each be a node with its own area and body), the woodaxe, the lumber camp. Decided 2026-12-22: trees and stumps are obstacles, a felled tree leaves a stump and doesn't grow back, one wood material, and the camp's placement is looser than the mine's.
 9. **Mine placement** against a deposit's long side.
-10. **The building menu:** priority, min/max, slave counts, pinned sources, designated storage, allowed materials.
+10. **The building menu:** priority, min/max, slave counts, pinned sources, designated storage, allowed materials, and a cart's mode: receive only, hand out only or both, the default (decided 2026-12-23).
 11. **Third person:** a controlled unit can self-assign to hauling and construction (Phase 3's `F`).
-12. **Results:** the hauling stress test, the done-when tests and the matrix.
+12. **Results:** the hauling stress test, the done-when tests and the matrix. Just before it come the [work visuals](work-visuals.md) (decided 2026-12-23), so the stress test measures them: loads on carrying units, sites filling in, stock piles and pop-ups.
 
 ## Open questions
 
@@ -227,4 +228,5 @@ Each scope is its own commit; the docs are updated as each is built.
 - [Unit Types](unit-types.md)
 - [Unit Identity](unit-identity.md): specialization may tie into traits
 - [Navigation](navigation.md): haulers and builders are constantly pathing
+- [Work Visuals](work-visuals.md): what the player sees of gathering, hauling and building
 - [Performance](../technical/performance.md)

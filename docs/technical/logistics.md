@@ -1,6 +1,6 @@
 # Logistics
 
-**Status:** In progress (Phase 5 scope 6, 2026-10-26: hauling into sites and coarse trips; scope 7: storage and the cart the same day, outputs carried to storage 2026-12-21; pinned sources and designated storage in scope 10; waiting at the building decided 2026-12-22 and built 2026-12-23; never losing a load decided 2026-12-22, dropping it on the ground built 2026-12-23, taking it to storage not built yet)
+**Status:** In progress (Phase 5 scope 6, 2026-10-26: hauling into sites and coarse trips; scope 7: storage and the cart the same day, outputs carried to storage 2026-12-21; pinned sources and designated storage in scope 10; waiting at the building decided 2026-12-22 and built 2026-12-23; never losing a load decided 2026-12-22, dropping it on the ground built 2026-12-23, taking it to storage not built yet; a pulled cart staying on the board and the cart's mode decided 2026-12-23, not built yet)
 **Roadmap phase:** 5
 
 ## Summary
@@ -48,7 +48,9 @@ Each faction's `Logistics` board (`factions/logistics.gd`, `Faction.logistics`) 
 
 - **A cart** (`world/carts/cart.gd`, `Cart extends Building`; decided 2026-10-26 that it isn't a building) is a storage of wood and stone (1,000) with no haulers, on `map_0` by the starting units with its `starting_stock` (300 wood, 500 stone). It's built from the start (`construction_complete` in `_init`, like a pile), isn't carved into the navmesh and is on the building layer only, so units don't collide with it but can right-click and select it.
 - **Taken up** (`Cart.take_up`, by a unit whose caste `CartType.castes` lists): it gives nothing and isn't a storage, so it leaves the board. Haulers walking to it plan again at their next think (`HaulCommand.think` asks `Hauler.leg_open`), giving back what they reserved, and a pick-up there (a coarse trip) gets nothing (`Building.pick_up`). It trails its puller on a shaft `hitch` long, set each physics tick while it's pulled (one node, not per unit), and the puller's `Unit.speed_factor` is `CartType.pull_speed`.
+  - **Changed 2026-12-23, not built yet: a pulled cart stays a storage on the board** ([Settlements & Territory](../gameplay/settlements-and-territory.md#the-cart-decided-2026-10-26)), after the hauler fixes and before scope 8. Haulers chase it and hand over their load within reach of where it is. The board's nearest searches already read its position as it moves; the rest assumes a building that stays put, so it needs: its reach and work spots found from where it is, its place in the map's grid kept up while it moves, legs to it re-aimed once it has moved a few metres (it moves at 0.6 of its puller's speed, so a hauler catches it), and no coarse trips to it while it moves. Measured with many haulers chasing it.
 - **Let go** (`Cart.let_go`: a right-click by its puller, the puller given a job, released or retyped to a caste that can't pull, or `E` in third person): it finds its reach, work spots, routes and place in the map's grid again (`Building.moved`) and is a storage there.
+- **A cart's mode** (decided 2026-12-23, with scope 10's building menu): receive only (it posts its room, gives nothing), hand out only (it gives its stock, posts no room) or both, the default.
 
 ### Coarse trips
 
