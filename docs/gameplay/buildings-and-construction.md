@@ -1,6 +1,6 @@
 # Buildings & Construction
 
-**Status:** In progress (Phase 5: scopes 1–3 built 2026-10-13, scope 4 2026-10-23, scopes 5 and 6 2026-10-26, scope 7 the same day and 2026-12-21; waiting haulers at their building 2026-12-23; the workshop's name, buffers, trees, specialization and damage to sites decided 2026-12-22; a pulled cart open to haulers, the cart's mode and the work visuals decided 2026-12-23)
+**Status:** In progress (Phase 5: scopes 1–3 built 2026-10-13, scope 4 2026-10-23, scopes 5 and 6 2026-10-26, scope 7 the same day and 2026-12-21; waiting haulers at their building 2026-12-23; loads that can't be delivered taken to storage 2026-12-26; the workshop's name, buffers, trees, specialization and damage to sites decided 2026-12-22; a pulled cart open to haulers, the cart's mode and the work visuals decided 2026-12-23)
 **Roadmap phase:** 5
 
 ## Summary
@@ -26,7 +26,7 @@ Buildings cost resources and are built by **several workers over time**. **There
 - **Outputs go to a designated storage** the player picks per building. Separate haulers carry them: those of another building (a storage building's haulers fill it with its allowed materials), or the building's own haulers ~~once its own stock is full~~ whenever they have nothing to fetch for it (changed 2026-10-26); until the menu's designated storage (scope 10), to the nearest storage with room.
 - **Both automatic and player-directed:** the priorities and the nearest-stock rule move materials by themselves; pinned sources and designated storage are the player's routes.
 - **Haulers with nothing to carry wait at their building** (decided 2026-12-22, built 2026-12-23): they walk back to a work spot there and keep its claim, so they spread around it; one already within reach waits where it stands ([Logistics](../technical/logistics.md#waiting)).
-- **Loads are never lost** (decided 2026-12-22): a load a slave can't deliver goes to the nearest storage with room, else back into its building if that stores it, else onto the ground as a pile that haulers empty. A slave the game freed carries its load to storage at once; one the player moved keeps it until it's given a job ([Logistics](../technical/logistics.md#open-questions)). Built 2026-12-23: a load a unit would have lost (picking up or gathering another material, or released) is dropped on the ground ([Ground piles](../technical/logistics.md#ground-piles)).
+- **Loads are never lost** (decided 2026-12-22, built 2026-12-26): a load a slave can't deliver goes to the nearest storage with room, else back into its building if that stores it, else onto the ground as a pile that haulers empty. A slave the game freed carries its load to storage at once; one the player moved keeps it until it's given a job, and a slave given a job that can't use its load takes it to storage first ([Logistics](../technical/logistics.md#loads-that-cant-be-used)). A load a unit would otherwise lose (gathering another material by the player's order, or released) is dropped on the ground ([Ground piles](../technical/logistics.md#ground-piles)).
 - **Later:** miners set mined stone down at the deposit and haulers carry it to the mine's own storage or a central storage, the player's choice. Until then, gatherers carry their loads to the mine as they do now.
 
 ### Priorities and job slots (decided 2026-10-13)

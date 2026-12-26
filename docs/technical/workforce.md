@@ -20,7 +20,7 @@ Each faction's `Workforce` (`factions/workforce.gd`, `Faction.workforce`) knows 
 ### Idle workers
 
 - **Idle:** registered, in a faction, no job, a caste with jobs (warriors are never listed), and not `held_by_player`. `Unit._update_idle()` tells its faction's workforce whenever one of those changes: register / unregister, `set_job`, `set_type`, a faction change.
-- **`held_by_player`** is set by `Unit.take_control()` (an RTS move or work order, moving or interacting in third person) and cleared when the unit gets a job, so a slave you ordered stays where you sent it. A slave the game freed (building removed, pile used up, retyped, over a lowered count) isn't held and goes back to work.
+- **`held_by_player`** is set by `Unit.take_control()` (an RTS move or work order, moving or interacting in third person) and cleared when the unit gets a job, so a slave you ordered stays where you sent it. A slave the game freed (building removed, pile used up, retyped, over a lowered count) isn't held: it takes what it carries to storage and goes back to work ([Logistics](logistics.md#loads-that-cant-be-used)).
 - The list is an array with an index per unit, so adding and removing are O(1).
 
 ### Auto-sort

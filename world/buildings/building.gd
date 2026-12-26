@@ -132,15 +132,17 @@ func interaction_name(unit: Unit) -> String:
 		if offered is Builder and unit.type.allows_job(offered): return "Build"
 	return ""
 
+# Off the board before its workers are freed, so none takes its load here.
 func remove() -> void:
+	queue_free()
+	_update_workforce()
+	_update_board()
 	removed.emit(self)
 	if not construction_complete: _dismiss_builders()
 	else:
 		for unit in workers.duplicate():
 			if unit.current_job is Hauler: unit.set_job(null)
 	if _build_task: Scheduler.remove(_build_task)
-	queue_free()
-	_update_workforce()
 
 # The jobs it hands out: a site's builders and haulers, or a built building's own job.
 func jobs() -> Array[Job]:
@@ -435,8 +437,8 @@ func _apply_type() -> void:
 		_jobs.append(hauler)
 	_update_board()
 
-# Up to `count` of `material` toward the site's cost or into the storage, of which `expected` was on its way; returns how
-# much it took.
+# Up to `count` of `material` toward the site's cost, or into a built building that stores it, of which `expected` was on
+# its way; returns how much it took.
 func deliver(material: StrategicResource.Type, count: int, expected := 0) -> int:
 	_incoming[material] -= expected
 	_incoming_total -= expected
@@ -444,7 +446,11 @@ func deliver(material: StrategicResource.Type, count: int, expected := 0) -> int
 		var stored := stock.add(material, mini(count, room()))
 		if stored == 0: _post(material)
 		return stored
-	if construction_complete or cancelled:
+	if construction_complete:
+		var returned := stock.add(material, count)
+		if returned == 0: _post(material)
+		return returned
+	if cancelled:
 		_post(material)
 		return 0
 	_settle()
@@ -453,6 +459,9 @@ func deliver(material: StrategicResource.Type, count: int, expected := 0) -> int
 	_plan_build()
 	if added > 0: _wake_workers()
 	return added
+
+func takes_back(material: StrategicResource.Type) -> bool:
+	return construction_complete and not is_queued_for_deletion() and stock.allows(material) and room() > 0
 
 # What it may give of `material`: its stock less what's promised to haulers.
 func spare_of(material: int) -> int:

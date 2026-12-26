@@ -2,8 +2,9 @@ class_name Hauler extends Job
 # Keeps its building stocked: a load at a time of what the building still needs, from the nearest stock the faction's
 # board lets it take (a storage's from producers and piles). A producer's haulers with nothing to fetch for it carry its
 # outputs to the nearest storage with room. The load is reserved at the source and expected where it goes until it's
-# handed over. With nothing to carry it walks back to its building and waits at a work spot there (WaitAtCommand) to be
-# woken by the board or the building.
+# handed over. One it already carries that its building doesn't need goes to storage first (DropOffCommand). With nothing
+# to carry it walks back to its building and waits at a work spot there (WaitAtCommand) to be woken by the board or the
+# building.
 
 # Coarse trips: a Dormant hauler that has jumped both legs of a trip whole makes the next trips between the same source
 # and destination with a HaulTripCommand.
@@ -144,6 +145,9 @@ func teardown(unit: Unit) -> void:
 	_replan = false
 	_unit = null
 
+func home() -> Building:
+	return building if is_instance_valid(building) else null
+
 func copy() -> Hauler:
 	var hauler := Hauler.new()
 	hauler.building = building
@@ -160,33 +164,34 @@ func _carries() -> bool:
 func _open(dest) -> bool:
 	return is_instance_valid(dest) and (dest == building or dest.storage)
 
-# The leg the load is on, or a new load. A load carried from before goes first: to the building if it needs it, or a
-# producer's hauler's to the nearest storage with room. With none it waits at its building, sharing the leg's route from
-# where it delivered.
+# The leg the load is on, or a new load. A load carried from before goes first. With none it waits at its building,
+# sharing the leg's route from where it delivered.
 func _plan(unit: Unit) -> UnitCommand:
 	_wait(false)
 	if not _serves(): return WaitForCapacityCommand.new()
 	var delivered_at = _dest # Untyped: it may have been freed.
 	if _amount > 0 and not (_open(_dest) and (_loaded or is_instance_valid(_source) and _source.gives & (1 << _material))): _release()
-	var unit_load := unit.inventory.resource
-	if _amount == 0 and unit_load and unit_load.amount > 0:
-		var to := building if building.need_of(unit_load.type) > 0 else null
-		var board := building.board()
-		if not to and _carries() and board:
-			to = board.nearest_room(unit_load.type, unit.global_position)
-			if not to:
-				_wait_on(board, unit_load.type, building.priority, Logistics.Line.ROOM)
-		if to:
-			_amount = mini(unit_load.amount, to.need_of(unit_load.type))
-			_material = unit_load.type
-			_loaded = true
-			_source = null
-			_dest = to
-			to.expect(_material, _amount)
+	if _amount == 0:
+		var leg := _carried_leg(unit)
+		if leg: return leg
 	if _amount > 0: return _haul(_dest, _source) if _loaded else _haul(_source, _dest)
 	if _reserve(unit): return _haul(_source, _dest)
 	_wait(true)
 	return WaitAtCommand.new(self, building, delivered_at if is_instance_valid(delivered_at) else null)
+
+# For a load carried from before: to the building if it needs it, else to storage. Null without one, or if it was dropped.
+func _carried_leg(unit: Unit) -> UnitCommand:
+	var unit_load := unit.inventory.resource
+	if not unit_load or unit_load.amount <= 0: return null
+	var need := building.need_of(unit_load.type)
+	if need <= 0: return DropOffCommand.begin(unit, building)
+	_amount = mini(unit_load.amount, need)
+	_material = unit_load.type
+	_loaded = true
+	_source = null
+	_dest = building
+	building.expect(_material, _amount)
+	return _haul(building, null)
 
 func _wait(value: bool) -> void:
 	if value == _waiting: return

@@ -24,6 +24,10 @@ func next_command(_previous: UnitCommand = null) -> UnitCommand:
 	
 	return schedule[current_command_index]
 
+# Where a load goes back to when no storage has room for it, once the job ends.
+func home() -> Building:
+	return workplace if is_instance_valid(workplace) else null
+
 func copy() -> Job:
 	var job := Job.new()
 	return job

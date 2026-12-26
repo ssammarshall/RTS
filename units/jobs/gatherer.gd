@@ -95,12 +95,14 @@ func start_schedule(unit: Unit) -> void:
 
 	if not resource_building or not resource_spawn:
 		unit.set_job(null)
+		if unit.command is DropOffCommand: return
 
 		# Go to either the ResourceBuilding or ResourceSpawn if set.
 		if resource_building: unit.set_command(MoveCommand.new(resource_building.global_position))
 		elif resource_spawn: unit.set_command(MoveCommand.new(resource_spawn.global_position))
 		return
 	
+	var misfit := _carrying(unit) and not resource_building.stock.allows(unit.inventory.resource.type)
 	if resource_spawn.get_item_type() == ItemData.Type.NONE: # No item needed to gather resource.
 		unit.inventory.unequip(unit) # Unequip any item the unit may have equipped. TODO: Check if the item can be saved before unequipping.
 		set_first_command(InteractCommand.new(resource_spawn))
@@ -110,13 +112,15 @@ func start_schedule(unit: Unit) -> void:
 			unit.set_job(null)
 			return
 		set_first_command(InteractCommand.new(resource_building))
-	elif unit.inventory.resource and unit.inventory.resource.amount > 0: # Deposit first.
+	elif _carrying(unit) and not misfit: # Deposit first.
 		set_first_command(InteractCommand.new(resource_building))
 	else: # Go to gather resource.
 		set_first_command(InteractCommand.new(resource_spawn))
 
 	_connect(unit)
-	unit.set_command(get_current_command())
+	var drop_off := DropOffCommand.begin(unit, null) if misfit else null
+	if drop_off: current_command_index = -1 # The schedule starts once it's done.
+	unit.set_command(drop_off if drop_off else get_current_command())
 
 # The loop's next command. A Dormant unit leaving the building, after jumping both legs of its loop whole, makes the
 # next trips coarsely. The trip's length comes from the legs' lengths, so late thinks don't stretch it. The leg to the
@@ -220,7 +224,7 @@ func _on_deposit_blocked(building: ResourceBuilding) -> void:
 	else: _request(Replan.DEPOSIT_BLOCKED)
 
 func _handle_deposit_blocked(unit: Unit) -> void:
-	if not _carrying(unit): return
+	if not _carrying(unit) or unit.command is DropOffCommand: return
 	var target := find_building_with_space()
 	if not target:
 		_waiting = true
@@ -257,10 +261,14 @@ func _can_work_at(building: Building) -> bool:
 func _on_capacity_available(_building: ResourceBuilding) -> void:
 	if _waiting: _request(Replan.CAPACITY_AVAILABLE)
 
-func teardown(_unit_param: Unit) -> void:
+func teardown(unit: Unit) -> void:
+	_settle_trip(unit)
 	_disconnect()
 	_unit = null
 	_replan = 0
+
+func home() -> Building:
+	return resource_building if is_instance_valid(resource_building) else null
 
 func copy() -> Gatherer:
 	var gatherer := Gatherer.new()

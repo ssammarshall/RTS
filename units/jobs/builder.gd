@@ -30,8 +30,8 @@ func _again(unit: Unit, source: Building, dest: Building) -> bool:
 	return not building.can_build() and super._again(unit, source, dest)
 
 func _plan(unit: Unit) -> UnitCommand:
-	var unit_load := unit.inventory.resource
-	if _amount == 0 and _serves() and building.can_build() and not (unit_load and unit_load.amount > 0 and building.need_of(unit_load.type) > 0):
+	if _amount == 0 and _serves() and building.can_build():
 		_wait(false)
-		return BuildCommand.new(building)
+		var leg := _carried_leg(unit)
+		return leg if leg else BuildCommand.new(building)
 	return super._plan(unit)

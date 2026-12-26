@@ -350,6 +350,7 @@ func create_unit_card(index: int) -> UnitCard:
 # Back to a new unit's state, for reuse through Units.release. Its load is dropped on the ground.
 func reset() -> void:
 	if pulling: pulling.let_go()
+	held_by_player = true # Its job's end mustn't send its load to storage.
 	set_job(null)
 	clear_commands()
 	path_finder.end_pathing()
@@ -371,15 +372,20 @@ func reset() -> void:
 func set_group_num(num: int) -> void:
 	group_num = num
 
-# A unit given a job lets go of the cart it's pulling.
+# A unit given a job lets go of the cart it's pulling. One the game frees takes its load to storage.
 func set_job(job: Job) -> void:
 	if job and pulling: pulling.let_go()
+	var freed := current_job != null and not job and not held_by_player
+	var home := current_job.home() if freed else null
 	if current_job and current_job != job:
 		current_job.teardown(self)
 		current_job.work_at(self, null)
 	current_job = job
 	if job: held_by_player = false
 	if current_job: current_job.start_schedule(self)
+	elif freed:
+		var drop_off := DropOffCommand.begin(self, home)
+		if drop_off: set_command(drop_off)
 	_update_idle()
 
 func set_speed_factor(value: float) -> void:
