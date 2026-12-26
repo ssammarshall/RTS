@@ -45,6 +45,7 @@ Each faction's `Workforce` (`factions/workforce.gd`, `Faction.workforce`) knows 
 - `crowd500`, 3,000 gatherers (auto-sort off, as in every harness test but `--test-autosort` and one `--test-build` case): 2.43 / 7.00 / 8.80 ms, within Phase 4's range.
 - **Scope 5 (2026-10-26):** with `work_job()` called on every check, 500 idle slaves took 100–107 µs a slave against 89–92 µs for the scope 4 code in the same session; reading each open building's job once per think brought it to 91–92 µs. (The same code measured 56 µs on 2026-10-13: a slow day.)
 - **Scope 6 (2026-10-26):** several jobs per building: 95–105 µs a slave against 83–105 µs for scope 5 (five runs each, alternating), worst think 0.88–1.29 ms against 0.74–0.90 ms; to recheck in scope 12.
+- **Scope 7:** a built mine's 50 hauler slots fill evenly with its gatherers, so since 2026-12-23 `--test-autosort`'s two mines have none (with them, its 20 idle slaves all became haulers and the test stopped on script errors). 500 idle slaves: 71–73 thinks, worst think 0.69–0.75 ms, 77.5–80.6 µs a slave (headless, one run each on 2026-12-23 and 2026-12-26), within scope 6's range.
 
 ## Implementation notes
 
