@@ -555,16 +555,16 @@ func _post(material: int) -> void:
 
 # A full storage's haulers wait until there's room again. The board knows its room for each material it takes.
 func _check_room() -> void:
-	var room := room()
-	if _full and room > 0: _wake_workers()
-	_full = room == 0
-	if not _board or room == _posted_room and stock.allowed == _posted_room_flags: return
+	var free_room := room()
+	if _full and free_room > 0: _wake_workers()
+	_full = free_room == 0
+	if not _board or free_room == _posted_room and stock.allowed == _posted_room_flags: return
 	if stock.allowed != _posted_room_flags:
 		_board.post_room(self, _posted_room_flags, 0, -_posted_room)
 		_posted_room = 0
 		_posted_room_flags = stock.allowed
-	_board.post_room(self, stock.allowed, room, room - _posted_room)
-	_posted_room = room
+	_board.post_room(self, stock.allowed, free_room, free_room - _posted_room)
+	_posted_room = free_room
 
 # Until it has outputs to spare. A hauler is queued once until it's woken.
 func wait_for_outputs(hauler: Hauler) -> void:
