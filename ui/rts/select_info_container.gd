@@ -30,7 +30,7 @@ func display_building_info(building: Building) -> void:
 			if not stock.allows(kind): continue
 			info += "\n%s %d" % [StrategicResource.Type.keys()[kind], stock.amount(kind)]
 			if site: info += " / %d" % building.type.cost[kind]
-		if not site: info += "\n%d / %d" % [stock.total, stock.capacity]
+		if not site and not building is GroundPile: info += "\n%d / %d" % [stock.total, stock.capacity]
 	if building.cancelled: info += "\nAbandoned"
 	if not building.jobs().is_empty() and not building.slots.is_empty():
 		info += "\nPriority %d" % building.priority

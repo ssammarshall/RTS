@@ -77,7 +77,7 @@ func gather(unit: Unit, times: int) -> bool:
 	var inventory := unit.inventory
 	var tool_needed := get_item_type() != ItemData.Type.NONE
 	if tool_needed and not inventory.has_item(get_item_type()): return false
-	inventory.swap_resource_type(resource.type)
+	inventory.swap_resource_type(resource.type, unit)
 	var n := mini(times, mini(inventory.resource_limit - inventory.resource.amount, resource.amount))
 	var used := inventory.use_item(unit, n) if n > 0 else 0
 	inventory.resource.amount += extract(used)

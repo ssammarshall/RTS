@@ -66,6 +66,7 @@ var _posted_room_flags := 0
 # Construction.
 var construction_complete := false
 var cancelled := false
+var removed_when_empty := false
 var _builders: Array[Unit] = []
 var _built := 0.0
 var _built_tick := 0
@@ -505,6 +506,7 @@ func cancel() -> void:
 		remove()
 		return
 	cancelled = true
+	removed_when_empty = true
 	_dismiss_builders()
 	if _build_task:
 		Scheduler.remove(_build_task)
@@ -517,7 +519,7 @@ func cancel() -> void:
 
 func _on_stock_changed(material: int) -> void:
 	_post(material)
-	if cancelled and stock.total == 0: remove()
+	if removed_when_empty and stock.total == 0: remove()
 
 # Moves what it posts to the board it's on now, at its priority now, as a storage or not.
 func _update_board() -> void:

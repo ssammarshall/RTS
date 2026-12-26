@@ -21,8 +21,10 @@ func has_item(type: ItemData.Type) -> bool:
 	elif equipped_item.get_item_type() == type: return true
 	return false
 
-func swap_resource_type(new_type: StrategicResource.Type) -> void:
+# A load of another material is dropped on the ground first.
+func swap_resource_type(new_type: StrategicResource.Type, unit: Unit) -> void:
 	if resource and resource.type != new_type:
+		GroundPile.drop(unit)
 		resource.amount = 0
 		resource.type = new_type
 	elif not resource:

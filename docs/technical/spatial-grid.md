@@ -31,6 +31,7 @@ A uniform grid on the ground plane that answers "what's near here" without loopi
 - Every `Building` under the map: placed buildings and resource spawns. A building registers itself on `_enter_tree` if `Map.current` is one of its ancestors and unregisters on `_exit_tree`. Placement previews hang off the scene root, so they're never in it; a placed building registers when it's re-parented under the map.
 - `Building.buildings_near(radius)` queries it (a preview queries `Map.current` without being in it).
 - **Resource linking** uses it instead of the old `NearbyResourcesArea`: a `ResourceBuilding` links the spawns of its resource within 50 m (`RESOURCE_RANGE`, centre to centre) when it registers, and a `ResourceSpawn` links itself to the resource buildings in range when it registers. Links break on depletion and when either side leaves the tree. The placement preview's colour calls `spawns_in_range()` every frame (8.5 µs).
+- **Ground piles:** a dropped load joins the nearest of its faction's piles within 3 m (`GroundPile.drop`, [Logistics](logistics.md#ground-piles)).
 
 ## Open questions
 
@@ -54,7 +55,7 @@ Grid test (Phase 2 scope 2, editor debug build; moves synthetic at 10 m/s, queri
 
 - `world/spatial_grid.gd` (`SpatialGrid`, RefCounted)
 - `autoload/units.gd` (`grid`, `moved`, `retyped`), `units/unit.gd` (`grid_handle`)
-- `world/maps/map.gd` (`current`, `building_grid`), `world/buildings/building.gd` (`grid_handle`, `buildings_near`), `world/buildings/resource/buildings/resource_building.gd` and `world/buildings/resource/spawns/resource_spawn.gd` (linking)
+- `world/maps/map.gd` (`current`, `building_grid`), `world/buildings/building.gd` (`grid_handle`, `buildings_near`), `world/buildings/resource/buildings/resource_building.gd` and `world/buildings/resource/spawns/resource_spawn.gd` (linking), `world/buildings/ground_pile/ground_pile.gd` (`drop`)
 - `user/modules/rts_modules/rts_build.gd` and `rts_select.gd` (placement and selection queries)
 - Harness: `--test-grid` (`benchmarks/grid_test.gd`), `--test-links` (`benchmarks/links_test.gd`), `--test-select` (`benchmarks/select_test.gd`)
 

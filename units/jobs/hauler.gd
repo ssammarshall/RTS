@@ -94,7 +94,7 @@ func arrived(unit: Unit, at: Building) -> void:
 	if _amount == 0: return
 	if at == _source and not _loaded:
 		var got := _source.pick_up(_material, _amount)
-		unit.inventory.swap_resource_type(_material)
+		unit.inventory.swap_resource_type(_material, unit)
 		unit.inventory.resource.amount += got
 		if got < _amount and is_instance_valid(_dest): _dest.unexpect(_material, _amount - got)
 		_in_full = got == _amount

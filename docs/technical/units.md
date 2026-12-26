@@ -87,7 +87,7 @@ Both movers take the same steered velocity (`Unit._steer`): along the path ([Pat
 ### Spawning and pooling
 
 - `Units.spawn(type, faction, parent, position, on_spawned)` queues a spawn. Each tick, spawns use what's left of `budget_usec` after transitions (at least one per tick), and `on_spawned` gets the unit once it's in the tree. Every unit is the one unit scene (`Units.SCENE`, `units/unit.tscn`); a spawned unit, new or reused, takes the type and faction it's spawned as, and is reset for physics interpolation (`reset_physics_interpolation`), for when interpolation is on.
-- `Units.release(unit)` resets the unit (`Unit.reset()`: job, commands, path, inventory, velocity, push and heading, identity, selection), takes it out of the tree and keeps it for a later spawn of any type. A released unit has no body; one released while Dormant stays Dormant, so reusing it off screen does nothing extra. Take a unit out of its groups before releasing it.
+- `Units.release(unit)` resets the unit (`Unit.reset()`: job, commands, path, inventory, velocity, push and heading, identity, selection), takes it out of the tree and keeps it for a later spawn of any type. A load it carries is dropped on the ground first, onto a ground pile ([Logistics](logistics.md#ground-piles)). A released unit has no body; one released while Dormant stays Dormant, so reusing it off screen does nothing extra. Take a unit out of its groups before releasing it.
 - The pool frees its units when the game quits.
 
 ### Picking

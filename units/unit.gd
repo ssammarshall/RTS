@@ -347,13 +347,14 @@ func create_unit_card(index: int) -> UnitCard:
 
 	return unit_card
 
-# Back to a new unit's state, for reuse through Units.release.
+# Back to a new unit's state, for reuse through Units.release. Its load is dropped on the ground.
 func reset() -> void:
 	if pulling: pulling.let_go()
 	set_job(null)
 	clear_commands()
 	path_finder.end_pathing()
 	order_serial += 1
+	GroundPile.drop(self)
 	inventory.unequip(self)
 	inventory = Inventory.new()
 	velocity = Vector3.ZERO
