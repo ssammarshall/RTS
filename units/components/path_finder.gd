@@ -162,10 +162,11 @@ func _passed(to_point: Vector2) -> bool:
 	if _clear: passed_points += 1
 	return _clear
 
-static func _near_building(point: Vector3) -> bool:
+# The unit's own cart is always right behind it, so it doesn't count.
+func _near_building(point: Vector3) -> bool:
 	Map.current.building_grid.query_circle(Vector2(point.x, point.z), Building.AREA_BOUND + BUILDING_GUARD, _found)
 	for building: Building in _found:
-		if building.area_distance(point) <= BUILDING_GUARD: return true
+		if building != unit.pulling and building.area_distance(point) <= BUILDING_GUARD: return true
 	return false
 
 # Jumps count from `ticks_ago`: a leg a Dormant unit has been walking that long. The leg isn't jumped whole.

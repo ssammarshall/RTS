@@ -75,8 +75,9 @@ var _build_task: ThinkTask
 const PREVIEW_TRANSPARENCY := 0.5
 
 var grid_handle := -1 # In the map's building_grid while the building is under the map.
+var moving := false # A pulled cart.
 var _map: Map
-var _reach_inverse: Transform3D # Placed buildings don't move, so the area's frame is cached on first use.
+var _reach_inverse: Transform3D # The area's frame, cached on first use; a moving cart drops it each tick.
 var _reach_half := Vector2.ZERO
 
 # Work spots: the outline is found once, and whether each spot is on the navmesh again after a re-bake under them.

@@ -29,6 +29,7 @@ A uniform grid on the ground plane that answers "what's near here" without loopi
 ### Map.building_grid (32 m cells)
 
 - Every `Building` under the map: placed buildings and resource spawns. A building registers itself on `_enter_tree` if `Map.current` is one of its ancestors and unregisters on `_exit_tree`. Placement previews hang off the scene root, so they're never in it; a placed building registers when it's re-parented under the map.
+- **A pulled cart** is the only building that moves: it updates its own position each physics tick (`Cart`, [Logistics](logistics.md#the-cart)).
 - `Building.buildings_near(radius)` queries it (a preview queries `Map.current` without being in it).
 - **Resource linking** uses it instead of the old `NearbyResourcesArea`: a `ResourceBuilding` links the spawns of its resource within 50 m (`RESOURCE_RANGE`, centre to centre) when it registers, and a `ResourceSpawn` links itself to the resource buildings in range when it registers. Links break on depletion and when either side leaves the tree. The placement preview's colour calls `spawns_in_range()` every frame (8.5 µs).
 - **Ground piles:** a dropped load joins the nearest of its faction's piles within 3 m (`GroundPile.drop`, [Logistics](logistics.md#ground-piles)).

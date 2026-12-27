@@ -35,6 +35,7 @@ func unit_interaction(unit: Unit) -> void:
 func take_up(unit: Unit) -> void:
 	if unit.pulling: unit.pulling.let_go()
 	puller = unit
+	moving = true
 	unit.pulling = self
 	unit.set_speed_factor((type as CartType).pull_speed)
 	_open(false)
@@ -45,6 +46,7 @@ func let_go() -> void:
 		puller.pulling = null
 		puller.set_speed_factor(1.0)
 	puller = null
+	moving = false
 	set_physics_process(false)
 	moved()
 	_open(true)
@@ -67,3 +69,5 @@ func _physics_process(_delta: float) -> void:
 	var heightmap := _map.get_heightmap() if _map else null
 	pos.y = heightmap.height_at(pos.x, pos.z) if heightmap else global_position.y
 	global_transform = Transform3D(Basis.looking_at(-away), pos)
+	_reach_half = Vector2.ZERO
+	if grid_handle >= 0: _map.building_grid.move(grid_handle, Vector2(pos.x, pos.z))

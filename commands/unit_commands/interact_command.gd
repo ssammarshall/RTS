@@ -35,13 +35,16 @@ func _walk(unit: Unit, shared: bool) -> void:
 
 # The first think at the target interacts once; after that, once per INTERACT_INTERVAL of elapsed time.
 # A unit walking there waits for its leg to end; one pushed away from its target, or whose leg ended stuck, walks there
-# again. One whose spot turned out out of reach walks there by reach.
+# again. One whose spot turned out out of reach walks there by reach. It ends if another unit pulled its target away.
 func think(unit: Unit, delta: float) -> void:
 	if not is_instance_valid(target):
 		finished.emit()
 		return
 	if unit.pathing: return
 	if not unit.is_at(target, REACH_SLACK):
+		if target is Building and (target as Building).moving:
+			finished.emit()
+			return
 		if _arrived or unit.path_finder.gave_up: _walk(unit, false)
 		elif _spot >= 0:
 			_release()
