@@ -42,7 +42,7 @@ Units path on Godot's navmesh with native A*. Each query searches only the tiles
 - Units on coarse trips hold no claim; they claim again when they're promoted.
 - With the mine's 11 × 11 m area and a 1.5 m reach that's ~44 spots, and ~19 around a 4 × 3 m stone pile.
 - **As built (Phase 5 scope 4, 2026-10-23):**
-  - Spots sit **1.2 m outside the area box** (`Building.SPOT_REACH`), not at the full 1.5 m reach: a leg to a spot ends within 0.25 m of it, so the unit arrives inside its reach. That's 43 around the mine and 23 around a pile (its area box is 6 × 4.5 m).
+  - Spots sit **1.2 m outside the area box** (`Interactable.SPOT_REACH`), not at the full 1.5 m reach: a leg to a spot ends within 0.25 m of it, so the unit arrives inside its reach. That's 43 around the mine and 23 around a pile (its area box is 6 × 4.5 m).
   - **The outline is found once** (the area doesn't move), the first time a unit claims a spot there. **Whether each spot is on the navmesh is checked then and again after a re-bake under the spots,** lazily, on the next claim (`NavGrid.changed_since`), so spot indices never change and claims stay valid. A spot is closed if the navmesh is more than 0.5 m from it or snapping moved it out of reach.
   - **The penalty is 2.4 m per claim** (`CLAIM_COST`, two spots' walk): 40 units sent from one side to build a mine take 20 of its 43 spots, at most 3 claims on one, and separation spreads the pairs.
   - **Claims belong to `InteractCommand`:** taken in `enter` when the unit has to walk (not when it's already in reach, so third-person `E` claims nothing), given back in `exit`. A gatherer's two commands claim on every trip; a coarse trip (`TripCommand`, or a hauler's `HaulTripCommand`) holds none.
@@ -349,7 +349,7 @@ From the stress test's `--test-paths` (500 real gatherer legs of about 25 m on t
 - `units/components/route_cache.gd`: shared gatherer routes per (from node, to node, work spot) since Phase 5 scope 4; a key's routes are checked against re-bakes when it's read
 - `units/components/path_query.gd`: the scoped query and its whole-map fallback (scope 3), requested on the main thread and run in a once-per-tick worker-thread batch (scope 5)
 - `world/maps/nav_grid.gd`: the map is split into tiles that are baked individually when buildings are placed; buildings are added as projected obstructions without `carve`, so the bake widens them by the agent radius (fixed 2026-09-30; they used to hug walls). Obstructions for every solid building (scope 2), scoped regions, closest point and change numbers from Phase 4
-- `world/buildings/building.gd`: `in_reach`, `reach_along`; work spots and their claims (`claim_spot`, `release_spot`, `spot_position`, Phase 5 scope 4)
+- `world/interactable.gd`: `in_reach`, `reach_along`; work spots and their claims (`claim_spot`, `release_spot`, `spot_position`, Phase 5 scope 4)
 - `commands/unit_commands/interact_command.gd`: claims a work spot when it walks and gives it back in `exit` (Phase 5 scope 4)
 - `user/controllers/rts_controller.gd`: the order click snaps with `NavGrid.closest_point` (scope 4)
 - ~~`units/components/flock_agent.gd`: boids-style alignment/cohesion/separation, currently inactive.~~ **Deleted in Phase 2 scope 6** (2026-10-02): separation steering is in the act loop on spatial-grid neighbors and replaces avoidance; alignment and cohesion come back with [formations](formations.md) (Phase 8), also on grid neighbors.

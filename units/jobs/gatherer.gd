@@ -205,10 +205,10 @@ func _settle_trip(unit: Unit) -> void:
 func _unit_active() -> bool:
 	return is_instance_valid(_unit) and _unit.is_inside_tree()
 
-func _on_anchor_removed(_building: Building) -> void:
+func _on_anchor_removed(_anchor: Interactable) -> void:
 	if _unit_active(): _unit.set_job(null) # Anchor is fixed intent; without it the job cannot continue.
 
-func _on_derived_removed(_building: Building) -> void:
+func _on_derived_removed(_derived: Interactable) -> void:
 	if _unit_active(): reevaluate(_unit) # Find the derived ResourceAnchor or cancel if none remain.
 
 func _on_nearby_buildings_changed(_spawn: ResourceSpawn) -> void:

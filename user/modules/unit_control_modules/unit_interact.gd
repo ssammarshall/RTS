@@ -2,7 +2,7 @@ class_name UnitInteract extends UserModule
 # The building nearest the controlled unit whose area it can reach, found each tick, and what E and F do there.
 # While the AI works the unit's job, the HUD shows the job instead.
 
-var building: Building
+var building: Interactable
 var use := ""
 var work := ""
 var _found: Array = []
@@ -20,8 +20,8 @@ func physics_update(user: User, _delta: float) -> void:
 	elif unit and not working and rig.third_person_camera.flight == ThirdPersonCamera.Flight.NONE:
 		var pos := unit.global_position
 		var nearest := INF
-		Map.current.building_grid.query_circle(Vector2(pos.x, pos.z), Building.AREA_BOUND + unit.reach, _found)
-		for candidate: Building in _found:
+		Map.current.building_grid.query_circle(Vector2(pos.x, pos.z), Interactable.AREA_BOUND + unit.reach, _found)
+		for candidate: Interactable in _found:
 			var distance := candidate.area_distance(pos)
 			if distance > unit.reach or distance >= nearest: continue
 			var candidate_use := candidate.interaction_name(unit)
@@ -46,7 +46,7 @@ func interact(user: User) -> void:
 		return
 	unit.take_control()
 	unit.driven = true
-	var command := InteractCommand.new(building) if building.construction_complete else BuildCommand.new(building)
+	var command := InteractCommand.new(building) if building.is_built() else BuildCommand.new(building)
 	unit.set_command(command)
 
 # The building's job, as an RTS right-click gives it; the AI drives the unit from here.
@@ -58,7 +58,7 @@ func self_assign(user: User) -> void:
 	unit.drive = Vector3.ZERO
 	building.assign_worker(unit, true)
 
-static func _work_name(unit: Unit, candidate: Building) -> String:
+static func _work_name(unit: Unit, candidate: Interactable) -> String:
 	var job := candidate.work_job()
 	if not job or not unit.type.allows_job(job): return ""
 	if (unit.type.actions & UnitType.Action.SELF_ASSIGN) == 0: return ""

@@ -28,7 +28,7 @@ func enter(unit: Unit) -> void:
 # To a work spot at a building, sharing the route from `from` if the unit stands there; by reach without a spot, and to
 # a cart being pulled.
 func _walk(unit: Unit, shared: bool) -> void:
-	var building := target as Building
+	var building := target as Interactable
 	var moving := _moves(target)
 	if moving: _release()
 	elif building and _spot < 0 and not _spotless and work_spots: _spot = building.claim_spot(unit.global_position)
@@ -51,7 +51,7 @@ func think(unit: Unit, delta: float) -> void:
 	if unit.pathing:
 		if moving and _spot >= 0:
 			_release()
-			unit.path_finder.chase(target as Building)
+			unit.path_finder.chase(target as Interactable)
 		return
 	if not unit.is_at(target, REACH_SLACK):
 		if _arrived or unit.path_finder.gave_up or _spot < 0 and _chases() and target.global_position != unit.path_finder.target: _walk(unit, false)
@@ -88,10 +88,10 @@ func _chases() -> bool:
 	return false
 
 static func _moves(node: Node3D) -> bool:
-	return node is Building and (node as Building).moving
+	return node is Interactable and (node as Interactable).moving
 
 func _release() -> void:
-	if _spot >= 0 and is_instance_valid(target): (target as Building).release_spot(_spot)
+	if _spot >= 0 and is_instance_valid(target): (target as Interactable).release_spot(_spot)
 	_spot = -1
 
 # `times` interactions at once: gathering takes one resource per interaction; a building is used once. Sites are
@@ -100,8 +100,8 @@ func interact(unit: Unit, times := 1) -> void:
 	if target is ResourceSpawn:
 		if (target as ResourceSpawn).gather(unit, times): return
 
-	elif target is Building:
-		var b := target as Building
-		if b.construction_complete: b.unit_interaction(unit)
+	elif target is Interactable:
+		var b := target as Interactable
+		if b.is_built(): b.unit_interaction(unit)
 	
 	finished.emit()

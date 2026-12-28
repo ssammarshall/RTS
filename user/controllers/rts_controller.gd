@@ -239,7 +239,7 @@ func input_event_mouse_button(event: InputEventMouseButton) -> void:
 			current_mode = MODE.SELECT
 			if result.has("collider"):
 				var collision: Object = result["collider"]
-				if collision is Building:
+				if collision is Interactable:
 					rts_select.select_building(user, collision)
 		
 		match current_mode:
@@ -282,8 +282,8 @@ func input_event_mouse_button(event: InputEventMouseButton) -> void:
 				if user.get_selected_group().units.size() == 0: return
 				if pos == Vector3.ZERO: return
 				
-				if collision is Building:
-					rts_order.set_target_building(user, collision as Building)
+				if collision is Interactable:
+					rts_order.set_target_building(user, collision as Interactable)
 					return
 				
 				user.mouse_global_position = Map.current.nav_grid.closest_point(pos)

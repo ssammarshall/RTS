@@ -37,7 +37,7 @@ var _queue: Array[Vector3] = []
 var _needs_path := false
 var _query: PathQuery
 var _route := "" # RouteCache key of this leg, empty for one-off legs.
-var _reach: Building # The leg's target: the leg ends where the unit's reach first touches it.
+var _reach: Interactable # The leg's target: the leg ends where the unit's reach first touches it.
 var _waiting_for := "" # RouteCache key this finder waits on.
 var _tiles := Rect2i()
 var _change := 0
@@ -56,7 +56,7 @@ func _init(owner_unit: Unit) -> void:
 	unit = owner_unit
 
 # `route` shares the leg's path through RouteCache; the unit has to be standing at the route's from node.
-func add_to_path_queue(pos: Vector3, route := "", reach: Building = null) -> void:
+func add_to_path_queue(pos: Vector3, route := "", reach: Interactable = null) -> void:
 	if not unit.pathing: _start_leg(pos, route, reach)
 	elif not _queue.has(pos): _queue.append(pos)
 
@@ -118,7 +118,7 @@ func _rebaked() -> bool:
 
 # Aims the leg at where `building` is now, by reach. The unit keeps its old path until the new one comes in, or with
 # `straight`, at the end of the old one, walks straight at the building.
-func chase(building: Building, straight := false) -> void:
+func chase(building: Interactable, straight := false) -> void:
 	chases += 1
 	target = building.global_position
 	_reach = building
@@ -196,8 +196,8 @@ func _passed(to_point: Vector2) -> bool:
 
 # The unit's own cart is always right behind it, so it doesn't count.
 func _near_building(point: Vector3) -> bool:
-	Map.current.building_grid.query_circle(Vector2(point.x, point.z), Building.AREA_BOUND + BUILDING_GUARD, _found)
-	for building: Building in _found:
+	Map.current.building_grid.query_circle(Vector2(point.x, point.z), Interactable.AREA_BOUND + BUILDING_GUARD, _found)
+	for building: Interactable in _found:
 		if building != unit.pulling and building.area_distance(point) <= BUILDING_GUARD: return true
 	return false
 
@@ -276,7 +276,7 @@ func take_route(route_key: String, route: RouteCache.Route) -> void:
 	if not _join(route): _request_path()
 
 # Until its path query has run, the unit walks straight at the target.
-func _start_leg(pos: Vector3, route := "", reach: Building = null) -> void:
+func _start_leg(pos: Vector3, route := "", reach: Interactable = null) -> void:
 	if unit.pathing and _needs_path: straight_legs += 1
 	legs += 1
 	target = pos

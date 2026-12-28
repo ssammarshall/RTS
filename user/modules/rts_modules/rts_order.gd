@@ -77,7 +77,7 @@ func set_target(user: User, target: Node3D) -> void:
 		var unit: Unit = user.get_selected_group().units[i]
 		unit.set_command(InteractCommand.new(target))
 
-func set_target_building(user: User, target: Building) -> void:
+func set_target_building(user: User, target: Interactable) -> void:
 	var units := user.get_selected_group().units
 	if target is Cart: units = _cart_taker(units, target as Cart)
 	for unit in units:

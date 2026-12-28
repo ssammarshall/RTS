@@ -1,18 +1,15 @@
-class_name ResourceSpawn extends Building
+class_name ResourceSpawn extends Interactable
 
 signal depleted(spawn: ResourceSpawn)
 signal nearby_buildings_changed(spawn: ResourceSpawn)
 
 @export var resource: StrategicResource
 var nearby_resource_buildings: Array[ResourceBuilding]
+var job := Gatherer.new()
 
-# Built and with its job before the type is set, which hands out the jobs.
 func _init() -> void:
-	construction_complete = true
-	job = Gatherer.new()
-	var g := job as Gatherer
-	g.anchor = Gatherer.ResourceAnchor.SPAWN
-	g.resource_spawn = self
+	job.anchor = Gatherer.ResourceAnchor.SPAWN
+	job.resource_spawn = self
 
 func _ready() -> void:
 	super._ready()
@@ -30,6 +27,9 @@ func _exit_tree() -> void:
 		for building in buildings_near(ResourceBuilding.RESOURCE_RANGE):
 			if building is ResourceBuilding: (building as ResourceBuilding).remove_spawn(self)
 	super._exit_tree()
+
+func work_job(unit: Unit = null) -> Job:
+	return job if not unit or unit.type.allows_job(job) else null
 
 # A gatherer sent here takes a slot at a building it delivers to.
 func has_slot_for(job_template: Job) -> bool:

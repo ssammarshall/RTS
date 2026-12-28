@@ -20,7 +20,7 @@ static func drop(unit: Unit) -> void:
 	var pile: GroundPile = null
 	var nearest := INF
 	map.building_grid.query_circle(Vector2(at.x, at.z), MERGE_DISTANCE, _found)
-	for building: Building in _found:
+	for building: Interactable in _found:
 		var candidate := building as GroundPile
 		if not candidate or candidate.faction != unit.faction or candidate.is_queued_for_deletion(): continue
 		var distance := Vector2(candidate.global_position.x - at.x, candidate.global_position.z - at.z).length_squared()

@@ -52,12 +52,12 @@ func build(terrain_root: Node3D) -> void:
 	NavigationServer3D.map_changed.connect(_on_map_changed)
 
 # Applied at the end of the frame, so many changes at once re-bake each tile once.
-func add_obstruction(building: Building) -> void:
+func add_obstruction(building: Interactable) -> void:
 	if _obstructions.has(building): return
 	_obstructions[building] = []
 	_queue_flush()
 
-func remove_obstruction(building: Building) -> void:
+func remove_obstruction(building: Interactable) -> void:
 	if not _obstructions.has(building): return
 	var obstruction: Array = _obstructions[building]
 	_obstructions.erase(building)
@@ -153,7 +153,7 @@ func _flush() -> void:
 # Read late: a building's collision shape isn't in the tree yet when the building enters it.
 func _read_footprints() -> Array[Array]:
 	var read: Array[Array] = []
-	for building: Building in _obstructions.keys():
+	for building: Interactable in _obstructions.keys():
 		if not _obstructions[building].is_empty(): continue
 		var obstruction := _obstruction(building)
 		if obstruction.is_empty(): _obstructions.erase(building)
@@ -255,10 +255,10 @@ func _count_change() -> void:
 	_log_changes = _log_changes.slice(half)
 	_forgotten = _log_changes[0]
 
-# A Building's solid collision shape as a projected obstruction: [outline, elevation, height], or empty on failure. It
+# A building's solid collision shape as a projected obstruction: [outline, elevation, height], or empty on failure. It
 # isn't a carve, so the bake widens it by the agent radius. That alone left paths a median 0.19 m from the walls (0.5 m
 # cells, an outline simplified by up to 0.65 m), so the footprint grows by footprint_margin first.
-func _obstruction(building: Building) -> Array:
+func _obstruction(building: Interactable) -> Array:
 	var points := _collision_world_points(building)
 	if points.size() < 3: return []
 
@@ -274,8 +274,8 @@ func _obstruction(building: Building) -> Array:
 
 	return [footprint, min_y - carve_height_margin, (max_y - min_y) + carve_height_margin * 2.0]
 
-# World-space vertices of a Building's collision shape.
-func _collision_world_points(building: Building) -> PackedVector3Array:
+# World-space vertices of a building's collision shape.
+func _collision_world_points(building: Interactable) -> PackedVector3Array:
 	var shape_node := building.collision_shape
 	if not shape_node: return PackedVector3Array()
 

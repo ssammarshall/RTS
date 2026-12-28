@@ -16,7 +16,7 @@ A uniform grid on the ground plane that answers "what's near here" without loopi
 - `query_circle(center, radius, out)` / `query_rect(rect, out)`: replace `out`'s contents with the items inside. They test the stored positions, not the items, so a query never touches a node.
 - `separation(handle, gap) -> Vector2`: the push away from the other items closer than their two radii plus `gap`, each weighted from 1 on top of it to 0 at that distance. Each item is first tested against the widest distance any pair could have (the item's radius plus `gap` plus the largest radius inserted), so most neighbours cost one distance check, as with one distance for all. Built for [separation](units.md#separation): it returns a sum instead of a list, so it allocates nothing and never touches a node.
 - Cells live in a Dictionary of handle arrays keyed by `(x << 32) + z`, so the grid needs no map bounds; empty cells are erased. A Dictionary lookup measured the same as a flat array (0.12 against 0.11 µs).
-- An item knows its handle (`Unit.grid_handle`, `Building.grid_handle`); the grid keeps each handle's position, radius, cell and slot in packed arrays, so removing is a swap with the last item in its cell.
+- An item knows its handle (`Unit.grid_handle`, `Interactable.grid_handle`); the grid keeps each handle's position, radius, cell and slot in packed arrays, so removing is a swap with the last item in its cell.
 
 ### Units.grid (8 m cells)
 
@@ -28,9 +28,9 @@ A uniform grid on the ground plane that answers "what's near here" without loopi
 
 ### Map.building_grid (32 m cells)
 
-- Every `Building` under the map: placed buildings and resource spawns. A building registers itself on `_enter_tree` if `Map.current` is one of its ancestors and unregisters on `_exit_tree`. Placement previews hang off the scene root, so they're never in it; a placed building registers when it's re-parented under the map.
+- Every `Interactable` ([Building Classes](building-classes.md)) under the map: placed buildings, resource spawns, carts and ground piles. Each registers itself on `_enter_tree` if `Map.current` is one of its ancestors and unregisters on `_exit_tree`. Placement previews hang off the scene root, so they're never in it; a placed building registers when it's re-parented under the map.
 - **A pulled cart** is the only building that moves: it updates its own position each physics tick (`Cart`, [Logistics](logistics.md#the-cart)).
-- `Building.buildings_near(radius)` queries it (a preview queries `Map.current` without being in it).
+- `Interactable.buildings_near(radius)` queries it (a preview queries `Map.current` without being in it).
 - **Resource linking** uses it instead of the old `NearbyResourcesArea`: a `ResourceBuilding` links the spawns of its resource within 50 m (`RESOURCE_RANGE`, centre to centre) when it registers, and a `ResourceSpawn` links itself to the resource buildings in range when it registers. Links break on depletion and when either side leaves the tree. The placement preview's colour calls `spawns_in_range()` every frame (8.5 µs).
 - **Ground piles:** a dropped load joins the nearest of its faction's piles within 3 m (`GroundPile.drop`, [Logistics](logistics.md#ground-piles)).
 
@@ -56,7 +56,7 @@ Grid test (Phase 2 scope 2, editor debug build; moves synthetic at 10 m/s, queri
 
 - `world/spatial_grid.gd` (`SpatialGrid`, RefCounted)
 - `autoload/units.gd` (`grid`, `moved`, `retyped`), `units/unit.gd` (`grid_handle`)
-- `world/maps/map.gd` (`current`, `building_grid`), `world/buildings/building.gd` (`grid_handle`, `buildings_near`), `world/buildings/resource/buildings/resource_building.gd` and `world/buildings/resource/spawns/resource_spawn.gd` (linking), `world/buildings/ground_pile/ground_pile.gd` (`drop`)
+- `world/maps/map.gd` (`current`, `building_grid`), `world/interactable.gd` (`grid_handle`, `buildings_near`), `world/buildings/building.gd` (`units_in_reach`), `world/buildings/resource/buildings/resource_building.gd` and `world/buildings/resource/spawns/resource_spawn.gd` (linking), `world/buildings/ground_pile/ground_pile.gd` (`drop`)
 - `user/modules/rts_modules/rts_build.gd` and `rts_select.gd` (placement and selection queries)
 - Harness: `--test-grid` (`benchmarks/grid_test.gd`), `--test-links` (`benchmarks/links_test.gd`), `--test-select` (`benchmarks/select_test.gd`)
 

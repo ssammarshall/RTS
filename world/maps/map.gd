@@ -2,7 +2,7 @@ class_name Map extends Node3D
 
 ## Owns the building list and delegates navigation to its [NavGrid] component,
 ## which keeps every building units collide with out of a tiled navigation mesh.
-## Every [Building] under the map is in [member building_grid]; placement previews aren't under it.
+## Every [Interactable] under the map is in [member building_grid]; placement previews aren't under it.
 ## The terrain's [Heightmap] is baked on a worker thread when the map loads.
 
 signal heightmap_baked

@@ -5,6 +5,7 @@
 [ext_resource type="Resource" uid="uid://chh0a7qa4mi6j" path="res://items/pickaxe.tres" id="3_cw1c6"]
 [ext_resource type="Script" uid="uid://ba4xrxb1iruiy" path="res://selectable_object.gd" id="3_pelp6"]
 [ext_resource type="Resource" path="res://world/buildings/types/stone_deposit.tres" id="4_type"]
+[ext_resource type="Material" uid="uid://b6klieltx2xei" path="res://world/buildings/building_preview_material.tres" id="5_overlay"]
 
 [sub_resource type="Resource" id="Resource_r0s6x"]
 resource_local_to_scene = true
@@ -52,13 +53,12 @@ emission = Color(0.920995, 0.920995, 0.920995, 1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_7s7en"]
 size = Vector3(6.00134, 1, 4.4996)
 
-[node name="stone" type="StaticBody3D" unique_id=1400274905 node_paths=PackedStringArray("mesh", "preview_mesh", "collision_shape", "building_area", "building_area_collision_shape", "selectable_object") groups=["strategic_resource"]]
+[node name="stone" type="StaticBody3D" unique_id=1400274905 node_paths=PackedStringArray("mesh", "collision_shape", "building_area", "building_area_collision_shape", "selectable_object") groups=["strategic_resource"]]
 script = ExtResource("1_x0r7t")
 type = ExtResource("4_type")
 resource = SubResource("Resource_r0s6x")
 item_data = ExtResource("3_cw1c6")
 mesh = NodePath("MeshInstance3D")
-preview_mesh = NodePath("selectable_object/highlight")
 collision_shape = NodePath("CollisionShape3D")
 building_area = NodePath("Area3D")
 building_area_collision_shape = NodePath("Area3D/CollisionShape3D")
@@ -76,6 +76,8 @@ highlight = NodePath("highlight")
 
 [node name="highlight" type="MeshInstance3D" parent="selectable_object" unique_id=1730327898]
 visible = false
+material_overlay = ExtResource("5_overlay")
+transparency = 0.5
 mesh = SubResource("ArrayMesh_n1i16")
 skeleton = NodePath("../../MeshInstance3D")
 surface_material_override/0 = SubResource("StandardMaterial3D_rekv7")

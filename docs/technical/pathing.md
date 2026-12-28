@@ -57,8 +57,8 @@ Each unit follows its own path array (`PathFinder`), gets its path from a schedu
 ### Arrival by reach
 
 - **A leg to a work spot** (Phase 5 scope 4; [Navigation](../gameplay/navigation.md#work-spots-decided-2026-10-11-moved-to-phase-5-the-same-day-built-2026-10-23)) has no target building: it ends within 0.25 m of the spot like a move, and the spot is inside the unit's reach. Arrival by reach, below, is for legs without a spot (no open spot, spots off, or the fallback after a spot leg that ended out of reach).
-- For a leg with a target building (`reach`), the **arrival point** is found once per path: where the unit's reach (its type's, 1.5 m for the capsules, minus 0.1 m) first touches the building's area box along the path (`Building.reach_along`).
-- Walking or jumping, the unit follows the path points before the arrival point's segment, then heads for the arrival point, and the leg ends as soon as its reach touches the target (`Building.in_reach`).
+- For a leg with a target building (`reach`), the **arrival point** is found once per path: where the unit's reach (its type's, 1.5 m for the capsules, minus 0.1 m) first touches the building's area box along the path (`Interactable.reach_along`).
+- Walking or jumping, the unit follows the path points before the arrival point's segment, then heads for the arrival point, and the leg ends as soon as its reach touches the target (`Interactable.in_reach`).
 - Within 3 m of the arrival point a walking unit checks its reach every tick (`ARRIVAL_NEAR`), because it cuts corners and separation bends it sideways, so it can touch the target before the last segment.
 - A path that never touches the target ends within 0.5 m of its end (`ARRIVAL_REACHED`).
 - `InteractCommand` waits while the unit walks its leg, then interacts if the unit is within its reach plus 0.5 m (`REACH_SLACK`). A unit pushed further away after arriving walks back, and so does one whose leg ended stuck (scope 8, above).
@@ -111,7 +111,7 @@ None left here. Phase 4 is designed ([Navigation](../gameplay/navigation.md#phas
 - `units/components/path_finder.gd` (`PathFinder`, RefCounted, one per unit)
 - `units/components/route_cache.gd` (`RouteCache`, static)
 - `units/components/path_query.gd` (`PathQuery`: `request`, `flush` once per tick from the scheduler, `finish` on quit; the scoped query and its fallback in `_run`, on a worker thread)
-- `world/buildings/building.gd` (`in_reach`, `reach_along`), `world/carts/cart.gd`, `units/unit.gd` (`is_at`), `commands/unit_commands/interact_command.gd`
+- `world/interactable.gd` (`in_reach`, `reach_along`), `world/carts/cart.gd`, `units/unit.gd` (`is_at`), `commands/unit_commands/interact_command.gd`
 - Harness: `--test-cart` (chasing), `--test-units`, `--test-detail`, `--test-events` (re-bake), `--test-paths` (`PathQuery` against an unlimited whole-map query per pad, in `benchmarks/path_query_test.gd`), `--no-shared-paths` (benchmark variants), `straight_leg_pct` and path queries per step in recordings.
 
 ## Related

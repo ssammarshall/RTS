@@ -57,7 +57,7 @@ func _on_clear_all_selected() -> void:
 	
 	select_info.selected_building = null
 
-func _on_building_selected(building: Building) -> void:
+func _on_building_selected(building: Interactable) -> void:
 	selected_objects.append(building.selectable_object)
 	building.select(true)
 	

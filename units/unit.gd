@@ -331,7 +331,7 @@ func _on_command_finished() -> void:
 
 # Whether the unit's reach touches `node`: a building's area, or else its position. `slack` extends the reach.
 func is_at(node: Node3D, slack := 0.0) -> bool:
-	if node is Building: return (node as Building).in_reach(global_position, reach + slack)
+	if node is Interactable: return (node as Interactable).in_reach(global_position, reach + slack)
 	var to := node.global_position - global_position
 	return Vector2(to.x, to.z).length() <= reach + slack
 
