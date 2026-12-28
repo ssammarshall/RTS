@@ -28,6 +28,8 @@ var _in_full := false
 var _steady := false
 var _source_leg := -1.0
 var _source_spot := Vector3.ZERO
+var _source_at := Vector3.ZERO
+var _dest_at := Vector3.ZERO
 
 func start_schedule(unit: Unit) -> void:
 	super.start_schedule(unit)
@@ -42,7 +44,7 @@ func start_schedule(unit: Unit) -> void:
 
 # The next leg. A Dormant hauler leaving where it delivered, after jumping both legs of a trip whole with its load picked
 # up and handed over in full, makes the next trips between the same two coarsely. The leg to the source only counts from
-# there.
+# there, and only if both still stand where they did.
 func next_command(previous: UnitCommand = null) -> UnitCommand:
 	var ended := previous as HaulCommand if previous and previous.get_instance_id() == _leg else null
 	var regular := ended != null and _in_full and _unit.detail == Unit.Detail.DORMANT
@@ -59,7 +61,11 @@ func next_command(previous: UnitCommand = null) -> UnitCommand:
 	var source_leg := _source_leg
 	_source_leg = -1.0
 	_steady = regular and leg >= 0.0 and command.get_instance_id() == _leg and not _loaded
-	if _steady and source_leg >= 0.0 and _source == source and _dest == dest and coarse_trips:
+	if not _steady: return command
+	var stood := _source == source and _dest == dest and in_place()
+	_source_at = _source.global_position
+	_dest_at = _dest.global_position
+	if source_leg >= 0.0 and stood and coarse_trips:
 		var to_source := _walk_ticks(source_leg)
 		return HaulTripCommand.new(self, to_source + _walk_ticks(leg), to_source, _source_spot)
 	return command
@@ -84,8 +90,7 @@ func wake_up() -> bool:
 	_unit.wake()
 	return true
 
-# False once the source it's walking to stopped giving the load, or the storage it's taking it to stopped taking it (a
-# cart taken up).
+# False once the source it's walking to stopped giving the load, or the storage it's taking it to stopped taking it.
 func leg_open(at: Building) -> bool:
 	if at == _dest: return _open(at)
 	return at != _source or _loaded or _source.gives & (1 << _material) != 0
@@ -113,11 +118,14 @@ func arrived(unit: Unit, at: Building) -> void:
 		_in_full = given == expected and count == expected
 
 # A coarse trip: the reserved load picked up and handed over at once, and the next one reserved. False unless it all
-# went in full and the next load is between the same two.
+# went in full and the next load is between the same two. With the destination moved, the load is only picked up.
 func make_trip(unit: Unit) -> bool:
 	var source := _source
 	var dest := _dest
 	if not _serves() or not is_instance_valid(source) or not _open(dest): return false
+	if not in_place():
+		reach_source(unit)
+		return false
 	arrived(unit, source)
 	var picked_up := _in_full
 	arrived(unit, dest)
@@ -125,9 +133,16 @@ func make_trip(unit: Unit) -> bool:
 
 # A trip stopped past the source: the load is picked up there. False unless in full.
 func reach_source(unit: Unit) -> bool:
-	if not is_instance_valid(_source): return false
+	if not is_instance_valid(_source) or not _stands(_source, _source_at): return false
 	arrived(unit, _source)
 	return _in_full
+
+# Whether the source and destination of its trips stand where they did when a trip was recorded.
+func in_place() -> bool:
+	return is_instance_valid(_source) and is_instance_valid(_dest) and _stands(_source, _source_at) and _stands(_dest, _dest_at)
+
+static func _stands(at: Building, pos: Vector3) -> bool:
+	return not at.moving and at.global_position == pos
 
 func _again(unit: Unit, source: Building, dest: Building) -> bool:
 	return _serves() and _reserve(unit) and _source == source and _dest == dest

@@ -49,6 +49,9 @@ func interact(unit: Unit, _times := 1) -> void:
 	if given > 0: carried.amount -= given
 	unit.set_command(begin(unit, home))
 
+func _chases() -> bool:
+	return true
+
 func _open() -> bool:
 	if not is_instance_valid(target) or target.is_queued_for_deletion(): return false
 	return target == home or (target as Building).storage

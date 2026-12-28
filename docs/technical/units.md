@@ -42,7 +42,7 @@
 
 ### Coarse trips
 
-A Dormant gatherer on its loop makes whole trips, one think each, instead of jumping each leg (Phase 2 scope 12). Haulers follow the same pattern since Phase 5 scope 6, with their own command (`HaulTripCommand`, [Logistics](logistics.md#coarse-trips)): a hauler's next load is planned each trip, so its trips go on only while the next load is from the same source.
+A Dormant gatherer on its loop makes whole trips, one think each, instead of jumping each leg (Phase 2 scope 12). Haulers follow the same pattern since Phase 5 scope 6, with their own command (`HaulTripCommand`, [Logistics](logistics.md#coarse-trips)): a hauler's next load is planned each trip, so its trips go on only while the next load is from the same source, and end if either end of them was a cart that has moved.
 
 - **Recording:** while Dormant, the unit adds up how far it jumps on each leg (`PathFinder.jumped`). Once it has jumped both legs of its loop whole, leaving the pile with a full load and the building empty, it leaves the building on a `TripCommand` (`commands/unit_commands/trip_command.gd`) instead of the leg to the pile (`Gatherer.next_command`). The leg to the pile only counts from where the unit arrives at the building from the pile: its first visit (fetching a tool) can end on the far side.
 - **A trip's length** is the two legs' walking time, each rounded up to whole ticks the way a jumping unit arrives, plus the gathering (a load × `InteractCommand.INTERACT_INTERVAL`). It comes from distances, not ticks, so late thinks don't stretch it: timed in ticks during the start-up, when thinks ran late, trips came out 25% too long.

@@ -25,27 +25,36 @@ func enter(unit: Unit) -> void:
 	if unit.is_at(target, REACH_SLACK): return
 	_walk(unit, is_instance_valid(from) and unit.is_at(from, REACH_SLACK))
 
-# To a work spot at a building, sharing the route from `from` if the unit stands there; by reach without a spot.
+# To a work spot at a building, sharing the route from `from` if the unit stands there; by reach without a spot, and to
+# a cart being pulled.
 func _walk(unit: Unit, shared: bool) -> void:
 	var building := target as Building
-	if building and _spot < 0 and not _spotless and work_spots: _spot = building.claim_spot(unit.global_position)
-	var route := RouteCache.key(from, target, _spot) if shared else ""
+	var moving := _moves(target)
+	if moving: _release()
+	elif building and _spot < 0 and not _spotless and work_spots: _spot = building.claim_spot(unit.global_position)
+	var route := RouteCache.key(from, target, _spot) if shared and not moving and not _moves(from) else ""
 	if _spot >= 0: unit.path_finder.add_to_path_queue(building.spot_position(_spot), route)
 	else: unit.path_finder.add_to_path_queue(target.global_position, route, building)
 
 # The first think at the target interacts once; after that, once per INTERACT_INTERVAL of elapsed time.
 # A unit walking there waits for its leg to end; one pushed away from its target, or whose leg ended stuck, walks there
-# again. One whose spot turned out out of reach walks there by reach. It ends if another unit pulled its target away.
+# again. One whose spot turned out out of reach walks there by reach. A cart that's pulled away is chased, or ends the
+# command.
 func think(unit: Unit, delta: float) -> void:
 	if not is_instance_valid(target):
 		finished.emit()
 		return
-	if unit.pathing: return
+	var moving := _moves(target)
+	if moving and not _chases():
+		finished.emit()
+		return
+	if unit.pathing:
+		if moving and _spot >= 0:
+			_release()
+			unit.path_finder.chase(target as Building)
+		return
 	if not unit.is_at(target, REACH_SLACK):
-		if target is Building and (target as Building).moving:
-			finished.emit()
-			return
-		if _arrived or unit.path_finder.gave_up: _walk(unit, false)
+		if _arrived or unit.path_finder.gave_up or _spot < 0 and _chases() and target.global_position != unit.path_finder.target: _walk(unit, false)
 		elif _spot >= 0:
 			_release()
 			_spotless = true
@@ -64,7 +73,7 @@ func think(unit: Unit, delta: float) -> void:
 
 # While gathering, think again when the load is full: the interaction after the last gather finishes the command.
 func next_think(unit: Unit) -> float:
-	if not _arrived: return INF
+	if not _arrived: return Unit.FALLBACK_THINK if not unit.pathing and _moves(target) else INF
 	var remaining := 1
 	if target is ResourceSpawn and unit.inventory.resource:
 		remaining = maxi(unit.inventory.resource_limit - unit.inventory.resource.amount, 0) + 1
@@ -74,6 +83,12 @@ func next_think(unit: Unit) -> float:
 func exit(unit: Unit) -> void:
 	if unit.pathing: unit.path_finder.end_pathing()
 	_release()
+
+func _chases() -> bool:
+	return false
+
+static func _moves(node: Node3D) -> bool:
+	return node is Building and (node as Building).moving
 
 func _release() -> void:
 	if _spot >= 0 and is_instance_valid(target): (target as Building).release_spot(_spot)

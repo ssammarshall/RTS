@@ -3,7 +3,7 @@ class_name HaulTripCommand extends UnitCommand
 # reserved load and hands it over at once, when the unit would arrive back where it delivers (its building, or the
 # storage it carries its building's outputs to), and reserves the next load between the same two; the source gives up its
 # stock a leg late. The trip's length was recorded from a trip the unit walked. Between thinks the unit stands where it
-# left the place it delivers to.
+# left the place it delivers to. A source or destination that has moved since (a cart) ends the trips.
 
 var job: Hauler
 var trip_ticks: int
@@ -54,7 +54,8 @@ func stop(unit: Unit) -> void:
 	unit.wake()
 
 # Stops the trips and puts the unit at the start of the leg its trip has got to, with the load picked up if it's past the
-# source. Returns how long it has walked that leg, in ticks: -1 if it was already settled or a trip didn't go in full.
+# source. Returns how long it has walked that leg, in ticks: -1 if it was already settled, a trip didn't go in full or an
+# end of the leg moved.
 func settle(unit: Unit) -> int:
 	if _settled or not _catch_up(unit): return -1
 	_settled = true
@@ -65,7 +66,7 @@ func settle(unit: Unit) -> int:
 		if not job.reach_source(unit): walked = -1
 	unit.global_position = source_spot if loaded else _dest_spot
 	Units.moved(unit)
-	return walked
+	return walked if job.in_place() else -1
 
 func _catch_up(unit: Unit) -> bool:
 	while Scheduler.tick - _start >= trip_ticks:

@@ -63,6 +63,17 @@ Each unit follows its own path array (`PathFinder`), gets its path from a schedu
 - A path that never touches the target ends within 0.5 m of its end (`ARRIVAL_REACHED`).
 - `InteractCommand` waits while the unit walks its leg, then interacts if the unit is within its reach plus 0.5 m (`REACH_SLACK`). A unit pushed further away after arriving walks back, and so does one whose leg ended stuck (scope 8, above).
 
+### Chasing a cart
+
+A pulled cart is the only target that moves (Phase 5, 2026-12-27; [Logistics](logistics.md#the-cart)). A leg to one is by reach, aimed at where the cart stands when it starts (`PathFinder.target`).
+
+- **Once the cart has moved 3 m** (`CHASE_DISTANCE`), the unit's next think aims the leg at it again (`PathFinder.chase`), with a path query of its own. The unit keeps its old path until the new one comes in.
+- **At the end of a path to where the cart no longer is,** it aims again at once, walking straight at the cart until the path comes in. Waiting for the next think (up to 1 s) would keep it ~6 m behind.
+- **Its reach is checked every tick** while the cart moves, not only near the arrival point, so a unit meeting it head-on doesn't walk past.
+- **Where no path comes within reach of the cart** (it's off the navmesh), the unit stands at the end of its path and tries again once a think, so it doesn't query every tick.
+- **A Dormant unit** finds its arrival point again on each jump, from where the cart is by then, and aims again if it has left.
+- `PathFinder.chases` counts the re-aims.
+
 ### Dormant units jump
 
 - On think, a Dormant unit moves as far along its path as it would have walked since its last jump (`jump`), and its next think is when it arrives, at most 2 s away (`time_to_arrival`).
@@ -100,8 +111,8 @@ None left here. Phase 4 is designed ([Navigation](../gameplay/navigation.md#phas
 - `units/components/path_finder.gd` (`PathFinder`, RefCounted, one per unit)
 - `units/components/route_cache.gd` (`RouteCache`, static)
 - `units/components/path_query.gd` (`PathQuery`: `request`, `flush` once per tick from the scheduler, `finish` on quit; the scoped query and its fallback in `_run`, on a worker thread)
-- `world/buildings/building.gd` (`in_reach`, `reach_along`), `units/unit.gd` (`is_at`), `commands/unit_commands/interact_command.gd`
-- Harness: `--test-units`, `--test-detail`, `--test-events` (re-bake), `--test-paths` (`PathQuery` against an unlimited whole-map query per pad, in `benchmarks/path_query_test.gd`), `--no-shared-paths` (benchmark variants), `straight_leg_pct` and path queries per step in recordings.
+- `world/buildings/building.gd` (`in_reach`, `reach_along`), `world/carts/cart.gd`, `units/unit.gd` (`is_at`), `commands/unit_commands/interact_command.gd`
+- Harness: `--test-cart` (chasing), `--test-units`, `--test-detail`, `--test-events` (re-bake), `--test-paths` (`PathQuery` against an unlimited whole-map query per pad, in `benchmarks/path_query_test.gd`), `--no-shared-paths` (benchmark variants), `straight_leg_pct` and path queries per step in recordings.
 
 ## Related
 

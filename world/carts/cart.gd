@@ -1,6 +1,8 @@
 class_name Cart extends Building
-# Not a building: an object a unit takes up and pulls behind it, slowed by it. Standing, it's a storage on its
-# faction's board; taken up, it leaves the board, and haulers on their way to it plan again.
+# Not a building: an object a unit takes up and pulls behind it, slowed by it. It's a storage on its faction's board,
+# standing or pulled; haulers chase it.
+
+const WAKE_DISTANCE := 20.0 # Further than a unit and the cart close in before the unit's next think.
 
 @export var starting_stock: Dictionary[StrategicResource.Type, int] = {}
 var puller: Unit
@@ -38,8 +40,8 @@ func take_up(unit: Unit) -> void:
 	moving = true
 	unit.pulling = self
 	unit.set_speed_factor((type as CartType).pull_speed)
-	_open(false)
 	set_physics_process(true)
+	_wake_comers()
 
 func let_go() -> void:
 	if is_instance_valid(puller):
@@ -49,12 +51,17 @@ func let_go() -> void:
 	moving = false
 	set_physics_process(false)
 	moved()
-	_open(true)
 
-func _open(value: bool) -> void:
-	gives = type.gives if value else 0
-	storage = value
-	_update_board()
+func remove() -> void:
+	if moving: let_go()
+	super.remove()
+
+# Units about to reach a work spot here aim at the cart itself at once, so they don't pass it.
+func _wake_comers() -> void:
+	Units.grid.query_circle(Vector2(global_position.x, global_position.z), WAKE_DISTANCE, _found)
+	for unit: Unit in _found:
+		var command := unit.command as InteractCommand
+		if command and command.target == self: unit.wake()
 
 # On a shaft `hitch` long behind its puller, facing it (the model's front is -Z).
 func _physics_process(_delta: float) -> void:

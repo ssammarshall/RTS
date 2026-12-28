@@ -11,6 +11,7 @@ const PROGRESS := 0.5
 const STUCK_TRIES := 3
 const PASSED_NEAR := 3.0
 const BUILDING_GUARD := 4.0
+const CHASE_DISTANCE := 3.0
 
 static var queries := 0
 static var legs := 0
@@ -20,6 +21,7 @@ static var stuck_repaths := 0
 static var stuck_legs := 0
 static var passed_points := 0
 static var guarded_points := 0
+static var chases := 0
 static var _found: Array = []
 
 var unit: Unit
@@ -74,7 +76,8 @@ func end_pathing() -> void:
 
 func think() -> void:
 	if not unit.pathing: return
-	if _needs_path or _rebaked(): _request_path()
+	if is_instance_valid(_reach) and _reach.global_position.distance_squared_to(target) > CHASE_DISTANCE * CHASE_DISTANCE: chase(_reach)
+	elif _needs_path or _rebaked(): _request_path()
 	elif unit.detail == Unit.Detail.DORMANT or unit.driven: _progress_index = -1
 	else: _check_progress()
 
@@ -113,7 +116,32 @@ func _rebaked() -> bool:
 	_change = grid.changes
 	return false
 
-# A leg with a target ends once the unit's reach touches it, on the way to _arrival_point.
+# Aims the leg at where `building` is now, by reach. The unit keeps its old path until the new one comes in, or with
+# `straight`, at the end of the old one, walks straight at the building.
+func chase(building: Building, straight := false) -> void:
+	chases += 1
+	target = building.global_position
+	_reach = building
+	_route = ""
+	_query = null
+	_arrival_index = -1
+	_progress_index = -1
+	if straight:
+		_path = PackedVector3Array([target])
+		_index = 0
+		_clear_index = -1
+	_request_path()
+
+func _outdated() -> bool:
+	return is_instance_valid(_reach) and _reach.global_position != target
+
+# Whether the path ends out of reach of where it was aimed: that's off the navmesh.
+func _falls_short() -> bool:
+	var end := _path[_path.size() - 1]
+	return Vector2(end.x - target.x, end.z - target.z).length_squared() > unit.reach * unit.reach
+
+# A leg with a target ends once the unit's reach touches it, on the way to _arrival_point. Where a cart no longer is, it
+# aims again at once, but waits for the next think if the path fell short of the cart, so it doesn't query every tick.
 func steer() -> void:
 	var pos := unit.global_position
 	var reach_leg := is_instance_valid(_reach)
@@ -130,9 +158,13 @@ func steer() -> void:
 	if reach_leg:
 		var heading := _index >= followed
 		var to_arrival := Vector2(_arrival_point.x - pos.x, _arrival_point.z - pos.z).length_squared()
-		if (heading or to_arrival <= ARRIVAL_NEAR * ARRIVAL_NEAR) and _reach.in_reach(pos, unit.reach) \
-				or heading and not _arrival_touches and to_arrival <= ARRIVAL_REACHED * ARRIVAL_REACHED:
+		if (heading or _reach.moving or to_arrival <= ARRIVAL_NEAR * ARRIVAL_NEAR) and _reach.in_reach(pos, unit.reach):
 			_arrive()
+			return
+		if heading and to_arrival <= ARRIVAL_REACHED * ARRIVAL_REACHED and (not _arrival_touches or _outdated()):
+			if _outdated() and not _falls_short(): chase(_reach, true)
+			elif _needs_path or _outdated() and _reach.moving: desired_velocity = Vector3.ZERO
+			else: _arrive()
 			return
 		next = _arrival_point if heading else _path[_index]
 	elif _index < followed:
@@ -180,7 +212,7 @@ func jump() -> void:
 	var distance := (Scheduler.tick - _jump_tick) * unit.current_speed / Engine.physics_ticks_per_second
 	_jump_tick = Scheduler.tick
 	if distance <= 0.0: return
-	if _arrival_index < 0: _find_arrival()
+	if _arrival_index < 0 or _outdated(): _find_arrival()
 	var pos := unit.global_position
 	var lift := Vector3.UP * unit.height * 0.5
 	var budget := distance
@@ -197,7 +229,8 @@ func jump() -> void:
 		_index += 1
 	unit.global_position = pos
 	jumped += budget - distance
-	_arrive()
+	if (_outdated() or _needs_path and is_instance_valid(_reach)) and not _reach.in_reach(pos, unit.reach): chase(_reach, true)
+	else: _arrive()
 
 # Seconds until a Dormant unit arrives, capped at `limit`, so its next jump lands on arrival.
 func time_to_arrival(limit: float) -> float:

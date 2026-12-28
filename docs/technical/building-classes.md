@@ -71,7 +71,7 @@ None.
 
 - Nothing new runs per tick or per unit, and nothing gets a new node.
 - **Measured before and after each step,** alternating: `--haul-costs`, `--test-funnel` and `crowd500`.
-- **Tests:** `--test-haul`, `--test-storage`, `--test-outputs`, `--test-loads`, `--test-build`, `--test-build-menu`, `--test-autosort`, `--test-castes`, `--test-work`, `--test-control`, `--test-interact`, `--test-select`, `--test-links`, `--test-spots`, `--test-clearance`, `--test-cross`, `--test-carve`, and the pulled cart's own test. `--test-haul` with `--verbose` checks for leaks.
+- **Tests:** `--test-haul`, `--test-storage`, `--test-outputs`, `--test-loads`, `--test-build`, `--test-build-menu`, `--test-autosort`, `--test-castes`, `--test-work`, `--test-control`, `--test-interact`, `--test-select`, `--test-links`, `--test-spots`, `--test-clearance`, `--test-cross`, `--test-carve` and `--test-cart`. `--test-haul` with `--verbose` checks for leaks.
 - By eye in `map_0`: select a deposit, the cart, a pile and a mine; place, cancel and finish a mine.
 
 ## Implementation notes

@@ -496,7 +496,7 @@ func unexpect(material: int, count: int) -> void:
 	_incoming_total -= count
 	_post(material)
 
-# Hands a hauler the stock reserved for it; returns how much there was. Nothing if it stopped giving (a cart taken up).
+# Hands a hauler the stock reserved for it; returns how much there was. Nothing if it stopped giving.
 func pick_up(material: int, count: int) -> int:
 	_reserved[material] -= count
 	var taken := take(material, count) if gives & (1 << material) else 0
