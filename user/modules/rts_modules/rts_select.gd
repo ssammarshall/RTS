@@ -96,4 +96,5 @@ func select_all_units(user: User) -> void:
 
 # Highlight an Interactable and reveal its information.
 func select_interactable(_user: User, interactable: Interactable) -> void:
+	if interactable.grid_handle < 0: return # A placement preview.
 	SignalBus.interactable_selected.emit(interactable)

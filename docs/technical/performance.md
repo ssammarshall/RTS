@@ -890,7 +890,7 @@ Each scope is one commit, measured before the next. The harness is updated along
 
 ### Unit collision off, separation (built 2026-10-02)
 
-- **Units don't collide with each other.** The unit scenes put the body on the `UNIT` layer; it still masks `WORLD` (terrain and buildings). The buildings' areas watch `WORLD`, so they no longer track unit bodies. The right-click order raycast skips the `UNIT` layer, and the left-click one masks only `WORLD`, so neither hits units any more.
+- **Units don't collide with each other.** The unit scenes put the body on the `UNIT` layer; it still masks `WORLD` (terrain and buildings). The buildings' areas watch `WORLD`, so they no longer track unit bodies. The click raycasts skip the `UNIT` layer (`RTSController.CLICK_MASK`; until 2026-12-28 the left-click one masked only `WORLD`), so neither hits units any more.
 - **Avoidance and `FlockAgent` are gone:** the scenes' `AvoidanceAgent` and `FlockAgent` nodes, `flock_agent.gd`, and the agent calls in parking and `reset`.
 - **Separation** ([details](units.md#separation)): `SpatialGrid.separation(handle, 1.2)` sums pushes away from the units whose centres are within 1.2 m, read from the grid's stored positions. `Units` recomputes each acting unit's push every 2 ticks (`separation_ticks`, staggered by `acting_index`) before it acts.
   - A walking unit keeps its speed and bends toward heading + push, with the push limited to 0.75 (at most ~37°). A push against its heading becomes one to the side (the right when it's straight back), so units meeting head on pass each other.

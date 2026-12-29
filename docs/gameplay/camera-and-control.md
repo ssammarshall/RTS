@@ -28,6 +28,9 @@ The player can swap between classic RTS control and directly controlling a singl
 
 Standard top-down RTS camera and controls. From Phase 3, selection and orders only take units of the player's faction (`User.faction`).
 
+- **A left-click selects a unit of yours, or anything that's an `Interactable`:** a deposit, a cart, a ground pile, a building or an unbuilt site, shown in the selection panel. Left- and right-clicks hit the same layers (`RTSController.CLICK_MASK`). A placement preview can't be selected.
+- **Fixed 2026-12-28:** a left-click only hit the `WORLD` layer, so carts, ground piles and unbuilt sites, which are only on `BUILDING`, couldn't be selected.
+
 ### Unit follow (RTS camera)
 
 - The camera follows a unit, keeping the **current distance offset**: it keeps its height above the unit, and the unit stays at one spot on screen.

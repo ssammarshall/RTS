@@ -1,6 +1,8 @@
 class_name RTSController extends Controller
 # Handle User input while in RTS MODE.
 
+const CLICK_MASK := 0b11101 # Every layer but UNIT.
+
 enum MODE {
 	DEFAULT,
 	SELECT,
@@ -230,7 +232,7 @@ func input_event_mouse_button(event: InputEventMouseButton) -> void:
 	
 	# Map interaction.
 	if event.is_action_pressed("LMB"):
-		var result: Dictionary = Util.mouse_raycast(camera_rig.camera, camera_rig.mouse_current_position)
+		var result: Dictionary = Util.mouse_raycast(camera_rig.camera, camera_rig.mouse_current_position, CLICK_MASK)
 		
 		if result.has("position"):
 			user.mouse_global_position = result["position"]
@@ -269,7 +271,7 @@ func input_event_mouse_button(event: InputEventMouseButton) -> void:
 				current_mode = MODE.DEFAULT
 		return
 	elif event.is_action_pressed("RMB"):
-		var result: Dictionary = Util.mouse_raycast(camera_rig.camera, camera_rig.mouse_current_position, 0b11101)
+		var result: Dictionary = Util.mouse_raycast(camera_rig.camera, camera_rig.mouse_current_position, CLICK_MASK)
 		var pos := Vector3.ZERO
 		var collision: Object = null
 		if result.has("position"):
