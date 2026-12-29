@@ -7,6 +7,7 @@ const RESOURCE_RANGE := 50.0 # Spawns of the building's resource within this dis
 signal deposit_blocked(building: ResourceBuilding)
 signal capacity_available(building: ResourceBuilding)
 
+@export var item_data: ItemData # The tool it hands out.
 var nearby_resource_spawns: Array[ResourceSpawn]
 
 # The job has to exist before the building first enters the tree, where it links its spawns.
@@ -33,8 +34,8 @@ func _exit_tree() -> void:
 # Spawns of a material this building stores with some left, within RESOURCE_RANGE.
 func spawns_in_range() -> Array[ResourceSpawn]:
 	var spawns: Array[ResourceSpawn] = []
-	for building in buildings_near(RESOURCE_RANGE):
-		var rs := building as ResourceSpawn
+	for interactable in interactables_near(RESOURCE_RANGE):
+		var rs := interactable as ResourceSpawn
 		if rs and stock.allows(rs.resource.type) and rs.resource.amount > 0: spawns.append(rs)
 	return spawns
 
@@ -82,6 +83,9 @@ func take(material: StrategicResource.Type, count: int) -> int:
 	if was_full and stock.space() > 0: capacity_available.emit(self)
 	return taken
 
+func get_item_type() -> ItemData.Type:
+	return item_data.type if item_data else ItemData.Type.NONE
+
 func interaction_name(unit: Unit) -> String:
 	if not construction_complete: return super.interaction_name(unit)
 	var carried := unit.inventory.resource
@@ -90,8 +94,9 @@ func interaction_name(unit: Unit) -> String:
 		return "Take " + (ItemData.Type.keys()[get_item_type()] as String).capitalize()
 	return ""
 
-func unit_interaction(unit: Unit) -> void:
+func unit_interaction(unit: Unit, _times := 1) -> bool:
 	if get_item_type() != ItemData.Type.NONE and not unit.inventory.has_item(get_item_type()):
 		unit.inventory.equip(item_data, unit)
 
 	if deposit_resource(unit) != DepositResult.DEPOSITED: deposit_blocked.emit(self)
+	return false

@@ -19,7 +19,7 @@ func _on_start_building_placement(user: User, bldg: Building) -> void:
 	
 	user.get_tree().get_root().add_child(building)
 	building.display_building_preview(true)
-	building.set_building_collision_layer(1, false) # Disable collision when trying to place Building.
+	building.set_interactable_collision_layer(1, false) # Disable collision when trying to place Building.
 
 func start_build(_user: User) -> void:
 	can_place_building = false
@@ -60,17 +60,17 @@ func check_building_placement(user: User) -> bool:
 	
 	building.set_preview_color(Global.RED_TRANSPARENT)
 	
-	if building.building_area.has_overlapping_areas() or building.units_in_reach(): return false
+	if building.interaction_area.has_overlapping_areas() or building.units_in_reach(): return false
 	
-	var area_collision := building.building_area_collision_shape
+	var area_collision := building.interaction_area_shape
 	var size: Vector3 = area_collision.get_shape().size * 0.5
 	
 	size.y -= 1
 	var area_corners: Array[Vector3] = [
-		building.building_area.global_position + Vector3(size.x, -size.y, size.z),
-		building.building_area.global_position + Vector3(size.x, -size.y, -size.z),
-		building.building_area.global_position + Vector3(-size.x, -size.y, size.z),
-		building.building_area.global_position + Vector3(-size.x, -size.y, -size.z)
+		building.interaction_area.global_position + Vector3(size.x, -size.y, size.z),
+		building.interaction_area.global_position + Vector3(size.x, -size.y, -size.z),
+		building.interaction_area.global_position + Vector3(-size.x, -size.y, size.z),
+		building.interaction_area.global_position + Vector3(-size.x, -size.y, -size.z)
 	]
 	var corner_distances: Array[float] = []
 	
@@ -116,7 +116,7 @@ func place_building(user: User) -> bool:
 		return false
 	
 	building.display_building_preview(true) # Keep Building preview active.
-	building.set_building_collision_layer(4, true) # Allow Units to pass thru Building but keep Building selectable by User.
+	building.set_interactable_collision_layer(4, true) # Allow Units to pass thru Building but keep Building selectable by User.
 	
 	SignalBus.building_placed.emit(building)
 	

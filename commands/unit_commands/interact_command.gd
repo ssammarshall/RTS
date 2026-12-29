@@ -74,10 +74,8 @@ func think(unit: Unit, delta: float) -> void:
 # While gathering, think again when the load is full: the interaction after the last gather finishes the command.
 func next_think(unit: Unit) -> float:
 	if not _arrived: return Unit.FALLBACK_THINK if not unit.pathing and _moves(target) else INF
-	var remaining := 1
-	if target is ResourceSpawn and unit.inventory.resource:
-		remaining = maxi(unit.inventory.resource_limit - unit.inventory.resource.amount, 0) + 1
-	return remaining * INTERACT_INTERVAL - _elapsed
+	var at := target as Interactable
+	return (at.interactions_left(unit) if at else 1) * INTERACT_INTERVAL - _elapsed
 
 # Called once UnitCommand is finished or changed.
 func exit(unit: Unit) -> void:
@@ -97,11 +95,6 @@ func _release() -> void:
 # `times` interactions at once: gathering takes one resource per interaction; a building is used once. Sites are
 # built with a BuildCommand.
 func interact(unit: Unit, times := 1) -> void:
-	if target is ResourceSpawn:
-		if (target as ResourceSpawn).gather(unit, times): return
-
-	elif target is Interactable:
-		var b := target as Interactable
-		if b.is_built(): b.unit_interaction(unit)
-	
+	var at := target as Interactable
+	if at and at.is_built() and at.unit_interaction(unit, times): return
 	finished.emit()

@@ -196,7 +196,7 @@ func _passed(to_point: Vector2) -> bool:
 
 # The unit's own cart is always right behind it, so it doesn't count.
 func _near_building(point: Vector3) -> bool:
-	Map.current.building_grid.query_circle(Vector2(point.x, point.z), Interactable.AREA_BOUND + BUILDING_GUARD, _found)
+	Map.current.interactable_grid.query_circle(Vector2(point.x, point.z), Interactable.AREA_BOUND + BUILDING_GUARD, _found)
 	for building: Interactable in _found:
 		if building != unit.pulling and building.area_distance(point) <= BUILDING_GUARD: return true
 	return false

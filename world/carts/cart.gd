@@ -28,8 +28,24 @@ func assign_worker(unit: Unit, _take_over := false) -> bool:
 	unit.set_command(InteractCommand.new(self))
 	return true
 
-func unit_interaction(unit: Unit) -> void:
+func unit_interaction(unit: Unit, _times := 1) -> bool:
 	if not puller and may_pull(unit): take_up(unit)
+	return false
+
+# Its puller, to let go; else the nearest that may pull it.
+func units_for_order(units: Array[Unit]) -> Array[Unit]:
+	var taker: Array[Unit] = []
+	if units.has(puller):
+		taker.append(puller)
+		return taker
+	var best_distance := INF
+	for unit in units:
+		var distance := unit.global_position.distance_squared_to(global_position)
+		if may_pull(unit) and distance < best_distance:
+			best_distance = distance
+			taker.clear()
+			taker.append(unit)
+	return taker
 
 func take_up(unit: Unit) -> void:
 	if unit.pulling: unit.pulling.let_go()
@@ -74,4 +90,4 @@ func _physics_process(_delta: float) -> void:
 	pos.y = heightmap.height_at(pos.x, pos.z) if heightmap else global_position.y
 	global_transform = Transform3D(Basis.looking_at(-away), pos)
 	_reach_half = Vector2.ZERO
-	if grid_handle >= 0: _map.building_grid.move(grid_handle, Vector2(pos.x, pos.z))
+	if grid_handle >= 0: _map.interactable_grid.move(grid_handle, Vector2(pos.x, pos.z))

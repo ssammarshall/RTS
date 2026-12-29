@@ -4,6 +4,7 @@ signal depleted(spawn: ResourceSpawn)
 signal nearby_buildings_changed(spawn: ResourceSpawn)
 
 @export var resource: StrategicResource
+@export var item_data: ItemData # The tool it needs.
 var nearby_resource_buildings: Array[ResourceBuilding]
 var job := Gatherer.new()
 
@@ -19,13 +20,13 @@ func _ready() -> void:
 func _enter_tree() -> void:
 	super._enter_tree()
 	if grid_handle < 0: return
-	for building in buildings_near(ResourceBuilding.RESOURCE_RANGE):
-		if building is ResourceBuilding: (building as ResourceBuilding).add_spawn(self)
+	for interactable in interactables_near(ResourceBuilding.RESOURCE_RANGE):
+		if interactable is ResourceBuilding: (interactable as ResourceBuilding).add_spawn(self)
 
 func _exit_tree() -> void:
 	if grid_handle >= 0:
-		for building in buildings_near(ResourceBuilding.RESOURCE_RANGE):
-			if building is ResourceBuilding: (building as ResourceBuilding).remove_spawn(self)
+		for interactable in interactables_near(ResourceBuilding.RESOURCE_RANGE):
+			if interactable is ResourceBuilding: (interactable as ResourceBuilding).remove_spawn(self)
 	super._exit_tree()
 
 func work_job(unit: Unit = null) -> Job:
@@ -61,8 +62,19 @@ func extract(amount := 1) -> int:
 	if resource.amount <= 0: depleted.emit(self) # Fires once, on the crossing to empty.
 	return extracted
 
-func unit_interaction(unit: Unit) -> void:
-	gather(unit, 1)
+func get_item_type() -> ItemData.Type:
+	return item_data.type if item_data else ItemData.Type.NONE
+
+func unit_interaction(unit: Unit, times := 1) -> bool:
+	return gather(unit, times)
+
+# Until its load is full; the interaction after that finishes the command.
+func interactions_left(unit: Unit) -> int:
+	var inventory := unit.inventory
+	return maxi(inventory.resource_limit - inventory.resource.amount, 0) + 1 if inventory.resource else 1
+
+func info() -> String:
+	return "%s\n%s %d" % [super.info(), StrategicResource.Type.keys()[resource.type], resource.amount]
 
 func interaction_name(unit: Unit) -> String:
 	var inventory := unit.inventory

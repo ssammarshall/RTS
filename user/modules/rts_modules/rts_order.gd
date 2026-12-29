@@ -77,26 +77,9 @@ func set_target(user: User, target: Node3D) -> void:
 		var unit: Unit = user.get_selected_group().units[i]
 		unit.set_command(InteractCommand.new(target))
 
-func set_target_building(user: User, target: Interactable) -> void:
-	var units := user.get_selected_group().units
-	if target is Cart: units = _cart_taker(units, target as Cart)
-	for unit in units:
+func set_target_interactable(user: User, target: Interactable) -> void:
+	for unit in target.units_for_order(user.get_selected_group().units):
 		_queue(unit, _work.bind(unit, target, user.hold_group), user.hold_group)
-
-# The cart's puller if it's selected, to let go; else the nearest selected unit that may pull it.
-static func _cart_taker(units: Array[Unit], cart: Cart) -> Array[Unit]:
-	var taker: Array[Unit] = []
-	if units.has(cart.puller):
-		taker.append(cart.puller)
-		return taker
-	var best_distance := INF
-	for unit in units:
-		var distance := unit.global_position.distance_squared_to(cart.global_position)
-		if cart.may_pull(unit) and distance < best_distance:
-			best_distance = distance
-			taker.clear()
-			taker.append(unit)
-	return taker
 
 static func _queue(unit: Unit, order: Callable, shift: bool) -> void:
 	if not shift: unit.order_serial += 1

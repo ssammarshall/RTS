@@ -117,6 +117,18 @@ func pick_up(material: int, count: int) -> int:
 func take(material: StrategicResource.Type, count: int) -> int:
 	return stock.take(material, count)
 
+func info() -> String:
+	var text := super.info() + _stock_info()
+	if stock.capacity > 0: text += "\n%d / %d" % [stock.total, stock.capacity]
+	return text
+
+func _stock_info() -> String:
+	var text := ""
+	if stock.capacity == 0: return text
+	for kind in StrategicResource.Type.values():
+		if stock.allows(kind): text += "\n%s %d" % [StrategicResource.Type.keys()[kind], stock.amount(kind)]
+	return text
+
 func board() -> Logistics:
 	return _board
 

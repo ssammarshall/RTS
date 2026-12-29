@@ -2,12 +2,12 @@ class_name Map extends Node3D
 
 ## Owns the building list and delegates navigation to its [NavGrid] component,
 ## which keeps every building units collide with out of a tiled navigation mesh.
-## Every [Interactable] under the map is in [member building_grid]; placement previews aren't under it.
+## Every [Interactable] under the map is in [member interactable_grid]; placement previews aren't under it.
 ## The terrain's [Heightmap] is baked on a worker thread when the map loads.
 
 signal heightmap_baked
 
-const BUILDING_CELL := 32.0
+const INTERACTABLE_CELL := 32.0
 const HEIGHTMAP_CELL := 1.0
 
 static var current: Map
@@ -16,7 +16,7 @@ static var current: Map
 @export var terrain_root: Node3D
 
 var buildings: Array[Building] = []
-var building_grid := SpatialGrid.new(BUILDING_CELL)
+var interactable_grid := SpatialGrid.new(INTERACTABLE_CELL)
 
 var _heightmap: Heightmap
 var _heightmap_task := -1

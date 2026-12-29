@@ -25,7 +25,7 @@ func _ready() -> void:
 	available_units.user = user
 	
 	select_info.hide()
-	SignalBus.building_selected.connect(Callable(_on_building_selected))
+	SignalBus.interactable_selected.connect(Callable(_on_interactable_selected))
 	
 	building_panel.user = user
 	building_panel.hide()
@@ -55,15 +55,15 @@ func _on_clear_all_selected() -> void:
 		object.is_selected = false
 	selected_objects.clear()
 	
-	select_info.selected_building = null
+	select_info.selected_interactable = null
 
-func _on_building_selected(building: Interactable) -> void:
-	selected_objects.append(building.selectable_object)
-	building.select(true)
+func _on_interactable_selected(interactable: Interactable) -> void:
+	selected_objects.append(interactable.selectable_object)
+	interactable.select(true)
 	
 	if not select_info.visible:
 		select_info.show()
-	select_info.selected_building = building
+	select_info.selected_interactable = interactable
 
 func _on_set_build_mode(value: bool) -> void:
 	building_panel.visible = value

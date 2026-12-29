@@ -4,7 +4,7 @@ class_name Interactable extends StaticBody3D
 signal removed(interactable: Interactable)
 
 const UNIT_REACH_BOUND := 3.0 # More than any unit's reach.
-const AREA_BOUND := 16.0 # More than any building's area reaches from its position.
+const AREA_BOUND := 16.0 # More than any interaction area reaches from its position.
 const SPOT_GAP := 1.2 # Two capsule radii plus the separation gap.
 const SPOT_REACH := 1.2 # A unit arrives within 0.25 m of its spot, inside a capsule's 1.5 m reach.
 const SPOT_SNAP := 0.5 # A spot further than this from the navmesh is blocked, and one moved out of SPOT_REACH too.
@@ -14,16 +14,15 @@ const CLAIM_COST := 2.4 # Metres each claim already on a spot adds to it.
 	set(value):
 		type = value
 		_type_changed()
-@export var item_data: ItemData
 
 @export_category("RequiredChildren")
 @export var mesh: Node3D
 @export var collision_shape: CollisionShape3D
-@export var building_area: Area3D
-@export var building_area_collision_shape: CollisionShape3D
+@export var interaction_area: Area3D
+@export var interaction_area_shape: CollisionShape3D
 @export var selectable_object: SelectableObject
 
-var grid_handle := -1 # In the map's building_grid while the building is under the map.
+var grid_handle := -1 # In the map's interactable_grid while it's under the map.
 var moving := false # A pulled cart.
 var _map: Map
 var _reach_inverse: Transform3D # The area's frame, cached on first use; a moving cart drops it each tick.
@@ -43,12 +42,12 @@ func _enter_tree() -> void:
 	var map := Map.current
 	if not map or not map.is_ancestor_of(self): return
 	_map = map
-	grid_handle = map.building_grid.insert(self, Vector2(global_position.x, global_position.z))
+	grid_handle = map.interactable_grid.insert(self, Vector2(global_position.x, global_position.z))
 	if get_collision_layer_value(Global.COLLISION_LAYER.WORLD): map.nav_grid.add_obstruction(self)
 
 func _exit_tree() -> void:
 	if grid_handle < 0: return
-	_map.building_grid.remove(grid_handle)
+	_map.interactable_grid.remove(grid_handle)
 	_map.nav_grid.remove_obstruction(self)
 	grid_handle = -1
 	_leave()
@@ -58,8 +57,8 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	select(false)
 	set_collision_layer_value(Global.COLLISION_LAYER.BUILDING, true)
-	building_area.set_collision_layer_value(Global.COLLISION_LAYER.BUILDING, true)
-	building_area.set_collision_mask_value(Global.COLLISION_LAYER.BUILDING, true)
+	interaction_area.set_collision_layer_value(Global.COLLISION_LAYER.BUILDING, true)
+	interaction_area.set_collision_mask_value(Global.COLLISION_LAYER.BUILDING, true)
 
 func _type_changed() -> void:
 	pass
@@ -76,8 +75,13 @@ func remove() -> void:
 func is_built() -> bool:
 	return true
 
-func unit_interaction(_unit: Unit) -> void:
-	pass
+# `times` interactions at once; true if the unit goes on interacting.
+func unit_interaction(_unit: Unit, _times := 1) -> bool:
+	return false
+
+# How many until the unit thinks again.
+func interactions_left(_unit: Unit) -> int:
+	return 1
 
 # What `unit` interacting here would do, for the third-person prompt; empty if nothing.
 func interaction_name(_unit: Unit) -> String:
@@ -100,15 +104,27 @@ func assign_worker(unit: Unit, take_over := false) -> bool:
 	unit.set_job(offered.copy())
 	return true
 
+# Which of `units` go when they're all sent here.
+func units_for_order(units: Array[Unit]) -> Array[Unit]:
+	return units
+
+# What the selection panel shows.
+func info() -> String:
+	return type.title
+
+func set_interactable_collision_layer(layer: int, value: bool) -> void:
+	if layer == 0 or layer > 32: return
+	set_collision_layer_value(layer, value)
+
 func select(value: bool) -> void:
 	selectable_object.is_selected = value
 
-# Whether a unit at `pos` with a reach of `radius` touches this building's area, on the ground plane.
+# Whether a unit at `pos` with a reach of `radius` touches its interaction area, on the ground plane.
 func in_reach(pos: Vector3, radius: float) -> bool:
 	if not _cache_reach(): return false
 	return _touches(_reach_inverse * pos, _reach_half, radius)
 
-# How far `pos` is from this building's area on the ground plane; 0 inside it.
+# How far `pos` is from its interaction area on the ground plane; 0 inside it.
 func area_distance(pos: Vector3) -> float:
 	if not _cache_reach(): return INF
 	var local := _reach_inverse * pos
@@ -119,8 +135,8 @@ static func _touches(local: Vector3, half: Vector2, radius: float) -> bool:
 	var dz := maxf(absf(local.z) - half.y, 0.0)
 	return dx * dx + dz * dz <= radius * radius
 
-# How far along a move from `a` to `b` (0 to 1) a unit with a reach of `radius` first touches this
-# building's area, on the ground plane; 0 if it already does, -1 if it doesn't on the way.
+# How far along a move from `a` to `b` (0 to 1) a unit with a reach of `radius` first touches its
+# interaction area, on the ground plane; 0 if it already does, -1 if it doesn't on the way.
 # The area's box grown by the radius has rounded corners; the box grown square is a cheap first check.
 func reach_along(a: Vector3, b: Vector3, radius: float) -> float:
 	if not _cache_reach(): return -1.0
@@ -211,9 +227,9 @@ func _reach_outline() -> PackedVector3Array:
 
 func _cache_reach() -> bool:
 	if _reach_half != Vector2.ZERO: return true
-	var box := building_area_collision_shape.shape as BoxShape3D
+	var box := interaction_area_shape.shape as BoxShape3D
 	if not box: return false
-	_reach_inverse = building_area_collision_shape.global_transform.affine_inverse()
+	_reach_inverse = interaction_area_shape.global_transform.affine_inverse()
 	_reach_half = Vector2(box.size.x, box.size.z) * 0.5
 	return true
 
@@ -249,17 +265,14 @@ func moved() -> void:
 	_outline.clear()
 	_spots_change = -1
 	RouteCache.forget(self)
-	if grid_handle >= 0: _map.building_grid.move(grid_handle, Vector2(global_position.x, global_position.z))
+	if grid_handle >= 0: _map.interactable_grid.move(grid_handle, Vector2(global_position.x, global_position.z))
 
-# The map's other buildings within `radius` of this one, on the ground plane.
-func buildings_near(radius: float) -> Array[Interactable]:
+# The map's other interactables within `radius` of this one, on the ground plane.
+func interactables_near(radius: float) -> Array[Interactable]:
 	var near: Array[Interactable] = []
 	var map := _map if _map else Map.current
 	if not map: return near
-	map.building_grid.query_circle(Vector2(global_position.x, global_position.z), radius, _found)
-	for building: Interactable in _found:
-		if building != self: near.append(building)
+	map.interactable_grid.query_circle(Vector2(global_position.x, global_position.z), radius, _found)
+	for interactable: Interactable in _found:
+		if interactable != self: near.append(interactable)
 	return near
-
-func get_item_type() -> ItemData.Type:
-	return item_data.type if item_data else ItemData.Type.NONE

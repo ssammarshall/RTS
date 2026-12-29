@@ -10,6 +10,9 @@ static var _scene: PackedScene
 func _init() -> void:
 	removed_when_empty = true
 
+func info() -> String:
+	return type.title + _stock_info()
+
 # The unit's load goes onto the nearest of its faction's piles within MERGE_DISTANCE, or a new one at its feet.
 static func drop(unit: Unit) -> void:
 	var carried := unit.inventory.resource
@@ -18,7 +21,7 @@ static func drop(unit: Unit) -> void:
 	var at := unit.global_position
 	var pile: GroundPile = null
 	var nearest := INF
-	map.building_grid.query_circle(Vector2(at.x, at.z), MERGE_DISTANCE, _found)
+	map.interactable_grid.query_circle(Vector2(at.x, at.z), MERGE_DISTANCE, _found)
 	for building: Interactable in _found:
 		var candidate := building as GroundPile
 		if not candidate or candidate.faction != unit.faction or candidate.is_queued_for_deletion(): continue

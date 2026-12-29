@@ -95,5 +95,5 @@ func select_all_units(user: User) -> void:
 	for unit in user.available_units: select_unit(user, unit)
 
 # Highlight an Interactable and reveal its information.
-func select_building(_user: User, building: Interactable) -> void:
-	SignalBus.building_selected.emit(building)
+func select_interactable(_user: User, interactable: Interactable) -> void:
+	SignalBus.interactable_selected.emit(interactable)

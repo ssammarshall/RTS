@@ -46,6 +46,22 @@ func interaction_name(unit: Unit) -> String:
 		if offered is Builder and unit.type.allows_job(offered): return "Build"
 	return ""
 
+func info() -> String:
+	var text := super.info() if construction_complete or cancelled else _site_info()
+	if cancelled: text += "\nAbandoned"
+	if _jobs.is_empty() or slots.is_empty(): return text
+	text += "\nPriority %d" % priority
+	for offered in _jobs:
+		var job_script := offered.get_script() as Script
+		text += "\n%s %d / %d" % [job_script.get_global_name(), filled(job_script), cap(job_script)]
+	return text
+
+func _site_info() -> String:
+	var text := "%s\nBuilt %d%%" % [type.title, floori(build_progress() * 100.0)]
+	for kind in StrategicResource.Type.values():
+		if stock.allows(kind): text += "\n%s %d / %d" % [StrategicResource.Type.keys()[kind], stock.amount(kind), type.cost[kind]]
+	return text
+
 # Off the board before its workers are freed, so none takes its load here.
 func remove() -> void:
 	super.remove()
@@ -137,20 +153,15 @@ func display_building_preview(display: bool) -> void:
 
 # Whether any unit's reach touches this building's area where it is now. Placement previews move, so nothing is cached.
 func units_in_reach() -> bool:
-	var box := building_area_collision_shape.shape as BoxShape3D
+	var box := interaction_area_shape.shape as BoxShape3D
 	if not box: return false
-	var area := building_area_collision_shape.global_transform
+	var area := interaction_area_shape.global_transform
 	var inverse := area.affine_inverse()
 	var half := Vector2(box.size.x, box.size.z) * 0.5
 	Units.grid.query_circle(Vector2(area.origin.x, area.origin.z), half.length() + UNIT_REACH_BOUND, _found)
 	for unit: Unit in _found:
 		if _touches(inverse * unit.global_position, half, unit.reach): return true
 	return false
-
-func set_building_collision_layer(layer: int, value: bool) -> void:
-	if layer == 0 or layer > 32: return
-	
-	set_collision_layer_value(layer, value)
 
 func set_preview_color(color: Color) -> void:
 	preview_mesh.set_instance_shader_parameter("instance_color", color)
@@ -281,7 +292,7 @@ func complete_construction() -> void:
 		Scheduler.remove(_build_task)
 		_build_task = null
 	display_building_preview(false)
-	set_building_collision_layer(Global.COLLISION_LAYER.WORLD, true)
+	set_interactable_collision_layer(Global.COLLISION_LAYER.WORLD, true)
 	if _map: _map.nav_grid.add_obstruction(self)
 	_update_workforce()
 	_offer_slots()

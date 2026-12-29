@@ -21,7 +21,7 @@ docs/
 │   ├── heightmap.md       ← terrain heights for units without a body
 │   ├── workforce.md       ← job slots, idle workers and auto-sort
 │   ├── building-classes.md ← what Interactable, Depot and Building each hold
-│   └── spatial-grid.md    ← SpatialGrid, Units.grid, Map.building_grid
+│   └── spatial-grid.md    ← SpatialGrid, Units.grid, Map.interactable_grid
 ├── gameplay/              ← mechanics, systems, controls
 │   ├── unit-types.md
 │   ├── unit-identity.md
@@ -57,7 +57,7 @@ docs/
 | [Heightmap](technical/heightmap.md) | Technical | Done (Phase 2 scope 7) |
 | [Workforce](technical/workforce.md) | Technical | Done for Phase 5 scope 3 (job slots, priorities, auto-sort; 2026-10-13); sites and builders since scope 5, several jobs per building since scope 6 (2026-10-26) |
 | [Logistics](technical/logistics.md) | Technical | In progress (Phase 5 scope 6, 2026-10-26: the board, haulers into sites, cancelled sites as piles, coarse trips; scope 7: storage and the cart the same day, outputs carried to storage 2026-12-21; waiting at the building and never losing a load decided 2026-12-22; waiting at the building built 2026-12-23; ground piles for loads that would be lost built the same day; loads that can't be delivered taken to storage 2026-12-26; haulers chasing a pulled cart 2026-12-27; the cart's mode decided 2026-12-23) |
-| [Building Classes](technical/building-classes.md) | Technical | Done (2026-12-27: `Building` split into `Interactable`, `Depot` and `Building`, in Phase 5 before scope 8; resource spawns are `Interactable`s, carts and ground piles `Depot`s) |
+| [Building Classes](technical/building-classes.md) | Technical | Done (2026-12-27: `Building` split into `Interactable`, `Depot` and `Building`, in Phase 5 before scope 8; resource spawns are `Interactable`s, carts and ground piles `Depot`s; revised 2026-12-28: callers ask an `Interactable` instead of checking its type, and its members don't say "building") |
 | [Unit Types](gameplay/unit-types.md) | Gameplay | In progress (types and factions are data; actions per type, control tiers dropped 2026-10-09; ranks, stats and animal control decided 2026-12-22, per-unit stats in Phase 6's first scope) |
 | [Unit Identity](gameplay/unit-identity.md) | Gameplay | Idea (who has identity, traits, fame and infamy, standing and names decided 2026-12-22; each unit's own stats come in Phase 6) |
 | [Faction Conquest](gameplay/faction-conquest.md) | Gameplay | Idea (confederation, breaking away, the chieftain duel and the player's own faction decided 2026-12-22) |

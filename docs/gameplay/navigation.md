@@ -354,7 +354,7 @@ From the stress test's `--test-paths` (500 real gatherer legs of about 25 m on t
 - `user/controllers/rts_controller.gd`: the order click snaps with `NavGrid.closest_point` (scope 4)
 - ~~`units/components/flock_agent.gd`: boids-style alignment/cohesion/separation, currently inactive.~~ **Deleted in Phase 2 scope 6** (2026-10-02): separation steering is in the act loop on spatial-grid neighbors and replaces avoidance; alignment and cohesion come back with [formations](formations.md) (Phase 8), also on grid neighbors.
 - `units/groups/group.gd`: `add_path_pos`, `clear_pathing`
-- `user/modules/rts_modules/rts_order.gd`: `stop_order` and `set_target_building` queue each unit's order through `Scheduler.defer` (`_queue`, `_land`, `_move`, `_work`; scope 6)
+- `user/modules/rts_modules/rts_order.gd`: `stop_order` and `set_target_interactable` queue each unit's order through `Scheduler.defer` (`_queue`, `_land`, `_move`, `_work`; scope 6)
 - Harness: `--test-nav-spike` (`benchmarks/nav_spike_test.gd`: scoped, unlimited and threaded query costs); the census `--test-cross`, `--test-order500`, `--test-rebake`, `--test-funnel` (shared helpers in `benchmarks/nav_watch.gd`)
 
 ## Related

@@ -5,7 +5,7 @@
 
 ## Summary
 
-A uniform grid on the ground plane that answers "what's near here" without looping over every entity or using one `Area3D` per entity ([rule 5](performance.md#the-rules)). There are two: `Units.grid` for units and `Map.building_grid` for buildings.
+A uniform grid on the ground plane that answers "what's near here" without looping over every entity or using one `Area3D` per entity ([rule 5](performance.md#the-rules)). There are two: `Units.grid` for units and `Map.interactable_grid` for everything units walk up to and use (buildings, resource spawns, carts and ground piles).
 
 ## Design
 
@@ -26,11 +26,11 @@ A uniform grid on the ground plane that answers "what's near here" without loopi
 - **Separation** (`Units` act loop): each acting unit's push away from the units closer than their two radii plus 0.2 m (1.2 m for two capsules), every 2 ticks ([Units](units.md#separation)).
 - Planned: combat targeting.
 
-### Map.building_grid (32 m cells)
+### Map.interactable_grid (32 m cells)
 
 - Every `Interactable` ([Building Classes](building-classes.md)) under the map: placed buildings, resource spawns, carts and ground piles. Each registers itself on `_enter_tree` if `Map.current` is one of its ancestors and unregisters on `_exit_tree`. Placement previews hang off the scene root, so they're never in it; a placed building registers when it's re-parented under the map.
-- **A pulled cart** is the only building that moves: it updates its own position each physics tick (`Cart`, [Logistics](logistics.md#the-cart)).
-- `Interactable.buildings_near(radius)` queries it (a preview queries `Map.current` without being in it).
+- **A pulled cart** is the only one that moves: it updates its own position each physics tick (`Cart`, [Logistics](logistics.md#the-cart)).
+- `Interactable.interactables_near(radius)` queries it (a preview queries `Map.current` without being in it).
 - **Resource linking** uses it instead of the old `NearbyResourcesArea`: a `ResourceBuilding` links the spawns of its resource within 50 m (`RESOURCE_RANGE`, centre to centre) when it registers, and a `ResourceSpawn` links itself to the resource buildings in range when it registers. Links break on depletion and when either side leaves the tree. The placement preview's colour calls `spawns_in_range()` every frame (8.5 µs).
 - **Ground piles:** a dropped load joins the nearest of its faction's piles within 3 m (`GroundPile.drop`, [Logistics](logistics.md#ground-piles)).
 
@@ -56,7 +56,7 @@ Grid test (Phase 2 scope 2, editor debug build; moves synthetic at 10 m/s, queri
 
 - `world/spatial_grid.gd` (`SpatialGrid`, RefCounted)
 - `autoload/units.gd` (`grid`, `moved`, `retyped`), `units/unit.gd` (`grid_handle`)
-- `world/maps/map.gd` (`current`, `building_grid`), `world/interactable.gd` (`grid_handle`, `buildings_near`), `world/buildings/building.gd` (`units_in_reach`), `world/buildings/resource/buildings/resource_building.gd` and `world/buildings/resource/spawns/resource_spawn.gd` (linking), `world/buildings/ground_pile/ground_pile.gd` (`drop`)
+- `world/maps/map.gd` (`current`, `interactable_grid`), `world/interactable.gd` (`grid_handle`, `interactables_near`), `world/buildings/building.gd` (`units_in_reach`), `world/buildings/resource/buildings/resource_building.gd` and `world/buildings/resource/spawns/resource_spawn.gd` (linking), `world/buildings/ground_pile/ground_pile.gd` (`drop`)
 - `user/modules/rts_modules/rts_build.gd` and `rts_select.gd` (placement and selection queries)
 - Harness: `--test-grid` (`benchmarks/grid_test.gd`), `--test-links` (`benchmarks/links_test.gd`), `--test-select` (`benchmarks/select_test.gd`)
 
