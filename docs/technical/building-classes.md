@@ -136,6 +136,7 @@ Two refactors, each keeping behavior the same and on its own:
 - New `class_name`s need `--headless --import` before a headless run.
 - `AREA_BOUND` and the other reach constants are on `Interactable`.
 - The selection panel (`SelectInfoContainer`) shows `Interactable.info()`, asked every frame while something is selected.
+- `GUI` deselects an `Interactable` when it emits `removed`, and the panel closes if that's the one it shows. **Fixed 2026-12-28:** a removed one stayed in the selection, so every deselect after it failed.
 - This doc is the reference for the classes; [Logistics](logistics.md), [Workforce](workforce.md), [NavGrid](nav-grid.md), [Pathing](pathing.md), [Spatial grid](spatial-grid.md) and [Buildings & Construction](../gameplay/buildings-and-construction.md) name them.
 
 ## Related

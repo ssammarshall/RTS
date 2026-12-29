@@ -10,7 +10,7 @@ var user: User
 
 @onready var fps_label = $FPSLabel
 
-var selected_objects: Array[SelectableObject]
+var selected_objects: Array[Interactable]
 var _shown_stock := PackedInt64Array()
 var _shown_population: Dictionary[Caste, int] = {}
 
@@ -51,15 +51,20 @@ func _process(_delta: float) -> void:
 	totals_label.text = "    ".join(parts)
 
 func _on_clear_all_selected() -> void:
-	for object in selected_objects:
-		object.is_selected = false
-	selected_objects.clear()
-	
-	select_info.selected_interactable = null
+	while not selected_objects.is_empty(): _deselect(selected_objects.back())
+
+func _deselect(interactable: Interactable) -> void:
+	selected_objects.erase(interactable)
+	interactable.removed.disconnect(_deselect)
+	interactable.select(false)
+	if select_info.selected_interactable == interactable: select_info.selected_interactable = null
 
 func _on_interactable_selected(interactable: Interactable) -> void:
-	selected_objects.append(interactable.selectable_object)
-	interactable.select(true)
+	if interactable.is_queued_for_deletion(): return # Its removed signal is already out.
+	if not selected_objects.has(interactable):
+		selected_objects.append(interactable)
+		interactable.removed.connect(_deselect)
+		interactable.select(true)
 	
 	if not select_info.visible:
 		select_info.show()
