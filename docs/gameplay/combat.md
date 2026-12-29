@@ -1,6 +1,6 @@
 # Combat
 
-**Status:** Idea (first version decided 2026-12-22: melee and ranged, damage minus armor, basic morale, RTS orders and stances, durability)
+**Status:** Idea (first version decided 2026-12-22: melee and ranged, damage minus armor, basic morale, RTS orders and stances, durability; who can loot, and passive units defending themselves, decided 2026-12-28)
 **Roadmap phase:** 7
 
 ## Summary
@@ -62,7 +62,7 @@ Inspired by Age of Empires and Total War.
   - **Aggressive:** chase any enemy in sight.
   - **Defensive:** fight nearby enemies, then return to position. The default.
   - **Hold ground:** fight only what's in reach, never move.
-  - **Passive:** don't fight unless ordered. Suits slaves.
+  - **Passive:** ~~don't fight unless ordered~~ changed 2026-12-28: never start a fight unless ordered, but fight back when attacked, without chasing an attacker who runs away. Suits slaves.
 - **Later, once stamina and ranged weapons work:** charge (a strong first hit at a stamina cost), patrol, a walk/run toggle, fire at will, skirmish (ranged units back away from melee), and take captives (beat enemies down instead of killing them).
 
 ### Durability (decided 2026-12-22)
@@ -73,6 +73,8 @@ Inspired by Age of Empires and Total War.
 
 - **In the first version a dead orc's body stays for a while, then sinks into the ground** (in the lore, the earth swallows dead orcs: [World & Setting](../lore/world.md#the-corruption-decided-2026-12-22)).
 - **Its gear drops to be looted** ([Crafting & Materials](crafting-and-materials.md)).
+- **Any unit can loot gear directly from any pile,** whichever faction it belongs to (decided 2026-12-28). That includes slaves, who carry looted weapons but only equip them to defend themselves or to attack during a revolt ([Castes](castes.md#labor-rules)).
+- **Haulers only collect from their own faction's piles** (decided 2026-12-28).
 - Bones come only from humans and animals, later.
 
 ## Open questions

@@ -28,6 +28,7 @@ Slaves can rise up. Before a revolt they steal and hide weapons, and **how many 
 ### The uprising
 
 - **Main force = armed slaves.** The number of stolen weapons usually sets the size of the revolt's main force.
+- **Slaves carrying looted weapons equip them to attack** during a revolt (decided 2026-12-28, [Castes](castes.md#labor-rules)).
 - **Unarmed revolters use their tools as weapons**, to much lesser effect ([Combat](combat.md)).
 - **Spreading:** the bigger a revolt gets, the more likely other slaves are to join. Slaves closer to the fighting are likelier to join, adjusted by their traits. ~~Up to a limit~~: changed 2026-12-22, **there's no cap**. Instead, warriors limit the spread by capturing, corralling and separating slaves from the main revolt, which also makes its leaders and troublemakers easier to target.
 - **Each slave reacts by its traits** (decided 2026-12-22): it flees the fighting and corrals itself, joins the fighting, or flees the settlement.

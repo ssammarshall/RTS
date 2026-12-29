@@ -214,10 +214,10 @@ Gives Phase 6's weapons and armor a purpose, and unblocks conquest, revolts, fam
 
 - [x] Design the combat model (see open questions: melee/ranged, damage vs armor, morale) (2026-12-22: melee and ranged; weapon damage plus a strength bonus, minus armor; basic morale, the losing side's weakest break and flee; slow natural healing; weapons wear out by material tier; numbers open)
 - [ ] The strength stat on each unit, as Phase 6 added intelligence (decided 2026-12-22)
-- [ ] Health, damage, death; corpses pooled, staying a while and then sinking into the ground; gear dropped to be looted
+- [ ] Health, damage, death; corpses pooled, staying a while and then sinking into the ground; gear dropped to be looted by any unit from any faction's pile, while haulers only collect from their own faction's (decided 2026-12-28)
 - [ ] Weapons and armor take effect, and weapons wear out; tools usable as weapons at much lesser effect
 - [ ] Basic morale: once most of a force is beaten, its lowest-morale units flee
-- [ ] RTS combat commands: attack, attack-move, guard, fall back; aggressive, defensive (the default), hold ground and passive stances
+- [ ] RTS combat commands: attack, attack-move, guard, fall back; aggressive, defensive (the default), hold ground and passive stances; passive units fight back when attacked but don't chase (decided 2026-12-28)
 - [ ] Third-person combat for the controlled unit (ties into Phase 3)
 - [ ] Duels and challenges (1-to-1)
 - [ ] Warrior duties: guarding stockpiles, policing slaves (raiding and hunting may follow)
@@ -388,3 +388,5 @@ _Other:_
 - 2026-12-28: Decided: `autoload/global.gd` is deleted in a refactor after the left-click selection fix and before Phase 5 scope 8, and what it holds moves to the classes that use it (listed in [Phase 5](#phase-5-construction-castes--hauling)). Collision layers become a `CollisionLayer` class with layer numbers and named masks. The build menu makes its buttons from a list of building scenes, so scope 8's lumber camp only has to be added to it.
 - 2026-12-28: Decided: gatherers' and haulers' coarse trips share their code, in a refactor after `global.gd` is deleted and before Phase 5 scope 8. `TripCommand` and `HaulTripCommand` get a common base, `CoarseTripCommand`, and `_walk_ticks`, duplicated in `Gatherer` and `Hauler`, moves to `Job` ([logistics](technical/logistics.md#coarse-trips)).
 - 2026-12-28: Fixed, two selection bugs in RTS view. A left-click now selects carts, ground piles and unbuilt sites: it only hit the `WORLD` layer, and now hits what a right-click does ([camera and control](gameplay/camera-and-control.md#rts-mode-existing)). Removing something selected now deselects it and closes the panel; it used to stay in the selection and break every deselect after it ([building classes](technical/building-classes.md#implementation-notes)). Checked in `map_0` with clicks sent through `Input` (`benchmarks/map0_select_check.tscn`, local).
+- 2026-12-28: Decided: any unit can loot gear directly from any pile, whichever faction it belongs to; haulers only collect from their own faction's piles ([combat](gameplay/combat.md#death-decided-2026-12-22)). That includes slaves, who can carry weapons but only equip a looted one to defend themselves or to attack during a revolt ([castes](gameplay/castes.md#labor-rules)).
+- 2026-12-28: Decided: units in the passive stance never start a fight unless ordered, but fight back when attacked, without chasing an attacker who runs away ([combat](gameplay/combat.md#rts-commands-decided-2026-12-22)).

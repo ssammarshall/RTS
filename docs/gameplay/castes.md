@@ -1,6 +1,6 @@
 # Castes
 
-**Status:** In progress (labor rules designed 2026-10-13; castes built in Phase 5 scope 2 the same day; laborers, skilled, caste changes and labor shortages decided 2026-12-22)
+**Status:** In progress (labor rules designed 2026-10-13; castes built in Phase 5 scope 2 the same day; laborers, skilled, caste changes and labor shortages decided 2026-12-22; when slaves can have weapons changed 2026-12-28)
 **Roadmap phase:** 5 (labor rules), 6 (laborers and skilled), extended in 7 (warrior duties)
 
 ## Summary
@@ -32,7 +32,8 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 - **Labor shortages** (decided 2026-12-22): the game detects a shortage itself, but warriors never take labor jobs on their own. The chieftain can set **mandates** that make warriors take labor jobs during shortages ([Chief](chief.md)).
 - **The player can assign any unit to a task below its caste** (decided 2026-12-22): a warrior can do hard labor, but a slave can't be a slave master. Livestock and the chieftain are the exceptions.
 - **Warriors doing labor** (decided 2026-12-22) perform exceptionally well at slave jobs, but over time build resentment toward the chieftain and/or the tribe, and negative traits. This feeds the future **control/respect system**: how the tribe sees its chieftain and its most prominent members. Low control over the tribe and low respect among warriors bring more challenges, revolts, or even mutiny and civil war.
-- **Slaves normally have no weapons.** The only exceptions are when they're **revolting**, or taking part in a **challenge** or **duel**.
+- **Slaves normally have no weapons.** The only exceptions are when they're **revolting**, taking part in a **challenge** or **duel**, or (added 2026-12-28) **defending themselves** when attacked, e.g. by wild animals or humans.
+- **Slaves can carry weapons without equipping them** (decided 2026-12-28), whether freshly crafted, dropped or looted from a pile, as any unit can ([Combat](combat.md#death-decided-2026-12-22)). A slave only equips a looted weapon when it's ready to use it, to defend itself or to attack during a revolt.
 - Only the skilled can make the better weapons (obsidian).
 - **Phase 5 (decided 2026-10-13): slaves do all labor, and warriors are never handed labor jobs.** Mandates and assigning below caste come later.
 

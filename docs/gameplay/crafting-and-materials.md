@@ -48,7 +48,7 @@ Wooden weapons + obsidian ──► Blacksmith ──► Obsidian-edged weapons
 - ~~**Blacksmith:** weapons from various materials; the only place obsidian weapons can be made.~~ Changed 2026-12-22: for orcs, **the blacksmith adds obsidian edges to weapons** once there's obsidian. That's the whole split between the two buildings.
 - **Orcs can take and use human weapons** as they are ([stolen gear](#stolen-human-gear-decided-2026-12-22)).
 - **Tools as weapons:** tools can be used as weapons, to much lesser effect ([Combat](combat.md)).
-- **Weapons are contraband for slaves.** Slaves normally don't carry weapons, and weapon stockpiles are what slaves steal from when planning a [revolt](slave-revolts.md).
+- **Weapons are contraband for slaves.** ~~Slaves normally don't carry weapons~~ Changed 2026-12-28: slaves can loot and carry weapons, but normally don't equip them ([the exceptions](castes.md#labor-rules)). Weapon stockpiles are what slaves steal from when planning a [revolt](slave-revolts.md).
 - **Who crafts what:** slaves make basic tools and equipment; **the skilled** are required for better weapons such as obsidian ([Castes](castes.md)).
 - Workers at the stonecutter, workshop and blacksmith can **specialize** for better and/or faster output (see [Buildings & Construction](buildings-and-construction.md#staffing-and-specialization)).
 
@@ -68,7 +68,7 @@ Wooden weapons + obsidian ──► Blacksmith ──► Obsidian-edged weapons
 
 - **Slaves don't own tools;** they borrow them.
 - **Warriors keep their gear** unless the player reassigns or swaps it.
-- **A dead unit's gear drops and can be looted.** Like materials, it must be carried back to storage to be used again, or be equipped by another orc in the field.
+- **A dead unit's gear drops and can be looted** by any unit, of any faction ([Combat](combat.md#death-decided-2026-12-22), decided 2026-12-28). Like materials, it must be carried back to storage to be used again, or be equipped by another orc in the field.
 
 ### Armor
 
