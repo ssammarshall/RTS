@@ -114,7 +114,7 @@ Two refactors, each keeping behavior the same and on its own:
 | `crowd500`, average / p99 frame (mean of 5 runs) | 2.38 / 6.75 ms | 2.39 / 6.81 ms |
 
 - The leg, funnel and `crowd500` runs were made before the board's loops were untyped; the hauling tests were run again after it.
-- The tests give the same results as before step 2, and nothing leaks. One failure shows now and then with and without the change: in `--test-outputs`, a storage removed under 40 haulers on coarse trips sometimes leaves 10 stone less than before. The cause isn't known.
+- The tests give the same results as before step 2, and nothing leaks. One failure showed now and then with and without the change: in `--test-outputs`, a storage removed under 40 haulers on coarse trips sometimes left 10 stone less than before. **Fixed 2026-12-28:** the stone was really lost. A removed storage is only freed at the end of the tick, and until then `Hauler._open` still took it for open, so a load due there on that tick went into it ([Logistics](logistics.md#performance-considerations)).
 - `map_0` was checked with a script on both versions: the panel's text for a deposit, the cart, a pile, a mine and a storage is the same, and so are placing, cancelling and finishing a mine. It selected them from code, not by a left-click.
 - **Step 1's revision (2026-12-28): costs unchanged,** before → after:
 
@@ -129,7 +129,7 @@ Two refactors, each keeping behavior the same and on its own:
 | `crowd500`, average / p99 frame (mean of 3 runs) | 2.38 / 6.71 ms | 2.40 / 6.69 ms |
 | `crowd500`, scheduler time per step (mean of 3 runs) | 0.798 ms | 0.799 ms |
 
-- Every test above gives the same results as before the revision, the failure now and then in `--test-outputs` included, and nothing leaks. The `map_0` script gives the same text on both versions.
+- Every test above gives the same results as before the revision, the failure now and then in `--test-outputs` (fixed later that day, above) included, and nothing leaks. The `map_0` script gives the same text on both versions.
 
 ## Implementation notes
 

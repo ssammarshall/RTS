@@ -175,9 +175,10 @@ func _serves() -> bool:
 func _carries() -> bool:
 	return building.construction_complete and not building.storage and building.gives != 0
 
-# Its building, or a storage that still takes loads. Untyped: it may have been freed.
+# Its building, or a storage that still takes loads: a removed one is only freed at the end of the tick. Untyped: it may
+# have been freed.
 func _open(dest) -> bool:
-	return is_instance_valid(dest) and (dest == building or dest.storage)
+	return is_instance_valid(dest) and not dest.is_queued_for_deletion() and (dest == building or dest.storage)
 
 # The leg the load is on, or a new load. A load carried from before goes first. With none it waits at its building,
 # sharing the leg's route from where it delivered.
