@@ -54,7 +54,7 @@ Check against [the performance rules](../technical/performance.md#the-rules):
 - Today the selection panel (`ui/rts/select_info_container.gd`) shows a selected building's stock, "Built N%" and job slots as text, rebuilt every frame while one is selected.
 - A site is its see-through preview (`Building.display_building_preview`) until `complete_construction()` shows its mesh. `Building.build_progress()` gives a site's progress.
 - A unit's load is `Inventory.resource` (a material and an amount); nothing shows it.
-- `Stockpile.changed` fires with the material on every stock change; `Depot.deliver` (a site's in `Building`) and `Depot.pick_up` are the handovers, and `ResourceBuilding.deposit_resource` a gatherer's deposit.
+- `Stockpile.changed` fires with the material on every stock change; `StockHolder.deliver` (a site's in `Building`) and `StockHolder.pick_up` are the handovers, and `ResourceBuilding.deposit_resource` a gatherer's deposit.
 
 ## Related
 

@@ -50,7 +50,7 @@ Each faction's `Workforce` (`factions/workforce.gd`, `Faction.workforce`) knows 
 ## Implementation notes
 
 - `factions/workforce.gd`, `factions/faction.gd` (`workforce`)
-- `world/buildings/building.gd`: `slots`, `fixed`, `workers`, `jobs`, `work_job`, `has_free_slot`, `has_slot_for`, `make_room`, `free_slots`, `take_slot` / `release_slot`, `set_fixed`, `_update_workforce`, `_make_jobs`; `world/depot.gd`: `priority`, `faction`; `world/interactable.gd`: `assign_worker`, for buildings and resource spawns alike ([Building Classes](building-classes.md))
+- `world/buildings/building.gd`: `slots`, `fixed`, `workers`, `jobs`, `work_job`, `has_free_slot`, `has_slot_for`, `make_room`, `free_slots`, `take_slot` / `release_slot`, `set_fixed`, `_update_workforce`, `_make_jobs`; `world/stock_holder.gd`: `priority`, `faction`; `world/interactable.gd`: `assign_worker`, for buildings and resource spawns alike ([Building Classes](building-classes.md))
 - `world/buildings/building_type.gd`: `priority` (default 3), `slots`, `site_slots`
 - `units/jobs/job.gd` (`workplace`, `work_at`), `units/jobs/gatherer.gd` (`_can_work_at`), `units/jobs/builder.gd`, `units/jobs/hauler.gd` ([Logistics](logistics.md))
 - `units/unit.gd`: `held_by_player`, `_update_idle`

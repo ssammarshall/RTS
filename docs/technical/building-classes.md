@@ -1,6 +1,6 @@
 # Building Classes
 
-**Status:** Done (2026-12-27, in two steps: `Interactable` with `ResourceSpawn` on it, then `Depot` with `Cart` and `GroundPile` on it; step 1's names and type checks revised 2026-12-28)
+**Status:** In progress (built 2026-12-27, in two steps: `Interactable` with `ResourceSpawn` on it, then `StockHolder` with `Cart` and `GroundPile` on it; step 1's names and type checks revised 2026-12-28; step 2's revision, which renames `Depot` to `StockHolder`, decided 2026-12-28, not built yet: the code still says `Depot`)
 **Roadmap phase:** 5 (after the pulled cart, before scope 8)
 
 ## Summary
@@ -18,7 +18,7 @@
 ```
 Interactable (StaticBody3D)      something units walk up to and use
 ├── ResourceSpawn                what it holds, and its Gatherer job
-└── Depot                        holds stock and is on its faction's board
+└── StockHolder                  holds stock and is on its faction's board
     ├── Cart
     ├── GroundPile
     └── Building                 built, staffed and placed
@@ -28,7 +28,7 @@ Interactable (StaticBody3D)      something units walk up to and use
 | Class | Holds |
 |---|---|
 | **`Interactable`** (`world/interactable.gd`) | `type`, the mesh, collision shape, `interaction_area` and selection; its place in `Map.interactable_grid`; the navmesh obstruction, if units collide with it; reach (`in_reach`, `area_distance`, `reach_along`) and its cache; work spots; `moving` (from the pulled cart) and `moved()`; `interactables_near`; `remove()` and `removed`; `set_interactable_collision_layer`; what it answers callers (below): `unit_interaction`, `interactions_left`, `interaction_name`, `info`, `units_for_order`, `assign_worker` |
-| **`Depot`** (`world/depot.gd`) | `stock`, `faction`, `priority`, `gives`, `storage`; stock reserved and on its way; everything posted on the board (`_post`, `_check_room`, `_update_board`); `spare_of`, `need_of`, `room`, `reserve`, `expect`, `pick_up`, `deliver`, `take`, `takes_back`; haulers waiting for its outputs; `removed_when_empty` |
+| **`StockHolder`** (`world/stock_holder.gd`) | `stock`, `faction`, `priority`, `gives`, `storage`; stock reserved and on its way; everything posted on the board (`_post`, `_check_room`, `_update_board`); `spare_of`, `need_of`, `room`, `reserve`, `expect`, `pick_up`, `deliver`, `take`, `takes_back`; haulers waiting for its outputs; `removed_when_empty` |
 | **`Building`** (`world/buildings/building.gd`) | the site (cost, `deliver` and `need_of` while it's one, builders, progress, `cancel`, `complete_construction`); job slots, workers, waking the waiting ones, and the workforce; the placement preview and `units_in_reach` |
 
 - **Subclasses fill in, the base doesn't ask what it is.** `Interactable.is_built()` is true and `Building` answers with `construction_complete`; this replaces the flag `Cart`, `GroundPile` and `ResourceSpawn` set on themselves.
@@ -38,15 +38,17 @@ Interactable (StaticBody3D)      something units walk up to and use
 |---|---|---|---|
 | `unit_interaction(unit, times)`, true to go on | `InteractCommand.interact` | does nothing, done | `ResourceSpawn` gathers, `ResourceBuilding` takes the load and hands out its tool, `Cart` is taken up |
 | `interactions_left(unit)` | `InteractCommand.next_think` | 1 | `ResourceSpawn`: until the load is full |
-| `info()` | `SelectInfoContainer.display_info` | the type's title | `ResourceSpawn` adds what it holds, `Depot` its stock, `GroundPile` leaves out the capacity, `Building` adds progress, priority and jobs |
+| `info()` | `SelectInfoContainer.display_info` | the type's title | `ResourceSpawn` adds what it holds, `StockHolder` its stock, `GroundPile` leaves out the capacity, `Building` adds progress, priority and jobs |
 | `units_for_order(units)` | `RTSOrder.set_target_interactable` | all of them | `Cart`: its puller, or the nearest that may pull it |
 
 - **Names say what they cover** (decided 2026-12-28). Members that cover every `Interactable` don't say "building". Names only for real buildings keep it: `Map.buildings`, `building_placed`, `building_constructed`, `building_remove_last`, `start_building_placement`. So does the `BUILDING` collision layer.
+- **`StockHolder`, not `Depot`** (decided 2026-12-28, not built yet). "Depot" sounds like a storage building, but the class also covers mines, sites, carts and piles.
+- **`Logistics` says `holder`, not `building`** (decided 2026-12-28, not built yet), for its parameters and variables, typed `StockHolder`. The loop variables in `nearest_source` and `nearest_room` are renamed but stay untyped ([Risks](#risks)). `Hauler.building` and `Job.workplace` keep their names, since workers belong to real buildings.
 - **Tools aren't on `Interactable`** (decided 2026-12-28): `item_data` and `get_item_type` are on `ResourceSpawn` (the tool it needs) and `ResourceBuilding` (the tool it hands out), the only two that use them.
 - **`assign_worker` stays in one place,** on `Interactable`, using `work_job`, `has_slot_for` and `make_room`, which offer nothing by default. `Building` and `ResourceSpawn` override those three; `Cart` overrides `assign_worker` itself, as now.
-- **Hooks keep the order.** The `type` setter calls `_type_changed()`, where `Depot` takes the type's priority and applies the type (`_apply_type`: a `Building` makes its jobs first, and a site takes its cost instead of the type's storage). `remove()` and `_exit_tree` call `_leave()`, where a `Depot` leaves its faction's lists: before `removed` is emitted, so no worker freed by it takes its load back there.
-- **`_update_lists()`** puts a `Depot` on its faction's board or takes it off, on entering the map, leaving it, or a new `faction`; `Building` extends it with the workforce, first. The `priority` setter calls `_priority_changed()`, where `Building` re-sorts the workforce before the board is updated. `Depot` calls `_wake_workers()`, which only does something on a `Building`.
-- **`ResourceSpawn` isn't a `Depot`:** it has its own `resource`, no faction and nothing on the board.
+- **Hooks keep the order.** The `type` setter calls `_type_changed()`, where `StockHolder` takes the type's priority and applies the type (`_apply_type`: a `Building` makes its jobs first, and a site takes its cost instead of the type's storage). `remove()` and `_exit_tree` call `_leave()`, where a `StockHolder` leaves its faction's lists: before `removed` is emitted, so no worker freed by it takes its load back there.
+- **`_update_lists()`** puts a `StockHolder` on its faction's board or takes it off, on entering the map, leaving it, or a new `faction`; `Building` extends it with the workforce, first. The `priority` setter calls `_priority_changed()`, where `Building` re-sorts the workforce before the board is updated. `StockHolder` calls `_wake_workers()`, which only does something on a `Building`.
+- **`ResourceSpawn` isn't a `StockHolder`:** it has its own `resource`, no faction and nothing on the board.
 - **A cancelled site stays a `Building`** that gives everything it holds, as now.
 - **`BuildingType` isn't split.** It's shared per type, so fields a pile or cart leaves at their defaults cost nothing.
 
@@ -55,7 +57,7 @@ Interactable (StaticBody3D)      something units walk up to and use
 | Takes | Where |
 |---|---|
 | `Interactable` | `Map.interactable_grid` and every loop over it, `NavGrid` obstructions, `PathFinder._reach`, `InteractCommand`, `Unit.is_at`, RTS click-select and right-click orders, third-person `E` / `F`, `SignalBus.interactable_selected`, the selection panel |
-| `Depot` | `Logistics`, `Hauler`'s source and destination, `HaulCommand`, `DropOffCommand`, where a `WaitAtCommand` comes from (it may be a cart) |
+| `StockHolder` | `Logistics`, `Hauler`'s source and destination, `HaulCommand`, `DropOffCommand`, where a `WaitAtCommand` comes from (it may be a cart) |
 | `Building` | `Workforce`, `Job.workplace` and `home()`, `Hauler.building`, where a `WaitAtCommand` waits, `BuildCommand`, `RTSBuild`, `Map.buildings`, the other building signals |
 
 ### Build order
@@ -63,23 +65,23 @@ Interactable (StaticBody3D)      something units walk up to and use
 Two refactors, each keeping behavior the same and on its own:
 
 1. *(built 2026-12-27, revised 2026-12-28)* **`Interactable`,** with `ResourceSpawn` moved onto it. The revision: tools off it, its members renamed, and methods to override in place of type checks.
-2. *(built 2026-12-27)* **`Depot`,** with `Cart` and `GroundPile` moved onto it.
+2. *(built 2026-12-27 as `Depot`; revision decided 2026-12-28, not built yet)* **`StockHolder`,** with `Cart` and `GroundPile` moved onto it. The revision: `Depot` (`world/depot.gd`) renamed, in `benchmarks/` too, and `building` renamed `holder` in `Logistics`.
 
-**Done when:** both are in; `building.gd` has no code only a cart, pile or spawn uses; the tests below pass with only their types changed; and the measured costs are unchanged.
+**Done when:** both are in, with their revisions; `building.gd` has no code only a cart, pile or spawn uses; the tests below pass with only their types changed; and the measured costs are unchanged.
 
 ## Risks
 
 - **Typed loops and variables.** `for building: Building in _found` fails at runtime, not when the script loads, once the grid returns something that isn't a `Building`. Every loop over `Map.interactable_grid` and `NavGrid._obstructions` was retyped in step 1, in `benchmarks/` too, and so were the handlers connected to `removed`, which take an `Interactable`. A typed array's `has()` is the same: `Map.buildings.has()` prints an engine error for anything that isn't a `Building`, so check the class first.
-- **A typed loop checks every item's class,** walking up its parents, so each class added to the chain makes it slower: with `Depot` in it, finding the nearest of 30 stone sources went from 5.66 to 6.29 µs. `Logistics.nearest_source` and `nearest_room` loop untyped since step 2.
+- **A typed loop checks every item's class,** walking up its parents, so each class added to the chain makes it slower: with `StockHolder` in it, finding the nearest of 30 stone sources went from 5.66 to 6.29 µs. `Logistics.nearest_source` and `nearest_room` loop untyped since step 2.
 - **Order inside `remove()`, `_enter_tree` and `_exit_tree`.** A building leaves the board before its workers are freed, so none takes its load back there. Splitting these across `super` calls must keep that order.
-- **Calls on the hot path.** Two extra function calls on a stock change cost ~0.5 µs in scope 7 ([Logistics](logistics.md#performance-considerations)). So `_post` stays one function on `Depot`, and `Building.need_of` replaces the base's instead of calling it.
+- **Calls on the hot path.** Two extra function calls on a stock change cost ~0.5 µs in scope 7 ([Logistics](logistics.md#performance-considerations)). So `_post` stays one function on `StockHolder`, and `Building.need_of` replaces the base's instead of calling it.
 - **Property setters can't be overridden.** `type`, `faction` and `priority` do work in their setters that belongs to different classes. Each setter calls a method the subclasses extend.
 - **The stone deposit's highlight** was also its `preview_mesh`, so `Building._ready` gave it the preview's overlay and transparency. A spawn has no preview, so `stone_pile_demo.tscn` sets both on the highlight itself; a selected deposit looks the same (step 1).
 - **Scenes:** `stone_pile_demo.tscn` lost `preview_mesh` in step 1; `cart.tscn` and `ground_pile.tscn` lost it in step 2, with their preview node. A scene that still sets an export's old name loads with it empty, so the 2026-12-28 renames (`interaction_area`, `interaction_area_shape`) changed all five scenes that set them.
 
 ## Open questions
 
-None.
+- [ ] Is `building.gd` still too big after step 2's revision (310 lines on 2026-12-28)? An idea, not decided: job slots and construction could each move into a `RefCounted` helper, as stock did with `Stockpile`. A site shouldn't be a subclass, since it becomes a building in place.
 
 ## Performance considerations
 
