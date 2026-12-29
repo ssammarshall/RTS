@@ -78,6 +78,10 @@ Decided 2026-12-22, built 2026-12-26.
 - **A cart that moves ends the trips** (2026-12-27): the hauler keeps where its source and destination stood when the trip was recorded (`Hauler._source_at`, `_dest_at`). No trip starts while either moves or if one has moved since the leg to the source began. A trip under way ends without delivering at its next think: with only the destination moved, the load is picked up and the unit walks on to where the cart is now; with the source moved, it walks there for its load. Once the cart stands again, trips start again after two whole legs.
 - **Settling** (`HaulTripCommand.settle`): the unit is put at the start of the leg its trip has got to, with the load picked up if it's past the source (`Hauler.reach_source`). Promoted, it walks that leg, its jump clock wound back by the time it has walked it. A job that ends settles it first (`Hauler.teardown`), so what was reserved or expected is given back as on foot.
 - `Hauler.coarse_trips` off makes Dormant haulers jump every leg (the harness's `--no-trips`, with gatherers').
+- **A common base with gatherers' trips** (decided 2026-12-28, not built yet; a refactor before scope 8, [roadmap](../ROADMAP.md#phase-5-construction-castes--hauling)): `HaulTripCommand` and `TripCommand` will extend `CoarseTripCommand`, which holds the timing, catch-up, think and exit code. Each supplies its trip, its pickup and its promotion.
+  - **Promotion** (`unpark`) stays in each: a gatherer takes its loop's command for the leg its trip has got to, a hauler plans again (`start_schedule`).
+  - **Settling** is shared, with a place for the haulers' own check that neither end of the trip has moved (`Hauler.in_place`, for carts). Gatherers have none.
+  - **`_walk_ticks`** (a leg's walking time), duplicated in `Gatherer` and `Hauler`, moves to `Job` and takes the unit as a parameter, since `Job` doesn't keep one.
 
 ### Cancelled sites
 
