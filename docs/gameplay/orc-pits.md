@@ -42,7 +42,7 @@ For Phase 17; nothing here changes Phase 10.
 
 **Growing:**
 
-- **Natural growth is extremely slow.** Feeding and cultivating, unlocked by tech, is the main way to grow a pit's size and output.
+- **Natural growth is extremely slow.** Feeding and cultivating, unlocked by [tech](tech.md), is the main way to grow a pit's size and output.
 
 **Running low and ending:**
 
@@ -56,6 +56,7 @@ For Phase 17; nothing here changes Phase 10.
 - **Pits grow and shrink.** They start as small indentations and widen or narrow depending on what is done with them ([how](#how-pits-form-grow-and-end-decided-2026-12-28)).
 - **Slaves can be lost during extraction.** The building vastly limits the losses; extracting without it raises them dramatically. Orcs lost to a pit give diminishing returns: losing one doesn't give one extra back, and what it does give depends on the type and quality of both the pit and the orc.
 - ~~**Finite pits.**~~ Decided 2026-12-28: small pits can be depleted, large ones only slow down ([above](#how-pits-form-grow-and-end-decided-2026-12-28)).
+- **Ideas for [techs](tech.md)** (2026-12-28): faster extraction, fewer slaves lost.
 
 ## Open questions
 
@@ -96,3 +97,4 @@ For Phase 17; nothing here changes Phase 10.
 - [Castes](castes.md)
 - [Combat](combat.md)
 - [Buildings & Construction](buildings-and-construction.md)
+- [Tech](tech.md)

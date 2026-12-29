@@ -40,7 +40,8 @@ docs/
 │   ├── formations.md
 │   ├── chief.md
 │   ├── camera-and-control.md
-│   └── orc-pits.md
+│   ├── orc-pits.md
+│   └── tech.md
 └── lore/                  ← setting, story, and in-game text
     ├── world.md
     ├── factions.md
@@ -79,6 +80,7 @@ docs/
 | [Chief Unit](gameplay/chief.md) | Gameplay | Idea (actions, third-person orders, succession and becoming chieftain decided 2026-12-22; exile, respect and losing slowly 2026-12-28) |
 | [Camera & Control Modes](gameplay/camera-and-control.md) | Gameplay | Done (Phase 3, 2026-10-11) |
 | [Orc Pits](gameplay/orc-pits.md) | Gameplay | Idea (extraction decided 2026-12-22: slaves pull orcs out from a pit building; pits infinite in Phase 10; how pits form, grow and end decided 2026-12-28, Phase 17) |
+| [Tech](gameplay/tech.md) | Gameplay | Idea (how techs become available, are learned and are shared decided 2026-12-28; Phase 17) |
 | [World & Setting](lore/world.md) | Lore | Idea (where pits and orcs come from, who fights whom, chieftains and the story's shape decided 2026-12-22; what wakes the corruption and creates pits changed 2026-12-28) |
 | [Factions](lore/factions.md) | Lore | Idea (choosing a faction, what subfactions change, why orcs war, human growth and where slaves come from decided 2026-12-22) |
 | [Flavor Text](lore/flavor-text.md) | Lore | Drafting (shown as a short overlay over the game and saved to a journal, decided 2026-12-22) |

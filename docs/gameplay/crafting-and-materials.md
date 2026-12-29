@@ -78,12 +78,12 @@ Wooden weapons + obsidian ──► Blacksmith ──► Obsidian-edged weapons
 
 ### Bones (later)
 
-- Bones come from humans and animals (decided 2026-12-22). Orcs use them for weapons, tools, decoration and intimidation, and perhaps as currency between orcs. There are some bone armor pieces but no full sets; skulls and the like can be trophies tied to fame and infamy, standing and some combat bonuses. The bones resource needs more design before it's used.
+- Bones come from humans and animals (decided 2026-12-22). Orcs use them for weapons, tools, decoration and intimidation, and perhaps as currency between orcs. There are some bone armor pieces but no full sets; skulls and the like can be trophies tied to fame and infamy, standing and some combat bonuses. The bones resource needs more design before it's used. Bone weapons and tools are an idea for a [tech](tech.md) (2026-12-28).
 
 ### Stolen human gear (decided 2026-12-22)
 
 - **Where it comes from:** looted from humans, taken in raids on other tribes that looted it earlier, or traded for with other orc tribes.
-- **Orcs use human weapons as they are.** Breaking human gear down into orc gear, by its material, is a possible later research unlock.
+- **Orcs use human weapons as they are.** Breaking human gear down into orc gear, by its material, is a possible later [tech](tech.md).
 
 ### Orcs vs humans
 
@@ -130,4 +130,5 @@ Wooden weapons + obsidian ──► Blacksmith ──► Obsidian-edged weapons
 - [Slave Revolts](slave-revolts.md)
 - [Factions](../lore/factions.md): orc appearance, human advantages
 - [Unit Identity](unit-identity.md)
+- [Tech](tech.md)
 - [Performance](../technical/performance.md)

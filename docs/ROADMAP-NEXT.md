@@ -212,13 +212,16 @@ AFTER        Magic, dark lords, story campaign
 **Open questions:** How many orc factions, and what sets them apart?
 
 ### Phase 17: Pits, corruption and tech
-**Docs:** [Orc Pits](gameplay/orc-pits.md), [World & Setting](lore/world.md#the-corruption-decided-2026-12-22), [Buildings & Construction](gameplay/buildings-and-construction.md) · **Status:** Idea
+**Docs:** [Tech](gameplay/tech.md), [Orc Pits](gameplay/orc-pits.md), [World & Setting](lore/world.md#the-corruption-decided-2026-12-22), [Buildings & Construction](gameplay/buildings-and-construction.md) · **Status:** Idea
 
 **Goal:** pits become living places to feed, fight over and lose, and tribes improve through tech.
 
-- [ ] **Tech system and menu** · L · core · needs: Phase 6
-  - Upgrades across various areas (how it works is undecided), such as pit building upgrades that lower average casualties or speed up extraction.
-  - Performance: an unlock changes values stored on the faction or type once. Units don't look up techs every think.
+- [ ] **Tech system** · L · core · needs: Phase 6
+  - Upgrades across various areas, such as pit building upgrades that lower average casualties or speed up extraction.
+  - A tech becomes available once its requirements are met, then is learned with resources and skilled orcs' time at the building it belongs to. Knowledge is faction-wide; physical improvements are paid for per building (decided 2026-12-28, [Tech](gameplay/tech.md)).
+  - Performance: a learned tech changes values stored on the faction once, and a physical improvement changes its building's. Never the types, which every faction shares. Units don't look up techs every think.
+- [ ] **Tech menu** · S · core · needs: the tech system
+  - To view and manage tech. Until then, techs are learned from their building's own menu (decided 2026-12-28).
 - [ ] **Carrying bodies** · M · core · needs: Phase 7's corpses
   - Performance: bodies become loads, so after a battle hundreds may need hauling. They stay pooled, and orc bodies still sink on a timer unless brought to a pit to enhance it (decided 2026-12-28).
 - [ ] **Burial rites** · S · maybe · needs: carrying bodies

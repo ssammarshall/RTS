@@ -24,7 +24,7 @@ Slaves can rise up. Before a revolt they steal and hide weapons, and **how many 
 - Slaves planning a revolt **steal weapons and hide them** in stashes.
 - Weapons stockpiles that nobody is guarding are the obvious target, which is why warriors [guard materials and police slaves](castes.md).
 - **Slave masters** ([Castes](castes.md#slave-masters-described-2026-10-13)) set how fast and how often riots and revolts happen, along with how fast slaves work and how long they last.
-- **Stashes can be found and seized before a revolt** (decided 2026-12-22), but it's difficult. Searching, informants and policing can stop a revolt before it starts, but need investment to work well (possibly a future tech, unit or building).
+- **Stashes can be found and seized before a revolt** (decided 2026-12-22), but it's difficult. Searching, informants and policing can stop a revolt before it starts, but need investment to work well (possibly a future [tech](tech.md), unit or building).
 - **Warning signs** (decided 2026-12-22): weapons missing from storage and a rough unrest level, but never the exact moment.
 
 ### The uprising
@@ -87,4 +87,5 @@ Slaves can rise up. Before a revolt they steal and hide weapons, and **how many 
 - [Faction Conquest](faction-conquest.md)
 - [Buildings & Construction](buildings-and-construction.md): stockpiles are stored per building, so they can be stolen from
 - [Crafting & Materials](crafting-and-materials.md)
+- [Tech](tech.md): searching for stashes and informants
 - [Factions](../lore/factions.md)
