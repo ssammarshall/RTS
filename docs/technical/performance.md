@@ -64,6 +64,7 @@ Every feature must follow these. If one has to be broken, write down why in that
 | **Reduced** | On screen but far, or just off screen | Slow | Simplified / terrain snapped | Cheap or none | Reduced / low rate |
 | **Dormant** | Far off screen, idle or on a known loop | Very slow | Jumps along its route on a timer; a gatherer on its loop makes whole trips, one think each (Phase 2 scope 12) | **None** (body removed from the physics space) | None |
 
+- **Planned: Simulated, a fourth level** (decided 2026-12-28, Phase 11). It applies to a whole region the player isn't in or near, not to a unit: no unit nodes, only group totals and notable units, with output worked out from rates and time away. See [Regions](../gameplay/regions.md#loaded-and-simulated-decided-2026-12-28).
 - Detail levels are re-evaluated on the scheduler, not every frame.
 - The player-controlled unit is always Full. Unit types can set a minimum level (see [Unit Types](../gameplay/unit-types.md)).
 - A Dormant gatherer still has to produce the right resources over time. The result should be the same, just calculated coarsely.

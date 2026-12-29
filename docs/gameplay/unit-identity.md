@@ -1,6 +1,6 @@
 # Unit Identity
 
-**Status:** Idea (who has identity, traits, fame and infamy, standing and names decided 2026-12-22; each unit's own stats come in Phase 6)
+**Status:** Idea (who has identity, traits, fame and infamy, standing and names decided 2026-12-22; each unit's own stats come in Phase 6; plain units may have no stored name or traits, 2026-12-28)
 **Roadmap phase:** 6 (its first fields, the unit's own stats), 13 (names, traits, fame and infamy, standing, inspection); status in 14, control and respect in 15 ([next roadmap](../ROADMAP-NEXT.md); needs [Combat](combat.md), Phase 7)
 
 ## Summary
@@ -14,6 +14,7 @@ Units aren't interchangeable. Nearly every unit has its own **name**, **stats** 
 - ~~Orc warriors.~~ Changed 2026-12-22: **nearly every unit type** has identity: orcs and humans, slaves, warriors, chieftains, animals.
 - **Animals** have very basic traits.
 - **Slaves** have access to the same traits, but in a more limited way. Most are basic workers who do as they're told (by slave masters or revolt leaders), with little personality. Some behave very differently, which can lead to challenges, revolts or better work. Not every slave is unique.
+- **Plain units may have no stored name or traits** (2026-12-28). Outside the loaded [regions](regions.md#notable-and-plain-units-decided-2026-12-28) they're only totals, and are regenerated when their region loads. Notable units (chieftains, captains, famous warriors) stay individuals everywhere. Exactly what counts as notable is open there, including whether renaming a plain unit makes it notable.
 
 ### Stats (decided 2026-12-22)
 
@@ -80,6 +81,7 @@ Units aren't interchangeable. Nearly every unit has its own **name**, **stats** 
 - [Chief Unit](chief.md)
 - [Combat](combat.md)
 - [Faction Conquest](faction-conquest.md)
+- [Regions](regions.md)
 - [Slave Revolts](slave-revolts.md)
 - [Factions](../lore/factions.md)
 - [Performance](../technical/performance.md)

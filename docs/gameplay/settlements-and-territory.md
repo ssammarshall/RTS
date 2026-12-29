@@ -1,6 +1,6 @@
 # Settlements & Territory
 
-**Status:** Idea (claims, capture, starts, the warband's load and the cart's pullers decided 2026-12-22; the cart's mode decided 2026-12-23; a pulled cart open to haulers built 2026-12-27)
+**Status:** Idea (claims, capture, starts, the warband's load and the cart's pullers decided 2026-12-22; the cart's mode decided 2026-12-23; a pulled cart open to haulers built 2026-12-27; named territories are regions, decided 2026-12-28)
 **Roadmap phase:** 13; the choice of starts in 16 ([next roadmap](../ROADMAP-NEXT.md); the start needs [Combat](combat.md), Phase 7; Phase 5 uses a stand-in)
 
 ## Summary
@@ -41,11 +41,12 @@ The game starts with a small **warband** on the move. The ideal start is to find
 
 - **Settlements can't be constructed in territory already claimed by another faction.** Depending on the start, the player may have no choice but to capture an existing settlement.
 - **A settlement claims an area around itself** (decided 2026-12-22), which grows as the settlement's size and population grow.
-- **Possible extension: named territories.** The map is divided into named territories. Placing a settlement claims part of its territory, and the faction's share grows slowly as it develops. A territory's borders limit how far its influence spreads until the faction places more settlements outside them. Two factions can each hold part of the same territory.
+- **The map is divided into [regions](regions.md)** (decided 2026-12-28), which older notes called named territories.
+- **Possible extension: claims by region.** Placing a settlement claims part of its region, and the faction's share grows slowly as it develops. A region's borders limit how far its influence spreads until the faction places more settlements outside them. Two factions can each hold part of the same region.
 
 ## Open questions
 
-- [ ] How is territory claimed, and how far does a settlement's claim reach? Can it grow? **A settlement claims an area around itself, growing with its size and population** (decided 2026-12-22). Still open: whether named territories are used.
+- [ ] How is territory claimed, and how far does a settlement's claim reach? Can it grow? **A settlement claims an area around itself, growing with its size and population** (decided 2026-12-22). Still open: whether claims work by region, with its borders limiting them ([Territory](#territory)).
 - [x] How does a captured settlement's population choose to convert, die, go rogue or be captured by others? **By the conquest rules, plus each unit's traits** (decided 2026-12-22).
 - [x] How does the cart travel: speed, how many slaves pull it, what happens if the pullers die or flee? **For now one slave at 0.6 of its speed** (decided 2026-10-26); weight, several or strong pullers and upgrades later ([The cart](#the-cart-decided-2026-10-26)). **If the pullers die or flee, the cart stops until someone pulls it again; anyone can take from it** (decided 2026-12-22).
 - [x] What does the warband carry, and how much? **Its materials, some basic tools and weapons, and food later; placeholder amounts** (decided 2026-12-22).
@@ -67,6 +68,7 @@ The game starts with a small **warband** on the move. The ideal start is to find
 
 ## Related
 
+- [Regions](regions.md)
 - [Buildings & Construction](buildings-and-construction.md)
 - [Faction Conquest](faction-conquest.md)
 - [Chief](chief.md)

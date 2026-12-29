@@ -30,7 +30,7 @@ AFTER        Magic, dark lords, story campaign
 ---
 
 ### Phase 11: World foundation
-**Docs:** none yet for its features; builds on [Performance](technical/performance.md), [NavGrid](technical/nav-grid.md), [Heightmap](technical/heightmap.md), [Units](technical/units.md) and [Spatial Grid](technical/spatial-grid.md) · **Status:** Idea
+**Docs:** [Regions](gameplay/regions.md), none yet for its other features; builds on [Performance](technical/performance.md), [NavGrid](technical/nav-grid.md), [Heightmap](technical/heightmap.md), [Units](technical/units.md) and [Spatial Grid](technical/spatial-grid.md) · **Status:** Idea
 
 **Goal:** a world bigger than one map, which can be saved, explored, paused and sped up, before the systems that depend on it are built.
 
@@ -38,11 +38,11 @@ AFTER        Magic, dark lords, story campaign
   - Measure early what it costs to have neighboring regions loaded near a border. The result shapes everything else in this phase.
   - Performance: this item is the measurement. Known so far: even Dormant units cost something (2,500 gatherers add ~0.7 ms per step), and a navigation map build takes ~0.8 s on a worker thread and checks each free tile-border edge against every other, so it grows faster than the number of tiles.
 - [ ] **Regions** · L · core · needs: the border test
-  - The world is split into regions, with the neighbors loaded near a border.
+  - The world is split into regions that feel seamless, with the neighbors loaded near a border. A zoomed-out view of the whole map lets the player pick a region to enter.
   - Performance: the code assumes one map (`Map.current`, one `NavGrid`, one heightmap). Loading a region has to be spread over frames, as spawning is.
 - [ ] **Simulated regions** · L · core · needs: regions
-  - Regions that aren't loaded carry on without units in the world.
-  - Performance: a simulated region is data (population per caste, stock, buildings) advanced by a rare think, with no nodes and no per-unit work. Turning it into units and back goes through the spawn queue and the pool.
+  - Regions that aren't loaded carry on without units in the world: plain units become totals, and notable units stay individuals.
+  - Performance: a simulated region is data with no nodes and no per-unit work. ~~It's advanced by a rare think.~~ Changed 2026-12-28: its output is worked out from rates and time away, and recalculated on events. Turning it into units and back goes through the spawn queue and the pool.
 - [ ] **Save and load** · L · core · needs: regions, simulated regions
   - Comes this early so every later system adds its own saved data as it's built.
   - Performance: a save covers every unit's job, load, claims and reservations. Copy the state in a bounded time, then write it on a worker thread.
@@ -55,10 +55,10 @@ AFTER        Magic, dark lords, story campaign
   - `Esc` is free for a pause menu ([Camera & Control](gameplay/camera-and-control.md#phase-3)).
   - Performance: faster speeds multiply the cost of the simulation. More steps are limited by the cap of 2 per frame, and longer steps would put walking out of time with the scheduler, which counts ticks.
 
-**Open questions:** Does the 3,000-unit target cover all loaded regions together? Are regions the same thing as the named territories in [Settlements & Territory](gameplay/settlements-and-territory.md#territory)? How do units, carts and armies cross a border?
+**Open questions:** in [Regions](gameplay/regions.md#open-questions).
 
 ### Phase 12: Enemy AI and match rules
-**Docs:** none yet for its features; [Factions](lore/factions.md), [Chief](gameplay/chief.md) · **Status:** Idea
+**Docs:** [Match Rules](gameplay/match-rules.md), none yet for its other features; [Factions](lore/factions.md), [Chief](gameplay/chief.md) · **Status:** Idea
 
 **Goal:** rival orc tribes that play the same game as the player, and a match that can be won or lost.
 
@@ -67,14 +67,14 @@ AFTER        Magic, dark lords, story campaign
   - Performance: one scheduled think per tribe for its decisions, not one per unit. Its units use the same jobs, auto-sort and logistics board as the player's; each faction already has its own.
 - [ ] **Rival tribes off screen** · L · core · needs: rival tribes on screen, Phase 11's simulated regions
   - They keep building, fighting and expanding in regions that aren't loaded.
-  - Performance: battles and growth are worked out from counts, never unit by unit.
+  - Performance: battles and growth are worked out from totals and notable units, never plain unit by plain unit. How off-screen fights resolve is open in [Regions](gameplay/regions.md#open-questions).
 - [ ] **Win and loss** · S · core · needs: rival tribes on screen
-  - The first rule is between orc tribes. Phase 18 changes it to orcs against humans.
+  - The last tribe standing wins, and until Phase 13 a tribe is out once all its warriors are dead (decided 2026-12-28, [Match Rules](gameplay/match-rules.md)). Phase 18 changes it to orcs against humans.
   - Performance: counters changed by events (a warrior or chieftain dies, a tribe falls), never scans.
 - [ ] **Difficulty** · S · core · needs: rival tribes on screen
   - Settings as data.
 
-**Open questions:** What exactly wins a match? Do rival tribes see through the fog of war? The chief doc's game over (control slipping away with no chieftain) needs Phase 15, so what counts as a loss until then?
+**Open questions:** Do rival tribes see through the fog of war? More in [Match Rules](gameplay/match-rules.md#open-questions).
 
 ### Phase 13: Settlements, conquest and identity
 **Docs:** [Settlements & Territory](gameplay/settlements-and-territory.md), [Faction Conquest](gameplay/faction-conquest.md), [Unit Identity](gameplay/unit-identity.md), [Combat](gameplay/combat.md) · **Status:** Idea
@@ -262,6 +262,7 @@ AFTER        Magic, dark lords, story campaign
 - [ ] **Retaliation** · M · maybe · needs: full human factions, Phase 17's fire
   - Humans hit back harder the more orcs raid them, and burn pits.
 - [ ] **Win rule: orcs against humans** · S · core · needs: full human factions, Phase 12's win and loss
+  - Orcs win by wiping out all humans, and humans by wiping out all orcs, with sub-objectives for each side (decided 2026-12-28, [Match Rules](gameplay/match-rules.md#winning-decided-2026-12-28)).
 - [ ] **Diplomacy and relationships** · L · core · needs: full human factions
   - Mainly between humans, but also between orcs.
   - Performance: one value per pair of factions, changed by events. Combat targeting reads who is hostile for every candidate, so it has to be a plain lookup.
