@@ -1,7 +1,7 @@
 # Crafting & Materials
 
 **Status:** Idea (tools, tiers, durability, obsidian edges, the workshop and blacksmith split and who keeps gear decided 2026-12-22)
-**Roadmap phase:** 6
+**Roadmap phase:** 6; stolen human gear, breaking it down and bones in 18 ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 

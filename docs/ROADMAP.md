@@ -1,6 +1,6 @@
 # Initial Gameplay Roadmap
 
-The order for building the game's basic features and its orc gameplay, with their story elements. Phases are ordered by dependency: each one builds on the systems before it. Feature details live in the linked docs; this file only covers **order, scope, and status**. Ideas for after it are in the [next roadmap](ROADMAP-NEXT.md), and aren't designed or built until this one is done.
+The order for building the game's basic features and its orc gameplay, with their story elements. Phases are ordered by dependency: each one builds on the systems before it. Feature details live in the linked docs; this file only covers **order, scope, and status**. The phases after it (11 on) are in the [next roadmap](ROADMAP-NEXT.md), and aren't built until this one is done.
 
 _Last updated: 2026-12-28_
 
@@ -277,28 +277,23 @@ Write lore alongside the systems it touches, so each feature ships with its fict
 | 9 | Who the chief is and where they came from (decided 2026-12-22: a generic character for now); captains | [lore/world.md](lore/world.md) |
 | 10 | Pit origins and corruption (decided 2026-12-22: evil, dark magic buried in the land, woken by orc blood); first-discovery text (drafted) | [lore/world.md](lore/world.md), [lore/flavor-text.md](lore/flavor-text.md) |
 | Any | How flavor text is displayed (overlay, narrator, codex) (decided 2026-12-22: a short overlay over the game, saved to a journal) | [lore/flavor-text.md](lore/flavor-text.md) |
-| Later | Human factions in depth, opponents, campaign/story arc (decided 2026-12-22: a story campaign on a handmade map, and versus mode as a sandbox) | [lore/factions.md](lore/factions.md), [lore/world.md](lore/world.md) |
+| Later ([next roadmap](ROADMAP-NEXT.md)) | Human factions in depth, opponents, campaign/story arc (decided 2026-12-22: a story campaign on a handmade map, and versus mode as a sandbox) | [lore/factions.md](lore/factions.md), [lore/world.md](lore/world.md) |
 
 ## Unplanned (needs design before it can be scheduled)
 
-_Unblocked once Phase 7 (Combat) is done; ready to be scheduled after it:_
+**The open items moved to the [next roadmap](ROADMAP-NEXT.md) (2026-12-28):**
 
-- **[Faction conquest](gameplay/faction-conquest.md)**: subjugation (all warriors dead → population enslaved) and confederation (chieftain beaten in a duel or slain, unless its warriors resist; never while the chieftain lives) (decided 2026-12-22). Uses duels (Phase 7) and runtime faction/type swapping (Phase 2).
-- **[Slave revolts](gameplay/slave-revolts.md)**: stolen and hidden weapons, the main force limited by contraband, spreading with no cap while warriors separate slaves from it, ending once its morale is crushed (decided 2026-12-22).
-- **[Settlements & territory](gameplay/settlements-and-territory.md)**: the warband start (or scouting for a first pit), capturing settlements one at a time under the conquest rules, and claims that grow with each settlement (decided 2026-12-22). Phase 5 uses the cart as a stand-in.
-- **Warrior raiding and hunting**: raids on other tribes and humans; hunting (likely the Food source).
-- **[Unit identity](gameplay/unit-identity.md)**: names, traits, fame and infamy, and standing for nearly every unit (decided 2026-12-22). Fame and infamy are earned by winning battles; the data slot is prepared in Phase 2 and gets each unit's own stats in Phase 6.
+- Opponents and AI: [Phase 12](ROADMAP-NEXT.md#phase-12-enemy-ai-and-match-rules)
+- Faction conquest, settlements and territory, raiding, unit identity: [Phase 13](ROADMAP-NEXT.md#phase-13-settlements-conquest-and-identity)
+- Hunting, livestock and animals: [Phase 14](ROADMAP-NEXT.md#phase-14-food)
+- Slave revolts: [Phase 15](ROADMAP-NEXT.md#phase-15-control-respect-and-revolts)
+- Stolen human gear: [Phase 18](ROADMAP-NEXT.md#phase-18-humans)
+- Direct `RenderingServer` / `PhysicsServer3D` crowds, vertex animation textures, additional formation shapes: [Unscheduled](ROADMAP-NEXT.md#unscheduled)
 
-_Other:_
+_Closed:_
 
 - ~~**RTS orders vs jobs** (found in Phase 1): a move order doesn't cancel a unit's job, and afterwards the unit skips to the job's next command.~~ Decided 2026-10-09: a move order ends the job; moved into Phase 3 (scope 4).
 - ~~**Object leak at exit** (low priority, found in Phase 0): 17 objects and 11 resources leak when the game closes.~~ **Fixed 2026-10-11:** the objects were 7 `Node`s and 11 `Node3D`s made with `.new()` that never entered the tree (the camera modules, the controller and its modules, the 11 `Group`s) and the resources their scripts. `CameraModule`, `Controller`, `UserModule` and `Group` extend `RefCounted` now; `map_0` and the harness quit with nothing leaked.
-- **Livestock / animals** as unit types with their own few actions: selected and followed but never controlled, directed by the player's units interacting with them (decided 2026-12-22)
-- **Stolen human gear** for orcs: looted from humans, raided from other tribes or traded for, and used as it is (decided 2026-12-22)
-- **Direct `RenderingServer` / `PhysicsServer3D` crowds**: only once profiling shows node overhead is the bottleneck. Phase 2 prepares the ground (a full data/view split with no node for Dormant units was considered for Phase 2 and left here, 2026-09-30).
-- **Vertex animation textures** for crowd animation
-- **Additional formation shapes** beyond `BOX` / `SCATTER`: line (fighting) and column (marching) after box; wedge with the charge command (decided 2026-12-22)
-- **Opponents / AI**: rival orc factions constantly at war with each other
 
 ## Changelog
 
@@ -390,3 +385,4 @@ _Other:_
 - 2026-12-28: Fixed, two selection bugs in RTS view. A left-click now selects carts, ground piles and unbuilt sites: it only hit the `WORLD` layer, and now hits what a right-click does ([camera and control](gameplay/camera-and-control.md#rts-mode-existing)). Removing something selected now deselects it and closes the panel; it used to stay in the selection and break every deselect after it ([building classes](technical/building-classes.md#implementation-notes)). Checked in `map_0` with clicks sent through `Input` (`benchmarks/map0_select_check.tscn`, local).
 - 2026-12-28: Decided: any unit can loot gear directly from any pile, whichever faction it belongs to; haulers only collect from their own faction's piles ([combat](gameplay/combat.md#death-decided-2026-12-22)). That includes slaves, who can carry weapons but only equip a looted one to defend themselves or to attack during a revolt ([castes](gameplay/castes.md#labor-rules)).
 - 2026-12-28: Decided: units in the passive stance never start a fight unless ordered, but fight back when attacked, without chasing an attacker who runs away ([combat](gameplay/combat.md#rts-commands-decided-2026-12-22)).
+- 2026-12-28: Decided: the [next roadmap](ROADMAP-NEXT.md) is restructured into ordered phases, 11 to 18, each with a goal, its docs and a checklist with dependencies, estimated sizes and performance notes. World foundation comes first, then enemy AI and match rules; settlements, conquest and identity; food; control, respect and revolts; versus mode (the main mode); pits, corruption and tech; and humans. Magic, dark lords and the story campaign come after it, and what fits no phase yet is under Unscheduled. The open items of [Unplanned](#unplanned-needs-design-before-it-can-be-scheduled) moved there. Decided along with it: fire brings the simple destruction of finished buildings it needs; formal challenges are fought in the slave fighting pit; a chieftain can be exiled only after losing a duel to a rival; the take captives order comes with raiding. Still not built until this roadmap is done.

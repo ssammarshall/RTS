@@ -1,7 +1,7 @@
 # Settlements & Territory
 
 **Status:** Idea (claims, capture, starts, the warband's load and the cart's pullers decided 2026-12-22; the cart's mode decided 2026-12-23; a pulled cart open to haulers built 2026-12-27)
-**Roadmap phase:** Unplanned (the start needs [Combat](combat.md), Phase 7; Phase 5 uses a stand-in)
+**Roadmap phase:** 13; the choice of starts in 16 ([next roadmap](../ROADMAP-NEXT.md); the start needs [Combat](combat.md), Phase 7; Phase 5 uses a stand-in)
 
 ## Summary
 

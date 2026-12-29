@@ -1,7 +1,7 @@
 # Chief Unit
 
-**Status:** Idea (actions, third-person orders, succession and becoming chieftain decided 2026-12-22)
-**Roadmap phase:** 9
+**Status:** Idea (actions, third-person orders, succession and becoming chieftain decided 2026-12-22; exile 2026-12-28)
+**Roadmap phase:** 9; duels for confederation in 13, challenges to the chieftain, loss of control and exile in 15 ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 
@@ -41,6 +41,7 @@ The tribe's chieftain: a special unit with more actions and authority than regul
 
 - **Duels:** a chieftain can fight a rival chieftain 1-to-1 ([Faction Conquest](faction-conquest.md)).
 - ~~A chieftain beaten in a duel or slain in battle means their faction confederates with the victor.~~ Changed 2026-12-22: **a chieftain's death doesn't guarantee confederation**, for the player or the AI. If strong warriors or captains remain with the stats and traits to take over, they can try to defend the tribe against being confederated by force, and the winner should expect stragglers who refuse and fight back.
+- **Exile** (decided 2026-12-28): a chieftain who loses a duel to a rival and survives can be exiled in shame, which ends its leadership. One beaten in an internal challenge is still killed.
 - **The player's chieftain lost to an internal challenge:** the player carries on as the new chieftain.
 - **The player's chieftain lost to an outside enemy:** the player needs a backup warrior ready to take command and resist confederation by force, and must have one ready before making a challenge that gets accepted.
 - **With no chieftain**, the player can keep playing, but gradually loses control of the tribe and its settlements, ending in game over.

@@ -1,7 +1,7 @@
 # Castes
 
-**Status:** In progress (labor rules designed 2026-10-13; castes built in Phase 5 scope 2 the same day; laborers, skilled, caste changes and labor shortages decided 2026-12-22; when slaves can have weapons changed 2026-12-28)
-**Roadmap phase:** 5 (labor rules), 6 (laborers and skilled), extended in 7 (warrior duties)
+**Status:** In progress (labor rules designed 2026-10-13; castes built in Phase 5 scope 2 the same day; laborers, skilled, caste changes and labor shortages decided 2026-12-22; when slaves can have weapons changed 2026-12-28, and where challenges are fought decided the same day)
+**Roadmap phase:** 5 (labor rules), 6 (laborers and skilled), extended in 7 (warrior duties); slave masters, caste changes and brand marks in 15, human castes in 18 ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 
@@ -39,7 +39,7 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 
 ### Changing caste (decided 2026-12-22)
 
-- **Slave to warrior: through a challenge.** A slave who formally challenges a warrior and beats it in combat earns its freedom and becomes a warrior ([Combat](combat.md)). Attacking or killing a warrior without a proper challenge isn't a path to freedom: that slave is simply revolting or escaping.
+- **Slave to warrior: through a challenge.** A slave who formally challenges a warrior and beats it in combat earns its freedom and becomes a warrior ([Combat](combat.md)). Attacking or killing a warrior without a proper challenge isn't a path to freedom: that slave is simply revolting or escaping. The **slave fighting pit** (Phase 15) is where these challenges are fought, not a second way up (decided 2026-12-28).
 - **A slave who loses a challenge** and dies in the fight raises the faction's control over its slaves, who become less willing to revolt. One who survives can be killed for the same effect, or strung up as an example until it dies, for a longer-lasting one ([Slave Revolts](slave-revolts.md)).
 - **Warrior to slave.** Enemy warriors can be enslaved, and most likely have traits for aggressiveness and willingness to challenge authority. Your own warriors can ideally be enslaved too, most likely as punishment for challenging the chieftain, losing and surviving. Warriors fresh from a pit can be enslaved at once for an extra strong workforce, but are more likely to revolt, escape or challenge authority.
 - **Laborer to skilled: through work and exposure**, with enough intelligence. Very few orcs are born skilled.

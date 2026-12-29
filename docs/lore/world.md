@@ -49,7 +49,7 @@ The corruption is **evil, dark magic corrupting the earth**.
 
 ## Story (decided 2026-12-22)
 
-- **Both a campaign and discovery.** A story campaign on a handmade map, a project for much later. The random-map mode, called **versus mode** for now, is an open sandbox. Both have lore to discover.
+- **Both a campaign and discovery.** A story campaign on a handmade map, a project for much later. The random-map mode, called **versus mode** for now, is an open sandbox. Both have lore to discover. Versus mode is the main mode, with rules for winning and losing (decided 2026-12-28, [Phase 16](../ROADMAP-NEXT.md#phase-16-versus-mode--the-main-mode)).
 
 ## Open questions
 

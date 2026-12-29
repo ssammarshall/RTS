@@ -1,108 +1,334 @@
 # Next Roadmap
 
-Features for after the [initial gameplay roadmap](ROADMAP.md). **Ideas only, not final designs:** nothing here is designed or scheduled, and none of it is built while the initial roadmap is under way. When an idea is designed, it moves into its feature doc and gets a phase here.
+The phases after the [initial gameplay roadmap](ROADMAP.md), from Phase 11 on. **Nothing here is built until the initial roadmap is done.** The order is decided (2026-12-28), but the features are still ideas: each one is designed in its feature doc, and its open questions answered, before it's built.
 
-_Started: 2026-12-22_
+_Started: 2026-12-22. Restructured into phases: 2026-12-28_
 
-## Pits
+## How to read this
 
-[Orc Pits](gameplay/orc-pits.md), [World & Setting](lore/world.md)
+Each item gives, in order:
 
-- New pits forming where many orcs have died (only orc deaths and blood can create them)
-- Finite pits that run dry
-- Pit types (Blightpit, Ironpit, Deeppit), each with its own slave, warrior and elite ratios
-- Temporary Bloodpits, triggered by nearby battle or sacrifice
-- Pits created and sustained by orc blood, with human blood only a supplement
-- Burying chieftains or strong warriors to improve a pit
-- Human bodies fed to pits: male bodies make stronger orcs, female bodies only return bones (**still an idea, may be reworked**)
-- Corruption that spreads and kills nearby plants:
-  - Barren land, rock and water stop it, so terrain is a natural barrier
-  - Corrupted land grows stronger orcs but kills forests and scares off animals, so feeding a pit costs wood and food nearby
-  - Burned pits let the land slowly recover, giving humans a reason to attack them
-- An option per pit to auto-designate new orcs into a caste by set criteria. Slaves need less food but have very limited potential; laborers need more food but can become skilled; warriors can be enslaved on the spot
-- Pits swallowing units that try to cross them
-- Pits growing and shrinking
-- Losing slaves during extraction
+- **Size, a rough estimate** made before any design. **S:** about one scope of an initial roadmap phase. **M:** two or three scopes. **L:** four or more.
+- **Core or maybe.** Core items are in the phase plan decided 2026-12-28, or that plan can't work without them. Maybe items are marked so in the plan, wait for a measurement, or are older ideas the plan doesn't name, placed where they fit.
+- **Needs:** what has to exist first. Everything needs the initial roadmap, so its phases are named only where an item builds directly on one.
+- **Performance,** where an item could touch many units or the whole map. [The performance rules](technical/performance.md#the-rules) apply to every item, noted or not.
 
-## Slaves and leadership
+## Phases
 
-[Castes](gameplay/castes.md), [Chief Unit](gameplay/chief.md), [Slave Revolts](gameplay/slave-revolts.md)
+```
+FOUNDATION   11 World foundation → 12 Enemy AI & match rules
+                                     │
+TRIBES       13 Settlements, conquest & identity → 14 Food → 15 Control, respect & revolts
+                                     │
+MAIN MODE    16 ★ Versus mode
+                                     │
+EXPANSION    17 Pits, corruption & tech → 18 Humans
 
-- A magical dark lord as an alternative leader to the orc chieftain
-- Brand scar and white chalk marking slaves
-- Promotion by direct selection or through a slave-fight facility
-- Revolt risk based on the slave-to-warrior ratio
-- Capturing slaves in raids on rival orcs
+AFTER        Magic, dark lords, story campaign
+```
 
-## Humans and resources
+---
 
-[Factions](lore/factions.md), [Crafting & Materials](gameplay/crafting-and-materials.md)
+### Phase 11: World foundation
+**Docs:** none yet for its features; builds on [Performance](technical/performance.md), [NavGrid](technical/nav-grid.md), [Heightmap](technical/heightmap.md), [Units](technical/units.md) and [Spatial Grid](technical/spatial-grid.md) · **Status:** Idea
 
-- Human factions as playable content: rosters, buildings, how they get units (slow population growth, offset by technology and walls), metal smithing (iron, steel, alloys) for weapons and armor; designed once most of the orc features are in (moved from the initial roadmap 2026-12-22)
-- Humans retaliating harder as orcs raid them, and burning pits
-- Villagers, guards, bandits and a walled settlement with a named ruler
-- Meat for upkeep and lowering revolt risk
-- Gold for bribes, mercenaries, rituals and upgrades
-- Dead orcs leaving nothing behind, with bones coming only from humans and animals
-- The bones resource: bone types, a bone tier of weapons and tools, single armor pieces (no full sets), trophies tied to infamy, standing and combat bonuses, and perhaps currency between orcs
-- Breaking down human gear to make orc gear (research/tech unlock)
-- Fog of war from the start
+**Goal:** a world bigger than one map, which can be saved, explored, paused and sped up, before the systems that depend on it are built.
 
-## Reputation and rank
+- [ ] **Border test** · S · core · needs: Phase 5's hauling and Phase 7's battle stress tests
+  - Measure early what it costs to have neighboring regions loaded near a border. The result shapes everything else in this phase.
+  - Performance: this item is the measurement. Known so far: even Dormant units cost something (2,500 gatherers add ~0.7 ms per step), and a navigation map build takes ~0.8 s on a worker thread and checks each free tile-border edge against every other, so it grows faster than the number of tiles.
+- [ ] **Regions** · L · core · needs: the border test
+  - The world is split into regions, with the neighbors loaded near a border.
+  - Performance: the code assumes one map (`Map.current`, one `NavGrid`, one heightmap). Loading a region has to be spread over frames, as spawning is.
+- [ ] **Simulated regions** · L · core · needs: regions
+  - Regions that aren't loaded carry on without units in the world.
+  - Performance: a simulated region is data (population per caste, stock, buildings) advanced by a rare think, with no nodes and no per-unit work. Turning it into units and back goes through the spawn queue and the pool.
+- [ ] **Save and load** · L · core · needs: regions, simulated regions
+  - Comes this early so every later system adds its own saved data as it's built.
+  - Performance: a save covers every unit's job, load, claims and reservations. Copy the state in a bounded time, then write it on a worker thread.
+- [ ] **Fog of war** · M · core · needs: regions
+  - There from the start of a game.
+  - Performance: visibility is a coarse grid per faction, changed when a unit enters another cell. No per-unit vision areas, and no redrawing of the whole map every frame.
+- [ ] **Minimap** · M · core · needs: regions, fog of war
+  - Performance: one texture redrawn a few times a second from the grids and the heightmap, not a node per unit.
+- [ ] **Pause and game speed** · S · core · needs: nothing new
+  - `Esc` is free for a pause menu ([Camera & Control](gameplay/camera-and-control.md#phase-3)).
+  - Performance: faster speeds multiply the cost of the simulation. More steps are limited by the cap of 2 per frame, and longer steps would put walking out of time with the scheduler, which counts ticks.
 
-[Unit Identity](gameplay/unit-identity.md), [Chief Unit](gameplay/chief.md), [Combat](gameplay/combat.md)
+**Open questions:** Does the 3,000-unit target cover all loaded regions together? Are regions the same thing as the named territories in [Settlements & Territory](gameplay/settlements-and-territory.md#territory)? How do units, carts and armies cross a border?
 
-- A defeated chieftain exiled in shame, possibly founding a new orc subfaction elsewhere (far future)
-- Duels between same-caste orcs triggered by traits, fame and standing
-- A deeper system for chieftain duels: how, when, where and how often they occur, and whether they end in confederation or continued conflict
+### Phase 12: Enemy AI and match rules
+**Docs:** none yet for its features; [Factions](lore/factions.md), [Chief](gameplay/chief.md) · **Status:** Idea
 
-## Food
+**Goal:** rival orc tribes that play the same game as the player, and a match that can be won or lost.
 
-- Every unit needs a base amount of daily food
-- A menu to set how much food each caste gets
-- Separate food supplies and eating places per caste, e.g. slaves apart from warriors
-- Food variety with different nutritional benefits, assignable to castes or to individuals (chieftain, famous warrior)
-- Underfed units get temporary debuffs, then starve to death. Well-fed units get no bonus unless they eat something specific (to be determined)
+- [ ] **Rival tribes on screen** · L · core · needs: Phases 5–10
+  - Rival orc tribes, constantly at war with each other, that build, fight and expand.
+  - Performance: one scheduled think per tribe for its decisions, not one per unit. Its units use the same jobs, auto-sort and logistics board as the player's; each faction already has its own.
+- [ ] **Rival tribes off screen** · L · core · needs: rival tribes on screen, Phase 11's simulated regions
+  - They keep building, fighting and expanding in regions that aren't loaded.
+  - Performance: battles and growth are worked out from counts, never unit by unit.
+- [ ] **Win and loss** · S · core · needs: rival tribes on screen
+  - The first rule is between orc tribes. Phase 18 changes it to orcs against humans.
+  - Performance: counters changed by events (a warrior or chieftain dies, a tribe falls), never scans.
+- [ ] **Difficulty** · S · core · needs: rival tribes on screen
+  - Settings as data.
 
-## Buildings and economy
+**Open questions:** What exactly wins a match? Do rival tribes see through the fog of war? The chief doc's game over (control slipping away with no chieftain) needs Phase 15, so what counts as a loss until then?
 
-[Buildings & Construction](gameplay/buildings-and-construction.md)
+### Phase 13: Settlements, conquest and identity
+**Docs:** [Settlements & Territory](gameplay/settlements-and-territory.md), [Faction Conquest](gameplay/faction-conquest.md), [Unit Identity](gameplay/unit-identity.md), [Combat](gameplay/combat.md) · **Status:** Idea
 
-- Lumber split into raw lumber (basic building), wood (tools and weapons) and planks (advanced buildings), processed at the camp or in a separate building (undecided)
-- Stump removal: possibly its own job needing shovels, with stumps giving extra wood (not lumber or planks)
-- Damaging finished buildings by material, e.g. a woodaxe against wood
-- Mines on top of deep stone deposits, separate from mining camps
-- Fire: lumber, wood and planks can burn and be destroyed, whether built or not
-- Sabotage: targeting storages or exposed materials to damage an enemy's economy
+**Goal:** start as a warband, take settlements from other tribes, and lead orcs who are individuals.
 
-## Combat
+- [ ] **Names** · S · core · needs: nothing new
+  - Generated from a pool, changeable by the player, with titles for great feats.
+- [ ] **Traits** · M · core · needs: Phase 6's unit stats
+  - Performance: shared data that units reference by ID. Changed stats are worked out once and cached.
+- [ ] **Fame, infamy and standing** · M · core · needs: Phase 7, names, traits
+  - Performance: changed by events (a battle or duel won), never polled.
+- [ ] **Unit inspection** · S · core · needs: names, traits, fame and standing
+  - Click any unit for its stats, traits and infamy, partly hidden for other factions until learned.
+- [ ] **Warband start** · M · core · needs: Phases 7 and 9, the cart from Phase 5
+  - A chieftain, warriors, and slaves pulling a cart. Scouting for a first pit is the other start, in Phase 16.
+- [ ] **Claims** · M · core · needs: Phase 12's rival tribes
+  - Brings in the settlement itself: which buildings and units belong to it, and the area it claims, which grows with it. No faction can build a settlement in another's claim.
+  - Performance: placement checks a claim every frame while placing, so claims are data on a grid, changed by events.
+- [ ] **Subjugation** · M · core · needs: Phase 12's rival tribes
+  - All warriors dead: everyone left is enslaved, or flees if nobody is there to round them up.
+  - Performance: hundreds of units can change faction and caste at once, so it's spread over ticks.
+- [ ] **Confederation** · M · core · needs: Phases 7 and 9 (duels, captains), traits
+  - The chieftain beaten in a duel or slain, unless its warriors resist. How respect affects refused challenges waits for Phase 15.
+  - Performance: spread over ticks, as for subjugation.
+- [ ] **Capturing settlements** · M · core · needs: claims, subjugation, confederation
+  - One at a time, under the conquest rules, with enough warriors present.
+- [ ] **Raiding** · M · core · needs: Phase 7, Phase 12's rival tribes
+  - Raids on other tribes for materials and slaves; humans join the targets in Phase 18.
+  - Includes the **take captives** order: beat enemies down instead of killing them (moved here from the later combat commands, decided 2026-12-28).
+  - Performance: a raid is a battle, covered by Phase 7's battle stress test.
 
-[Combat](gameplay/combat.md)
+### Phase 14: Food
+**Docs:** none yet for food; [Unit Types](gameplay/unit-types.md#livestock--animals), [Unit Identity](gameplay/unit-identity.md#status-decided-2026-12-22), [Castes](gameplay/castes.md) · **Status:** Idea
 
-- Magic
-- Injuries, healers, medicine and disfigurement
-- Punishments and combat trials for warriors who flee
-- The later combat commands: charge, patrol, walk/run, fire at will, skirmish, take captives
-- Stealth: hiding and moving unseen, depending on terrain and unit. A completely new system
-- A more complex damage model
-- Disease that can affect wounded and injured units
+**Goal:** every unit has to eat, and how a tribe feeds itself shapes how it plays.
 
-## Upgrades
+**Decided 2026-12-28:** orcs mainly hunt, and can eat most animals and humans. Humans use livestock and farming, which arrive with them in Phase 18.
 
-- An upgrade/research/tech system covering various areas (implementation undecided), e.g. pit building upgrades that lower average casualties or speed up extraction
+- [ ] **Animals** · M · core · needs: nothing new
+  - Unit types with a few actions of their own. They can be selected and followed but never controlled.
+  - Performance: they count toward the 3,000 units and use the same detail levels. Grazing and wandering are thinks.
+- [ ] **Hunting** · M · core · needs: animals, Phase 7
+  - Warriors hunt for meat, the orcs' main food. Human meat waits for Phase 18.
+  - Performance: finding prey is a spatial grid query on a think.
+- [ ] **Livestock** · M · core · needs: animals
+  - Kept for food and labor, such as pulling carts. The player's units interact with them to direct them.
+- [ ] **Mounts, war beasts and guard animals** · L · maybe · needs: animals, Phase 7
+- [ ] **Daily needs** · M · core · needs: hunting
+  - Every unit needs a base amount of food a day. Meat covers part of a tribe's upkeep.
+  - Performance: worked out per settlement from its caste counts on a rare think, not per unit.
+- [ ] **Rations by caste** · S · core · needs: daily needs
+  - A menu sets how much food each caste gets.
+- [ ] **Hunger and starvation** · M · core · needs: daily needs, unit status
+  - Underfed units get temporary debuffs, then starve to death. Well-fed units get no bonus unless they eat something specific (to be determined).
+  - Performance: a whole caste can go hungry at once, so its effects are spread over ticks.
+- [ ] **Unit status** · S · core · needs: Phase 13's identity
+  - Conditions such as hungry and tired. Injured waits for the injuries in [Unscheduled](#unscheduled).
+  - Performance: changed by events, with the unit's stats cached until its status changes.
+- [ ] **Separate food supplies and eating places by caste** · M · maybe · needs: rations by caste
+  - For example, slaves apart from warriors.
+  - Performance: thousands of units walking to meals is a second hauling economy. Dormant units have to eat without walking.
+- [ ] **Food variety** · M · maybe · needs: rations by caste
+  - Different nutritional benefits, assigned to castes or to individuals (the chieftain, a famous warrior).
+- [ ] **Spoilage** · S · maybe · needs: daily needs
+  - Performance: worked out per stockpile when it's read, not ticked per item.
 
-## Game modes
+### Phase 15: Control, respect and revolts
+**Docs:** [Castes](gameplay/castes.md), [Slave Revolts](gameplay/slave-revolts.md), [Unit Identity](gameplay/unit-identity.md#standing-decided-2026-12-22), [Chief](gameplay/chief.md), [Faction Conquest](gameplay/faction-conquest.md#breaking-away-decided-2026-12-22), [Combat](gameplay/combat.md#challenges-and-duels-decided-2026-12-22) · **Status:** Idea
 
-[World & Setting](lore/world.md#story-decided-2026-12-22), [Settlements & Territory](gameplay/settlements-and-territory.md#starts-decided-2026-12-22)
+**Goal:** a tribe has to be held together. Weak control or lost respect brings challenges, revolts and splits.
 
-- Versus mode (working name): a randomly generated map, a few basic orc factions to choose from, and different start types
-- Story campaign: a handmade map with predefined orc and human factions, and named characters with backstories (much further in the future)
-- The player picks the mode, settings and faction before starting
+- [ ] **Control and respect** · L · core · needs: Phase 13's standing
+  - Two values: how well the chieftain controls the tribe and its slaves, and how much its warriors respect the chieftain and other prominent members. They set how likely units are to obey.
+  - Includes shame, which can lower a unit's rank and caste, and its fame and infamy after a defeat.
+  - Performance: changed by events and stored per faction and per prominent unit, never worked out between every pair of units.
+- [ ] **Slave masters** · M · core · needs: control and respect
+  - Performance: a master's effect is applied to its group of slaves when the group changes, not to each slave every think.
+- [ ] **Caste changes** · M · core · needs: Phase 6's castes, Phase 7's challenges
+  - Slave to warrior by challenge, and warriors enslaved.
+- [ ] **Brand marks** · S · core · needs: caste changes
+  - A brand scar and white chalk mark slaves.
+  - Performance: most units are slaves, so the marks can't add a draw call each or a new shader variant mid-game.
+- [ ] **Slave fighting pit** · M · core · needs: caste changes
+  - A building where formal challenges are fought. Beating a warrior in a challenge stays the only way for a slave to become one (decided 2026-12-28).
+- [ ] **Promotion by direct selection** · S · maybe · needs: caste changes
+  - Would change the rule above.
+- [ ] **Challenge effects** · S · core · needs: control and respect, the slave fighting pit
+  - A slave losing a challenge raises control over the slaves, more so if it's killed or strung up afterwards.
+- [ ] **Trait-driven duels** · M · core · needs: Phase 13's traits, fame and standing
+  - Duels between same-caste orcs.
+  - Performance: a rare roll for units with the right traits, using the spatial grid, not a check between every pair.
+- [ ] **Deeper chieftain duels** · M · maybe · needs: Phase 13's confederation, control and respect
+  - How, when, where and how often they happen, and whether they end in confederation or continued conflict.
+- [ ] **Slave revolts** · L · core · needs: control and respect, slave masters
+  - Stolen and hidden weapons, spreading, rounding up and the aftermath. The risk also depends on the slave-to-warrior ratio and on food: meat lowers it (Phase 14).
+  - Performance: a revolt is a battle that starts all at once, with many units turning Full. Spreading only rolls for slaves near it, on scheduled ticks.
+- [ ] **Warrior plots** · M · core · needs: control and respect
+  - Mutiny and civil war when respect is low.
+  - Performance: as for slave revolts.
+- [ ] **Breakaways** · M · core · needs: Phase 13's confederation, control and respect
+  - Confederates split off, overthrow the chieftain or re-form their old faction.
+- [ ] **Exiled chieftains** · M · core · needs: Phase 13's confederation, breakaways
+  - Only a chieftain who loses a duel to a rival and survives can be exiled, in shame; one beaten in an internal challenge is still killed. Exile ends its leadership, so its tribe can be confederated (decided 2026-12-28).
+  - It may found a new orc subfaction elsewhere.
+- [ ] **Punishments and combat trials** · M · maybe · needs: control and respect
+  - For warriors who flee a battle.
 
-## Unit systems
+**Open questions:** How does a breakaway or a warrior plot differ from a slave revolt in practice?
 
-[Unit Identity](gameplay/unit-identity.md)
+### Phase 16: Versus mode ★ the main mode
+**Docs:** none yet for its features; [World & Setting](lore/world.md#story-decided-2026-12-22), [Settlements & Territory](gameplay/settlements-and-territory.md#starts-decided-2026-12-22), [Orc Pits](gameplay/orc-pits.md#population-cap-decided-2026-12-22), [Factions](lore/factions.md) · **Status:** Idea
 
-- Status: a unit's condition, such as hungry, injured or tired
-- Control/respect: how likely units are to obey another unit, based on standing. Includes shame, which can lower a unit's rank and caste (and its fame and infamy after a defeat). Revolves around the tribe's opinion of the chieftain and prominent members; low control or respect leads to challenges, revolts, mutiny or civil war
-- Unit inspection: click any unit for its stats, traits and infamy, partly hidden for other factions until learned
+**Goal:** the game's main mode, playable from the menu to a win or a loss on a new map every time. "Versus mode" is a working name.
+
+- [ ] **Random maps** · L · core · needs: Phase 11's regions
+  - Performance: terrain, heightmap and navmesh are all made at load, so loading time grows with the map. Generate on worker threads.
+- [ ] **Resources and map features** · M · core · needs: random maps
+  - Where trees, stone, obsidian, animals and pits go.
+  - Performance: thousands of trees and props can't be a node each unless Phase 5's tree measurements allow it.
+- [ ] **Starts** · M · core · needs: random maps, Phase 13's warband start
+  - The warband start, or scouting in from the map edge for a first pit. More types may follow, such as a caravan or a camp with a pit and few warriors.
+- [ ] **Match setup menu** · M · core · needs: starts, Phase 12's difficulty
+  - The player picks the mode, settings and faction before starting.
+- [ ] **Population cap** · S · core · needs: the match setup menu
+  - Performance: the cap keeps a match within the 3,000-unit target, so it has to count every tribe's units.
+- [ ] **A few basic orc factions to choose from** · M · core · needs: the factions named and designed
+- [ ] **Tutorial** · M · core · needs: the match setup menu
+- [ ] **Audio** · M · core · needs: nothing new
+  - Performance: hundreds of units can make a sound at once. Pool the players and cap how many sounds play.
+
+**Open questions:** How many orc factions, and what sets them apart?
+
+### Phase 17: Pits, corruption and tech
+**Docs:** [Orc Pits](gameplay/orc-pits.md), [World & Setting](lore/world.md#the-corruption-decided-2026-12-22), [Buildings & Construction](gameplay/buildings-and-construction.md) · **Status:** Idea
+
+**Goal:** pits become living places to feed, fight over and lose, and tribes improve through tech.
+
+- [ ] **Tech system and menu** · L · core · needs: Phase 6
+  - Upgrades across various areas (how it works is undecided), such as pit building upgrades that lower average casualties or speed up extraction.
+  - Performance: an unlock changes values stored on the faction or type once. Units don't look up techs every think.
+- [ ] **Carrying bodies** · M · core · needs: Phase 7's corpses
+  - Performance: bodies become loads, so after a battle hundreds may need hauling. They stay pooled and still sink away in the end.
+- [ ] **Burial rites** · S · maybe · needs: carrying bodies
+  - Burying chieftains or strong warriors improves a pit.
+- [ ] **Pit depletion** · S · core · needs: Phase 10
+  - Pits can run dry.
+- [ ] **Pit growth** · M · core · needs: pit depletion
+  - Pits grow and shrink. New ones form where many orcs have died; only orc deaths and blood can create them.
+  - Performance: deaths are counted per map cell as they happen, not by searching for bodies.
+- [ ] **Pit cultivation** · M · core · needs: pit growth, carrying bodies
+  - Pits are created and sustained by orc blood, with human blood only a supplement (from Phase 18).
+- [ ] **Pit types** · M · core · needs: Phase 10
+  - Blightpit, Ironpit and Deeppit, each with its own slave, warrior and elite ratios.
+- [ ] **Bloodpits** · S · core · needs: pit types, pit growth
+  - Temporary pits triggered by a nearby battle or a sacrifice.
+- [ ] **Pit dangers** · S · core · needs: Phase 10
+  - Pits swallow units that try to cross them.
+  - Performance: the pit finds units on it through the spatial grid on its own think. Paths should avoid pits without a check per unit.
+- [ ] **Extraction losses** · S · core · needs: Phase 10
+  - Slaves can be lost while pulling orcs out.
+- [ ] **Auto-assigned castes** · S · core · needs: Phase 6's laborers, Phase 15's caste changes
+  - An option per pit puts new orcs into a caste by set criteria. Slaves need less food but have very limited potential; laborers need more food but can become skilled; warriors can be enslaved on the spot.
+- [ ] **Spreading corruption** · L · core · needs: pit growth
+  - It spreads and kills nearby plants. Barren land, rock and water stop it, so terrain is a natural barrier.
+  - Corrupted land grows stronger orcs but kills forests and scares off animals, so feeding a pit costs wood and food nearby.
+  - Performance: it can cover the whole map. A coarse grid with only the edge cells advanced, a few per think, and dead trees changed in batches.
+- [ ] **Fire** · L · core · needs: spreading corruption (for burning pits)
+  - Lumber, wood and planks can burn and be destroyed, whether built or not. Fire brings the simple burning and destruction of finished buildings it needs; damage by tool and material stays in [Unscheduled](#unscheduled) (decided 2026-12-28).
+  - Burned pits let the land slowly recover, which gives humans a reason to attack them.
+  - Performance: fire is a state per building or map cell that spreads on thinks, with pooled effects. Many buildings lost at once re-bake many navmesh tiles, so removals are batched.
+
+### Phase 18: Humans
+**Docs:** [Factions](lore/factions.md#human-factions), [Crafting & Materials](gameplay/crafting-and-materials.md), [Faction Conquest](gameplay/faction-conquest.md#human-factions-later), [Castes](gameplay/castes.md) · **Status:** Idea
+
+**Goal:** humans arrive as the orcs' common enemy, first as one camp and then as full factions.
+
+- [ ] **One simple hostile camp** · M · core · needs: Phase 12's enemy AI
+  - Villagers and guards who fight orcs, with no economy yet.
+- [ ] **Full human factions** · L · core · needs: the simple camp, Phase 13, Phase 14
+  - Playable, with their own rosters, buildings and ranks. They grow slowly, offset by technology and walls, live on livestock and farming, and smith metal (iron, steel, alloys) into weapons and armor.
+  - Bandits, and a walled settlement with a named ruler.
+  - Their own conquest rules, and human and orc captives.
+  - Performance: long walls are navmesh obstructions, so a siege that opens them re-bakes tiles and re-paths many units at once.
+- [ ] **Retaliation** · M · maybe · needs: full human factions, Phase 17's fire
+  - Humans hit back harder the more orcs raid them, and burn pits.
+- [ ] **Win rule: orcs against humans** · S · core · needs: full human factions, Phase 12's win and loss
+- [ ] **Diplomacy and relationships** · L · core · needs: full human factions
+  - Mainly between humans, but also between orcs.
+  - Performance: one value per pair of factions, changed by events. Combat targeting reads who is hostile for every candidate, so it has to be a plain lookup.
+- [ ] **Stolen human gear** · S · core · needs: the simple camp, Phase 13's raiding
+  - Looted from humans, raided from other tribes or traded for, and used as it is.
+- [ ] **Breaking down human gear** · S · maybe · needs: stolen human gear, Phase 17's tech
+  - Makes orc gear from it, as an unlock.
+- [ ] **Bones** · M · core · needs: Phase 14's animals, the simple camp
+  - Bones come only from humans and animals; dead orcs leave nothing behind.
+  - Bone types, a bone tier of weapons and tools, single armor pieces (no full sets), trophies tied to infamy, standing and combat bonuses, and perhaps currency between orcs.
+- [ ] **Gold** · M · core · needs: full human factions
+  - For bribes, mercenaries, rituals and upgrades.
+- [ ] **Human bodies fed to pits** · S · maybe · needs: the simple camp, Phase 17's carrying bodies and cultivation
+  - Male bodies make stronger orcs, female bodies only return bones (**still an idea, may be reworked**).
+
+**Open questions:** If orcs win together against humans, how does that fit orc tribes always being at war with each other ([Factions](lore/factions.md#orc-factions))? What does diplomacy between orcs look like?
+
+## After this roadmap
+
+Much further in the future, with no phase or size yet.
+
+- **Magic**
+- **Dark lords:** a magical dark lord as an alternative leader to the orc chieftain. Needs magic. Once they're in, they become the story's central antagonists ([World & Setting](lore/world.md#who-fights-whom-decided-2026-12-22)).
+- **Story campaign:** a handmade map with predefined orc and human factions, and named characters with backstories ([World & Setting](lore/world.md#story-decided-2026-12-22)). Needs Phase 18 and dark lords.
+
+## Unscheduled
+
+Kept, but in no phase yet. An item moves into a phase when it's picked up. Sizes are estimates, as above.
+
+**Combat** ([Combat](gameplay/combat.md))
+
+- [ ] **Injuries and healers** · L · core · needs: Phase 14's unit status, Phase 13's traits
+  - Wound types, medicine and disfigurement.
+  - Performance: healing is a rare think, not a tick per wound.
+- [ ] **Disease** · M · maybe · needs: injuries and healers
+  - Can affect wounded and injured units.
+  - Performance: spreading rolls only for units near a sick one, through the spatial grid, on scheduled ticks.
+- [ ] **Stealth** · L · core · needs: Phase 11's fog of war
+  - Hiding and moving unseen, depending on terrain and unit. A completely new system.
+  - Performance: detection is checked on thinks, only near hidden units.
+- [ ] **Later combat commands** · M · core · needs: Phase 7, stamina
+  - Charge, patrol, walk/run, fire at will and skirmish. Take captives moved to [Phase 13](#phase-13-settlements-conquest-and-identity).
+- [ ] **Complex damage model** · M · core · needs: Phase 7
+  - Performance: runs on every hit in a battle, so it's checked with the battle stress test.
+
+**Buildings and economy** ([Buildings & Construction](gameplay/buildings-and-construction.md))
+
+- [ ] **Lumber types** · M · core · needs: Phase 5's lumber camp, Phase 6
+  - Lumber split into raw lumber (basic building), wood (tools and weapons) and planks (advanced buildings), processed at the camp or in a separate building (undecided).
+  - Performance: each type is another kind on the logistics board, which can track at most 21.
+- [ ] **Stump removal** · S · core · needs: Phase 5's trees
+  - Possibly its own job needing shovels, with stumps giving extra wood (not lumber or planks).
+  - Performance: each removed stump re-bakes its navmesh tile, so removals are batched.
+- [ ] **Deep mines** · M · core · needs: Phase 5's mine
+  - Mines on top of deep stone deposits, separate from mining camps.
+- [ ] **Building damage** · M · core · needs: Phase 6's tools, Phase 7
+  - Damaging finished buildings by material, such as a woodaxe against wood.
+- [ ] **Sabotage** · M · core · needs: building damage or Phase 17's fire
+  - Targeting storages or exposed materials to damage an enemy's economy.
+
+**Technical** (moved from [ROADMAP.md](ROADMAP.md#unplanned-needs-design-before-it-can-be-scheduled) 2026-12-28)
+
+- [ ] **Direct `RenderingServer` / `PhysicsServer3D` crowds** · L · maybe · needs: a profile showing node overhead is the bottleneck
+  - Phase 2 prepares the ground. A full data/view split with no node for Dormant units was considered for Phase 2 and left out (2026-09-30).
+  - Performance: this item is an optimization, so it needs a before and after number ([rule 1](technical/performance.md#the-rules)).
+- [ ] **Vertex animation textures** · M · maybe · needs: animated unit models
+  - For crowd animation.
+  - Performance: skeletal animation for hundreds of units is heavy on the CPU, and this is the planned fix. Measure it first.
+- [ ] **Extra formation shapes** · S · core · needs: Phase 8; the wedge also needs the charge command
+  - Beyond `BOX` / `SCATTER`: line (fighting) and column (marching) after box, then wedge (decided 2026-12-22, [Formations](gameplay/formations.md#shapes-decided-2026-12-22)).

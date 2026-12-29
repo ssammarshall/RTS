@@ -1,7 +1,7 @@
 # Buildings & Construction
 
 **Status:** In progress (Phase 5: scopes 1–3 built 2026-10-13, scope 4 2026-10-23, scopes 5 and 6 2026-10-26, scope 7 the same day and 2026-12-21; waiting haulers at their building 2026-12-23; loads that can't be delivered taken to storage 2026-12-26; the workshop's name, buffers, trees, specialization and damage to sites decided 2026-12-22; the cart's mode and the work visuals decided 2026-12-23; a pulled cart open to haulers 2026-12-27)
-**Roadmap phase:** 5
+**Roadmap phase:** 5; fire in 17, lumber types, stump removal, deep mines, building damage and sabotage unscheduled ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 
@@ -54,7 +54,7 @@ Buildings cost resources and are built by **several workers over time**. **There
 - **Each builder adds a full share, up to a cap per building type** (decided 2026-10-13): double the builders, half the time, until the type's builder slots are full.
 - **Tools speed up construction** (see [Crafting & Materials](crafting-and-materials.md), Phase 6).
 - **Sites can be attacked** (decided 2026-12-22): the materials already applied can be damaged and destroyed.
-- **Finished buildings can't be damaged by ordinary weapons** such as swords (decided 2026-12-22). A suitable tool can: a woodaxe damages a building's wood, destroying that material and making the building less effective until it's replaced. This needs more design before it's built, and depends on the final tools, weapons and materials. Fire and sabotage come later.
+- **Finished buildings can't be damaged by ordinary weapons** such as swords (decided 2026-12-22). A suitable tool can: a woodaxe damages a building's wood, destroying that material and making the building less effective until it's replaced. This needs more design before it's built, and depends on the final tools, weapons and materials. Fire and sabotage come later. Fire (Phase 17) brings the simple burning and destruction of finished buildings it needs, without waiting for the rules on tools and materials (decided 2026-12-28).
 
 ### Buildings
 

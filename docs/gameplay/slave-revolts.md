@@ -1,7 +1,7 @@
 # Slave Revolts
 
 **Status:** Idea (triggers, warnings, spreading, the end and the aftermath decided 2026-12-22)
-**Roadmap phase:** Unplanned (needs [Combat](combat.md), Phase 7)
+**Roadmap phase:** 15 ([next roadmap](../ROADMAP-NEXT.md); needs [Combat](combat.md), Phase 7)
 
 ## Summary
 

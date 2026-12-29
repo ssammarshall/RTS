@@ -1,7 +1,7 @@
 # Orc Pits
 
 **Status:** Idea (extraction decided 2026-12-22: slaves pull orcs out from a pit building; pits infinite for now)
-**Roadmap phase:** 10
+**Roadmap phase:** 10; population cap in 16, the [Later](#later-not-in-phase-10) list in 17, human bodies in 18 ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 

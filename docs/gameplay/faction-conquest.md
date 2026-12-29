@@ -1,7 +1,7 @@
 # Faction Conquest
 
-**Status:** Idea (confederation, breaking away, the chieftain duel and the player's own faction decided 2026-12-22)
-**Roadmap phase:** Unplanned (needs [Combat](combat.md), Phase 7)
+**Status:** Idea (confederation, breaking away, the chieftain duel and the player's own faction decided 2026-12-22; exile 2026-12-28)
+**Roadmap phase:** 13; breaking away in 15, human factions in 18 ([next roadmap](../ROADMAP-NEXT.md); needs [Combat](combat.md), Phase 7)
 
 ## Summary
 
@@ -17,7 +17,7 @@ Orc factions are constantly at war with each other. A defeated faction isn't sim
 
 ### Confederation
 
-- **A tribe can't be confederated while its chieftain lives** (decided 2026-12-22).
+- **A tribe can't be confederated while its chieftain lives** (decided 2026-12-22). An exiled chieftain no longer leads it, so it counts as gone ([Chief](chief.md#duels-and-succession-decided-2026-12-22), decided 2026-12-28).
 - **Condition:** the opposing **chieftain is defeated**, either:
   - in **1-to-1 combat** (a duel) against the conquering faction's chieftain, or
   - by being **slain in battle**.

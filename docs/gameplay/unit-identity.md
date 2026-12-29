@@ -1,7 +1,7 @@
 # Unit Identity
 
 **Status:** Idea (who has identity, traits, fame and infamy, standing and names decided 2026-12-22; each unit's own stats come in Phase 6)
-**Roadmap phase:** Unplanned (needs [Combat](combat.md), Phase 7); its first fields, the unit's own stats, come in Phase 6
+**Roadmap phase:** 6 (its first fields, the unit's own stats), 13 (names, traits, fame and infamy, standing, inspection); status in 14, control and respect in 15 ([next roadmap](../ROADMAP-NEXT.md); needs [Combat](combat.md), Phase 7)
 
 ## Summary
 

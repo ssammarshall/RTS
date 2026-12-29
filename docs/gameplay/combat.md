@@ -1,7 +1,7 @@
 # Combat
 
-**Status:** Idea (first version decided 2026-12-22: melee and ranged, damage minus armor, basic morale, RTS orders and stances, durability; who can loot, and passive units defending themselves, decided 2026-12-28)
-**Roadmap phase:** 7
+**Status:** Idea (first version decided 2026-12-22: melee and ranged, damage minus armor, basic morale, RTS orders and stances, durability; who can loot, and passive units defending themselves, decided 2026-12-28; take captives moved to Phase 13 the same day)
+**Roadmap phase:** 7; take captives in 13, trait-driven duels and punishments in 15, injuries, stealth, the other later commands and a complex damage model unscheduled ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 
@@ -63,7 +63,7 @@ Inspired by Age of Empires and Total War.
   - **Defensive:** fight nearby enemies, then return to position. The default.
   - **Hold ground:** fight only what's in reach, never move.
   - **Passive:** ~~don't fight unless ordered~~ changed 2026-12-28: never start a fight unless ordered, but fight back when attacked, without chasing an attacker who runs away. Suits slaves.
-- **Later, once stamina and ranged weapons work:** charge (a strong first hit at a stamina cost), patrol, a walk/run toggle, fire at will, skirmish (ranged units back away from melee), and take captives (beat enemies down instead of killing them).
+- **Later, once stamina and ranged weapons work:** charge (a strong first hit at a stamina cost), patrol, a walk/run toggle, fire at will, skirmish (ranged units back away from melee), and take captives (beat enemies down instead of killing them). Changed 2026-12-28: take captives comes with raiding in Phase 13, ahead of the others.
 
 ### Durability (decided 2026-12-22)
 

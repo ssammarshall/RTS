@@ -1,7 +1,7 @@
 # Group Formations
 
 **Status:** Idea (stub code exists; placing, facing, shapes and re-forming decided 2026-12-22)
-**Roadmap phase:** 8
+**Roadmap phase:** 8; line, column and wedge unscheduled ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 

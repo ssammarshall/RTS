@@ -1,7 +1,7 @@
 # Unit Types
 
 **Status:** In progress (types and factions are data since Phase 2 scope 10, 2026-10-02; control tiers dropped 2026-10-09; the third-person controller that reads a type's actions comes in Phase 3; ranks, stats and animal control decided 2026-12-22, per-unit stats in Phase 6)
-**Roadmap phase:** 2, stats in 6
+**Roadmap phase:** 2, stats in 6; livestock and animals in 14, human rosters and ranks in 18 ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 
@@ -41,6 +41,7 @@ All units share one base, so selection, groups, jobs and commands work the same 
 
 - **What an animal is for depends on the animal** (decided 2026-12-22): livestock give food and labor; other animals serve as mounts, war beasts or guard animals.
 - ~~Owned animals count as units of your faction: selectable, orderable, and controllable with their type's actions.~~ Changed 2026-12-22: **livestock and neutral units can be selected and followed**, in RTS or follow mode, **but never directly controlled**. The player's own units must interact with them to give them direction.
+- **Orcs mainly hunt, and can eat most animals and humans; humans use livestock and farming** (decided 2026-12-28, [Phase 14](../ROADMAP-NEXT.md#phase-14-food)).
 
 ### Faction variants
 
