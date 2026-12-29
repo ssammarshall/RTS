@@ -57,6 +57,9 @@ Orcs aren't trained or born. They're **mined**, pulled out of the ground at spec
 - The pit is its own type (decided 2026-12-22), but may borrow from both:
   - `world/buildings/resource/spawns/resource_spawn.gd` and `resource_building.gd`: the existing gather/deposit loop
   - `world/landmarks/landmark.gd`: a discoverable location
+- **Ideas, not decided (2026-12-28):**
+  - **A pit extends `Interactable`,** not `ResourceSpawn`, which requires a `StrategicResource` ([Building Classes](../technical/building-classes.md)). `Landmark` becomes a component, since a pit can't extend both.
+  - **Placing the pit building needs an exception:** it must overlap its pit, but `RTSBuild.check_building_placement()` rejects any overlapping interaction area.
 - `world/terrain/texture_blend.gdshader`: mud/decay texturing
 
 ## Related
