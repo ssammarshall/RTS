@@ -39,12 +39,11 @@ size = Vector3(2.1, 1.35, 3.6)
 emission_enabled = true
 emission = Color(0.920995, 0.920995, 0.920995, 1)
 
-[node name="Cart" type="StaticBody3D" unique_id=637719205 node_paths=PackedStringArray("mesh", "preview_mesh", "collision_shape", "building_area", "building_area_collision_shape", "selectable_object")]
+[node name="Cart" type="StaticBody3D" unique_id=637719205 node_paths=PackedStringArray("mesh", "collision_shape", "building_area", "building_area_collision_shape", "selectable_object")]
 collision_layer = 8
 script = ExtResource("1_cart")
 type = ExtResource("2_type")
 mesh = NodePath("mesh")
-preview_mesh = NodePath("preview")
 collision_shape = NodePath("CollisionShape3D")
 building_area = NodePath("BuildingArea")
 building_area_collision_shape = NodePath("BuildingArea/CollisionShape3D")
@@ -83,11 +82,6 @@ mesh = SubResource("CylinderMesh_wheel")
 [node name="wheel_r" type="MeshInstance3D" parent="mesh" unique_id=801414421]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 1.1, 0.3, 1.1)
 mesh = SubResource("CylinderMesh_wheel")
-
-[node name="preview" type="MeshInstance3D" parent="." unique_id=700489797]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-visible = false
-mesh = SubResource("BoxMesh_cart")
 
 [node name="selectable object" type="Node3D" parent="." unique_id=1342475012 node_paths=PackedStringArray("highlight")]
 script = ExtResource("3_select")

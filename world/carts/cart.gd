@@ -1,4 +1,4 @@
-class_name Cart extends Building
+class_name Cart extends Depot
 # Not a building: an object a unit takes up and pulls behind it, slowed by it. It's a storage on its faction's board,
 # standing or pulled; haulers chase it.
 
@@ -6,9 +6,6 @@ const WAKE_DISTANCE := 20.0 # Further than a unit and the cart close in before t
 
 @export var starting_stock: Dictionary[StrategicResource.Type, int] = {}
 var puller: Unit
-
-func _init() -> void:
-	construction_complete = true
 
 func _ready() -> void:
 	super._ready()

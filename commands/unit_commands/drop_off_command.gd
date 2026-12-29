@@ -23,7 +23,7 @@ static func begin(unit: Unit, own) -> DropOffCommand:
 	return command
 
 func enter(unit: Unit) -> void:
-	var to := target as Building
+	var to := target as Depot
 	_material = unit.inventory.resource.type
 	_expected = mini(unit.inventory.resource.amount, to.room())
 	to.expect(_material, _expected)
@@ -45,7 +45,7 @@ func interact(unit: Unit, _times := 1) -> void:
 	var count := carried.amount if carried and carried.type == _material else 0
 	var expected := _expected
 	_expected = 0
-	var given := (target as Building).deliver(_material, count, expected)
+	var given := (target as Depot).deliver(_material, count, expected)
 	if given > 0: carried.amount -= given
 	unit.set_command(begin(unit, home))
 
@@ -54,8 +54,8 @@ func _chases() -> bool:
 
 func _open() -> bool:
 	if not is_instance_valid(target) or target.is_queued_for_deletion(): return false
-	return target == home or (target as Building).storage
+	return target == home or (target as Depot).storage
 
 func _give_back() -> void:
-	if _expected > 0 and is_instance_valid(target): (target as Building).unexpect(_material, _expected)
+	if _expected > 0 and is_instance_valid(target): (target as Depot).unexpect(_material, _expected)
 	_expected = 0

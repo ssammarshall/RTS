@@ -11,7 +11,7 @@ Each faction's `Workforce` (`factions/workforce.gd`, `Faction.workforce`) knows 
 
 ### Slots
 
-- **A building's slots** (`Building.slots`, job script → most workers) are copied from its type when the type is set, so one building can change them (the stress test gives its site mines 100,000). A site takes `BuildingType.site_slots` (builders) and a built building `BuildingType.slots`, copied again when it's built (`Building._apply_type()`; until scope 5 a site offered none). A `ResourceBuilding` offers no gatherer slots while it has no spawn in range.
+- **A building's slots** (`Building.slots`, job script → most workers) are copied from its type when the type is set, so one building can change them (the stress test gives its site mines 100,000). A site takes `BuildingType.site_slots` (builders) and a built building `BuildingType.slots`, copied again when it's built (`Building._make_jobs()`; until scope 5 a site offered none). A `ResourceBuilding` offers no gatherer slots while it has no spawn in range.
 - **The jobs a building hands out** are `Building.jobs()`: a site's builders and haulers (one template per job in `site_slots`), or the built building's own `job` and a hauler template for a `Hauler` in its `slots` (a storage's since scope 7). `Building.work_job(unit)` is the one with the most free slots that the unit may take (ties: slot order), so a building's jobs fill evenly; auto-sort, right-clicks and `F` all go through `assign_worker()`.
 - **`Building.fixed`** (job script → count) holds the counts the player set, a protected target: it replaces the slot count as the cap, auto-sort never takes from it, and workers over a lowered count lose their job (`set_fixed()`, a count below 0 hands the job back to auto-sort).
 - **A job holds one slot** at its `Job.workplace`: `Job.work_at(unit, building)` gives the old slot back and takes the new one (`Building.take_slot` / `release_slot`, which keep `workers` and a count per job). `Unit.set_job()` gives the slot back when a job ends. A Gatherer takes its slot when it connects to its mine (`_connect`), so a gatherer that switches mine moves its slot.
@@ -50,7 +50,7 @@ Each faction's `Workforce` (`factions/workforce.gd`, `Faction.workforce`) knows 
 ## Implementation notes
 
 - `factions/workforce.gd`, `factions/faction.gd` (`workforce`)
-- `world/buildings/building.gd`: `priority`, `slots`, `fixed`, `workers`, `jobs`, `work_job`, `has_free_slot`, `has_slot_for`, `make_room`, `free_slots`, `take_slot` / `release_slot`, `set_fixed`, `_update_workforce`, `_apply_type`; `world/interactable.gd`: `assign_worker`, for buildings and resource spawns alike ([Building Classes](building-classes.md))
+- `world/buildings/building.gd`: `slots`, `fixed`, `workers`, `jobs`, `work_job`, `has_free_slot`, `has_slot_for`, `make_room`, `free_slots`, `take_slot` / `release_slot`, `set_fixed`, `_update_workforce`, `_make_jobs`; `world/depot.gd`: `priority`, `faction`; `world/interactable.gd`: `assign_worker`, for buildings and resource spawns alike ([Building Classes](building-classes.md))
 - `world/buildings/building_type.gd`: `priority` (default 3), `slots`, `site_slots`
 - `units/jobs/job.gd` (`workplace`, `work_at`), `units/jobs/gatherer.gd` (`_can_work_at`), `units/jobs/builder.gd`, `units/jobs/hauler.gd` ([Logistics](logistics.md))
 - `units/unit.gd`: `held_by_player`, `_update_idle`

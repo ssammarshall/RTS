@@ -17,8 +17,8 @@ var output_queued := false
 var _unit: Unit
 var _material := 0
 var _amount := 0
-var _source: Building
-var _dest: Building
+var _source: Depot
+var _dest: Depot
 var _loaded := false
 var _waiting := false
 var _replan := false
@@ -91,12 +91,12 @@ func wake_up() -> bool:
 	return true
 
 # False once the source it's walking to stopped giving the load, or the storage it's taking it to stopped taking it.
-func leg_open(at: Building) -> bool:
+func leg_open(at: Depot) -> bool:
 	if at == _dest: return _open(at)
 	return at != _source or _loaded or _source.gives & (1 << _material) != 0
 
 # At the source the load is picked up; where it goes it's handed over.
-func arrived(unit: Unit, at: Building) -> void:
+func arrived(unit: Unit, at: Depot) -> void:
 	if _amount == 0: return
 	if at == _source and not _loaded:
 		var got := _source.pick_up(_material, _amount)
@@ -141,10 +141,10 @@ func reach_source(unit: Unit) -> bool:
 func in_place() -> bool:
 	return is_instance_valid(_source) and is_instance_valid(_dest) and _stands(_source, _source_at) and _stands(_dest, _dest_at)
 
-static func _stands(at: Building, pos: Vector3) -> bool:
+static func _stands(at: Depot, pos: Vector3) -> bool:
 	return not at.moving and at.global_position == pos
 
-func _again(unit: Unit, source: Building, dest: Building) -> bool:
+func _again(unit: Unit, source: Depot, dest: Depot) -> bool:
 	return _serves() and _reserve(unit) and _source == source and _dest == dest
 
 func teardown(unit: Unit) -> void:
@@ -217,7 +217,7 @@ func _wait_on(board: Logistics, material: int, priority: int, kind: Logistics.Li
 	_queued_on = board.get_instance_id()
 	board.wait(self, material, priority, kind)
 
-func _haul(to: Building, from: Building) -> HaulCommand:
+func _haul(to: Depot, from: Depot) -> HaulCommand:
 	var leg := HaulCommand.new(self, to, from)
 	_leg = leg.get_instance_id()
 	_in_full = false

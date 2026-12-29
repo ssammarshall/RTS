@@ -1,5 +1,5 @@
-class_name GroundPile extends Building
-# Loads dropped on the ground. Built from the start, it isn't carved into the navmesh and is on the building layer only.
+class_name GroundPile extends Depot
+# Loads dropped on the ground. It isn't carved into the navmesh and is on the building layer only.
 # It gives everything it holds as outputs, so haulers empty it, and it's removed once empty.
 
 const MERGE_DISTANCE := 3.0
@@ -8,7 +8,6 @@ const SCENE_PATH := "res://world/buildings/ground_pile/ground_pile.tscn" # Loade
 static var _scene: PackedScene
 
 func _init() -> void:
-	construction_complete = true
 	removed_when_empty = true
 
 # The unit's load goes onto the nearest of its faction's piles within MERGE_DISTANCE, or a new one at its feet.

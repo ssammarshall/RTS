@@ -22,23 +22,30 @@ func _process(_delta: float) -> void:
 
 func display_building_info(selected: Interactable) -> void:
 	var info := selected.type.title
+	var depot := selected as Depot
+	if depot: info += _stock_info(depot)
 	var building := selected as Building
-	if building: info += _building_info(building)
+	if building: info += _work_info(building)
 	var spawn := selected as ResourceSpawn
 	if spawn: info += "\n%s %d" % [StrategicResource.Type.keys()[spawn.resource.type], spawn.resource.amount]
 	text = info
 
-static func _building_info(building: Building) -> String:
+static func _stock_info(depot: Depot) -> String:
 	var info := ""
-	var stock := building.stock
-	var site := not building.construction_complete and not building.cancelled
-	if site: info += "\nBuilt %d%%" % floori(building.build_progress() * 100.0)
+	var stock := depot.stock
+	var site := depot as Building
+	if site and (site.construction_complete or site.cancelled): site = null
+	if site: info += "\nBuilt %d%%" % floori(site.build_progress() * 100.0)
 	if stock.capacity > 0:
 		for kind in StrategicResource.Type.values():
 			if not stock.allows(kind): continue
 			info += "\n%s %d" % [StrategicResource.Type.keys()[kind], stock.amount(kind)]
-			if site: info += " / %d" % building.type.cost[kind]
-		if not site and not building is GroundPile: info += "\n%d / %d" % [stock.total, stock.capacity]
+			if site: info += " / %d" % site.type.cost[kind]
+		if not site and not depot is GroundPile: info += "\n%d / %d" % [stock.total, stock.capacity]
+	return info
+
+static func _work_info(building: Building) -> String:
+	var info := ""
 	if building.cancelled: info += "\nAbandoned"
 	if not building.jobs().is_empty() and not building.slots.is_empty():
 		info += "\nPriority %d" % building.priority
