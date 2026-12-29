@@ -190,6 +190,10 @@ Decided 2026-10-13: haulers belong to a building and keep it stocked from the ne
 
 - [ ] **Unit stats**, the first scope (decided 2026-12-22, [unit types](gameplay/unit-types.md#stats-decided-2026-12-22)): each unit has its own values, set from its type's base and kept in its identity record; only the stats a phase reads, so intelligence here (the bar for skilled jobs) and strength in Phase 7
 - [ ] Items and materials as data (replace the fixed `ItemData.Type` / `StrategicResource.Type` enums)
+  - **Ideas, not decided (2026-12-28, [crafting](gameplay/crafting-and-materials.md#implementation-notes)):**
+    - `Stockpile` holds counts of materials and a list of individual items, for storage buildings and ground piles alike.
+    - A unit's load can be items, not only a `StrategicResource`.
+    - `Logistics` can track at most 21 kinds, so gear could be grouped by category on the board.
 - [ ] Staffed production buildings, crafting on the scheduler; their own input and output buffers, with a minimum stockpile the player sets (decided 2026-12-22)
 - [ ] **Workshop** (named 2026-12-22): wood + stone → tools and basic weapons (decided 2026-12-22: pickaxe, woodaxe and hammer from wood and stone; clubs and spears from wood)
 - [ ] **Stonecutter:** stone → sharpened stone → better tools / sharper weapons

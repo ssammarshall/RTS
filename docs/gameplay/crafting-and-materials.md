@@ -115,6 +115,10 @@ Wooden weapons + obsidian ──► Blacksmith ──► Obsidian-edged weapons
 - `items/item_data.gd`: `enum Type { NONE, PICKAXE, AXE, SWORD, SHIELD, SPEAR }`. A fixed enum won't scale to materials × item kinds. Moving to data (`ItemData` with kind + material + stats) is the rule 7 approach.
 - `items/strategic_resource.gd`: `enum Type { Food, Wood, Gold, Stone }` would need Sharpened stone and Obsidian (and bones later). The same data-vs-enum question applies.
 - `units/components/inventory.gd`: equip/unequip/use item already exist.
+- **Ideas, not decided (2026-12-28),** for when items and materials become data:
+  - **`Stockpile` holds counts of materials and a list of individual items,** since each item has its own durability. Storage buildings and `GroundPile` both get this from it.
+  - **A unit's load can be items,** not only a `StrategicResource` (`Inventory.resource` now).
+  - **The board can track at most 21 kinds:** `Logistics` uses 64-bit masks with three lines per material (stock spare anywhere, outputs, room in a storage). Gear could be grouped by category on the board ([Logistics](../technical/logistics.md)).
 - Weapons and armor only matter once [combat](combat.md) exists (Phase 7). Phase 6 can make and equip them before then.
 - Materials are stored per building and must be hauled ([Buildings & Construction](buildings-and-construction.md#storage)), so production buildings need their inputs delivered.
 
