@@ -11,7 +11,7 @@
 
 - `world/buildings/building.gd` (680 lines before step 1) held four things: reach and work spots, stock and hauling, job slots, and construction. `Cart`, `GroundPile` and `ResourceSpawn` extended it and set `construction_complete = true` to skip the parts that don't apply.
 - Scopes 8–11 add to buildings (the lumber camp, mine placement, the building menu, self-assigning). The split gets bigger the longer it waits.
-- **Trees aren't the reason:** thousands of them can't each be a node whatever they extend ([Buildings & Construction](../gameplay/buildings-and-construction.md#performance-considerations)). Scope 8 still measures how they're stored.
+- **Trees aren't the reason:** a node for each of thousands of them is expected to cost too much, whatever they extend ([Buildings & Construction](../gameplay/buildings-and-construction.md#performance-considerations)). Scope 8's measurements decide how they're stored.
 
 ## Design
 
