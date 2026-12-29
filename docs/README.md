@@ -69,7 +69,7 @@ docs/
 | [Crafting & Materials](gameplay/crafting-and-materials.md) | Gameplay | Idea (tools, tiers, durability, obsidian edges, the workshop and blacksmith split and who keeps gear decided 2026-12-22) |
 | [Castes](gameplay/castes.md) | Gameplay | In progress (Phase 5 scope 2, 2026-10-13): slave and warrior castes as data, per-faction counts; slaves do all labor (building since scope 5); slave masters later; laborers and skilled in Phase 6, caste changes and labor shortages decided 2026-12-22; when slaves can have weapons changed 2026-12-28; the slave fighting pit and slave challenges fought in it decided the same day |
 | [Control & Respect](gameplay/control-and-respect.md) | Gameplay | Idea (the two values, what changes them and what low values lead to decided 2026-12-28; Phase 15) |
-| [Combat](gameplay/combat.md) | Gameplay | Idea (first version decided 2026-12-22: melee and ranged, damage minus armor, basic morale, RTS orders and stances, durability; who can loot, and passive units defending themselves, decided 2026-12-28; take captives moved to Phase 13, and where challenges and duels are fought decided, the same day) |
+| [Combat](gameplay/combat.md) | Gameplay | Idea (first version decided 2026-12-22: melee and ranged, damage minus armor, basic morale, RTS orders and stances, durability; who can loot, and passive units defending themselves, decided 2026-12-28; take captives moved to Phase 13, where challenges and duels are fought and carried bodies decided, and disease noted as a maybe, the same day) |
 | [Slave Revolts](gameplay/slave-revolts.md) | Gameplay | Idea (triggers, warnings, spreading, the end and the aftermath decided 2026-12-22; how control leads to a revolt 2026-12-28) |
 | [Settlements & Territory](gameplay/settlements-and-territory.md) | Gameplay | Idea (warband start, capture, claimed territory; Phase 5 uses a cart stand-in, on `map_0` since 2026-10-26, pulled by a slave; weight and upgrades later; claims, capture, starts and the cart's pullers decided 2026-12-22; the cart's mode decided 2026-12-23; a pulled cart open to haulers built 2026-12-27; named territories are regions, decided 2026-12-28) |
 | [Regions](gameplay/regions.md) | Gameplay | Idea (borders, loaded and simulated regions, and notable units decided 2026-12-28; Phase 11) |
@@ -78,8 +78,8 @@ docs/
 | [Group Formations](gameplay/formations.md) | Gameplay | Idea (stub code exists; placing, facing, shapes and re-forming decided 2026-12-22) |
 | [Chief Unit](gameplay/chief.md) | Gameplay | Idea (actions, third-person orders, succession and becoming chieftain decided 2026-12-22; exile, respect and losing slowly 2026-12-28) |
 | [Camera & Control Modes](gameplay/camera-and-control.md) | Gameplay | Done (Phase 3, 2026-10-11) |
-| [Orc Pits](gameplay/orc-pits.md) | Gameplay | Idea (extraction decided 2026-12-22: slaves pull orcs out from a pit building; pits infinite for now) |
-| [World & Setting](lore/world.md) | Lore | Idea (where pits and orcs come from, who fights whom, chieftains and the story's shape decided 2026-12-22) |
+| [Orc Pits](gameplay/orc-pits.md) | Gameplay | Idea (extraction decided 2026-12-22: slaves pull orcs out from a pit building; pits infinite in Phase 10; how pits form, grow and end decided 2026-12-28, Phase 17) |
+| [World & Setting](lore/world.md) | Lore | Idea (where pits and orcs come from, who fights whom, chieftains and the story's shape decided 2026-12-22; what wakes the corruption and creates pits changed 2026-12-28) |
 | [Factions](lore/factions.md) | Lore | Idea (choosing a faction, what subfactions change, why orcs war, human growth and where slaves come from decided 2026-12-22) |
 | [Flavor Text](lore/flavor-text.md) | Lore | Drafting (shown as a short overlay over the game and saved to a journal, decided 2026-12-22) |
 

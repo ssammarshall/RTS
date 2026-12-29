@@ -220,20 +220,22 @@ AFTER        Magic, dark lords, story campaign
   - Upgrades across various areas (how it works is undecided), such as pit building upgrades that lower average casualties or speed up extraction.
   - Performance: an unlock changes values stored on the faction or type once. Units don't look up techs every think.
 - [ ] **Carrying bodies** · M · core · needs: Phase 7's corpses
-  - Performance: bodies become loads, so after a battle hundreds may need hauling. They stay pooled and still sink away in the end.
+  - Performance: bodies become loads, so after a battle hundreds may need hauling. They stay pooled, and orc bodies still sink on a timer unless brought to a pit to enhance it (decided 2026-12-28).
 - [ ] **Burial rites** · S · maybe · needs: carrying bodies
-  - Burying chieftains or strong warriors improves a pit.
+  - Burying chieftains, or strong or respected warriors, improves a pit.
 - [ ] **Pit depletion** · S · core · needs: Phase 10
-  - Pits can run dry.
-- [ ] **Pit growth** · M · core · needs: pit depletion
-  - Pits grow and shrink. New ones form where many orcs have died; only orc deaths and blood can create them.
-  - Performance: deaths are counted per map cell as they happen, not by searching for bodies.
-- [ ] **Pit cultivation** · M · core · needs: pit growth, carrying bodies
-  - Pits are created and sustained by orc blood, with human blood only a supplement (from Phase 18).
+  - Pulling out too many orcs too quickly depletes a pit. Small pits can be fully depleted and become unusable; large ones only slow down. A nearly depleted pit gives next to no orcs and refills very slowly (decided 2026-12-28, [Orc Pits](gameplay/orc-pits.md#how-pits-form-grow-and-end-decided-2026-12-28)).
+  - Performance: refilling is worked out from rates and time, not ticked.
+- [ ] **Pit growth** · M · core · needs: pit depletion, Phase 7's corpses
+  - Pits grow and shrink. Natural growth is extremely slow, and neglect never closes a pit. ~~New ones form where many orcs have died; only orc deaths and blood can create them.~~ Changed 2026-12-28: new, shallow ones form where enough orc bodies decompose close together, sunk ones included. Blood only enhances a pit.
+  - Performance: bodies are counted per map cell where they sink, not by searching for them.
+- [ ] **Pit cultivation** · M · core · needs: the tech system, pit growth, carrying bodies
+  - Feeding and cultivating, unlocked by tech, is the main way to grow a pit's size and output (decided 2026-12-28).
+  - ~~Pits are created and sustained by orc blood~~ Orc bodies create pits and orc blood enhances them (changed 2026-12-28), with human blood only a supplement (from Phase 18).
 - [ ] **Pit types** · M · core · needs: Phase 10
-  - Blightpit, Ironpit and Deeppit, each with its own slave, warrior and elite ratios.
+  - Blightpit, Ironpit and Deeppit, each with its own slave, warrior and elite ratios. A new pit's type depends on its location and which orcs died (decided 2026-12-28).
 - [ ] **Bloodpits** · S · core · needs: pit types, pit growth
-  - Temporary pits triggered by a nearby battle or a sacrifice.
+  - ~~Temporary pits triggered by a nearby battle or a sacrifice.~~ Changed 2026-12-28: lasting pits that form on a battlefield, where the blood is, or where enough orcs are sacrificed close together.
 - [ ] **Pit dangers** · S · core · needs: Phase 10
   - Pits swallow units that try to cross them.
   - Performance: the pit finds units on it through the spatial grid on its own think. Paths should avoid pits without a check per unit.
@@ -247,7 +249,7 @@ AFTER        Magic, dark lords, story campaign
   - Performance: it can cover the whole map. A coarse grid with only the edge cells advanced, a few per think, and dead trees changed in batches.
 - [ ] **Fire** · L · core · needs: spreading corruption (for burning pits)
   - Lumber, wood and planks can burn and be destroyed, whether built or not. Fire brings the simple burning and destruction of finished buildings it needs; damage by tool and material stays in [Unscheduled](#unscheduled) (decided 2026-12-28).
-  - Burned pits let the land slowly recover, which gives humans a reason to attack them.
+  - Burned pits let the land slowly recover, which gives humans a reason to attack them. Only fire destroys a large pit (decided 2026-12-28).
   - Performance: fire is a state per building or map cell that spreads on thinks, with pooled effects. Many buildings lost at once re-bake many navmesh tiles, so removals are batched.
 
 ### Phase 18: Humans
@@ -300,9 +302,9 @@ Kept, but in no phase yet. An item moves into a phase when it's picked up. Sizes
 - [ ] **Injuries and healers** · L · core · needs: Phase 14's unit status, Phase 13's traits
   - Wound types, medicine and disfigurement.
   - Performance: healing is a rare think, not a tick per wound.
-- [ ] **Disease** · M · maybe · needs: injuries and healers
-  - Can affect wounded and injured units.
-  - Performance: spreading rolls only for units near a sick one, through the spatial grid, on scheduled ticks.
+- [ ] **Disease** · M · maybe · needs: injuries and healers, Phase 17's carrying bodies, Phase 18's humans
+  - Can affect wounded and injured units. The aim is a version that spreads, including from rotting corpses, and hits humans harder than orcs. Designed with the features it needs (2026-12-28, [Combat](gameplay/combat.md#disease-maybe-2026-12-28)).
+  - Performance: spreading rolls only for units near a sick one or a rotting corpse, through the spatial grid, on scheduled ticks.
 - [ ] **Stealth** · L · core · needs: Phase 11's fog of war
   - Hiding and moving unseen, depending on terrain and unit. A completely new system.
   - Performance: detection is checked on thinks, only near hidden units.

@@ -1,6 +1,6 @@
 # World & Setting
 
-**Status:** Idea (where pits and orcs come from, who fights whom, chieftains and the story's shape decided 2026-12-22)
+**Status:** Idea (where pits and orcs come from, who fights whom, chieftains and the story's shape decided 2026-12-22; what wakes the corruption and creates pits changed 2026-12-28)
 
 ## Summary
 
@@ -23,8 +23,8 @@ The fiction of the game: who the orcs are, where they come from, and what the wo
 
 The corruption is **evil, dark magic corrupting the earth**.
 
-- **Sleeping rot:** the evil lies buried in the land, and enough orc blood wakes it. Nobody knows who or what put it there, so each tribe tells its own origin story.
-- **Only orc blood and deaths create new pits.**
+- **Sleeping rot:** the evil lies buried in the land, and ~~enough orc blood wakes it~~ decomposing orc bodies wake it (changed 2026-12-28). Nobody knows who or what put it there, so each tribe tells its own origin story. Its origin stays a mystery.
+- ~~**Only orc blood and deaths create new pits.**~~ Changed 2026-12-28: **only decomposing orc bodies create new pits,** when enough of them lie close together. Orc blood doesn't create pits or wake the corruption by itself, but strengthens it.
 - **Coming home:** the earth swallows dead orcs. Nobody knows where they go, only that burying a great warrior brings stronger orcs.
 - **Born half-remembering:** new orcs wake already knowing hate, hunger and how to fight. Some mutter names or words nobody taught them, and no one can explain it.
 - **The urge:** every orc feels a pull to multiply and conquer, and none knows where it comes from.
@@ -53,7 +53,7 @@ The corruption is **evil, dark magic corrupting the earth**.
 
 ## Open questions
 
-- [x] What causes the pits? Is the corruption natural, magical, or caused by something? **Evil, dark magic buried in the land, woken by orc blood; nobody knows who or what put it there** (decided 2026-12-22).
+- [x] What causes the pits? Is the corruption natural, magical, or caused by something? **Evil, dark magic buried in the land, woken by decomposing orc bodies and strengthened by orc blood; nobody knows who or what put it there** (decided 2026-12-22, bodies instead of blood 2026-12-28).
 - [x] Does the corruption spread? Could that become a gameplay mechanic? **Yes, slowly over fertile land and faster when a pit is fed; barren land, rock and water stop it; a mechanic later** (decided 2026-12-22).
 - [x] Who is the empire opposed by? (see [Factions](factions.md): orc and human factions with subfactions) **"Empire" is only flavor text; everyone wants to kill orcs, and dark lords become the central antagonists later** (decided 2026-12-22).
 - [x] Where does the [chief](../gameplay/chief.md) fit? The first orc pulled from a pit? **No special origin for now: a generic character** (decided 2026-12-22).

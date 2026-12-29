@@ -1,7 +1,7 @@
 # Combat
 
-**Status:** Idea (first version decided 2026-12-22: melee and ranged, damage minus armor, basic morale, RTS orders and stances, durability; who can loot, and passive units defending themselves, decided 2026-12-28; take captives moved to Phase 13, and where challenges and duels are fought decided, the same day)
-**Roadmap phase:** 7; take captives in 13, trait-driven duels, slaves' challenges and punishments in 15, injuries, stealth, the other later commands and a complex damage model unscheduled ([next roadmap](../ROADMAP-NEXT.md))
+**Status:** Idea (first version decided 2026-12-22: melee and ranged, damage minus armor, basic morale, RTS orders and stances, durability; who can loot, and passive units defending themselves, decided 2026-12-28; take captives moved to Phase 13, where challenges and duels are fought and carried bodies decided, and disease noted as a maybe, the same day)
+**Roadmap phase:** 7; take captives in 13, trait-driven duels, slaves' challenges and punishments in 15, carried bodies in 17, injuries, disease, stealth, the other later commands and a complex damage model unscheduled ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 
@@ -78,6 +78,14 @@ Inspired by Age of Empires and Total War.
 - **Any unit can loot gear directly from any pile,** whichever faction it belongs to (decided 2026-12-28). That includes slaves, who carry looted weapons but only equip them to defend themselves or to attack during a revolt ([Castes](castes.md#labor-rules)).
 - **Haulers only collect from their own faction's piles** (decided 2026-12-28).
 - Bones come only from humans and animals, later.
+- **Later, bodies can be carried** (decided 2026-12-28, Phase 17). Orc bodies still sink on a timer unless they're brought to a [pit](orc-pits.md#how-pits-form-grow-and-end-decided-2026-12-28) to enhance it. Sunk bodies keep decomposing in the ground, and enough of them close together form a new pit.
+- **Maybe: rites** for strong or respected warriors.
+
+### Disease (maybe, 2026-12-28)
+
+- **A maybe, for later.** The aim is a version that spreads, including from rotting corpses.
+- **It hits humans harder than orcs.**
+- **Design it with the related features:** injuries and healers, carried bodies, and humans.
 
 ## Open questions
 
@@ -90,6 +98,7 @@ Inspired by Age of Empires and Total War.
 - [x] RTS combat commands: attack-move, stances (aggressive / defensive / hold)? **Attack, attack-move, guard, fall back; aggressive, defensive (the default), hold ground and passive stances** (decided 2026-12-22).
 - [x] Do weapons wear out in combat (durability)? **Yes, by material tier; obsidian edges break fastest** (decided 2026-12-22).
 - [x] Death: do corpses stay, and are bones/skulls from the dead a source of armor? **Bodies stay a while, then sink into the ground; gear drops; bones only from humans and animals, later** (decided 2026-12-22).
+- [ ] If disease is added, which corpses lie long enough to rot and spread it? Orc bodies sink on a timer; what happens to human and animal bodies isn't decided.
 
 ## Performance considerations
 
@@ -99,6 +108,7 @@ Inspired by Age of Empires and Total War.
 - **Damage is applied as events,** and health bars and UI update on the event queue rather than every frame.
 - **Morale breaks on events** (a force's losses counted as they happen), not by checking every unit each frame; slow healing is a rare think, not a per-frame tick.
 - **Projectiles, hit effects and corpses are pooled.**
+- **Disease (maybe) spreads by rolls** only for units near a sick one or a rotting corpse, through the spatial grid, on scheduled ticks.
 - Far-away fights (Reduced/Dormant) can be resolved coarsely, e.g. damage per think tick without animations.
 
 ## Implementation notes
@@ -117,4 +127,5 @@ Inspired by Age of Empires and Total War.
 - [Chief Unit](chief.md)
 - [Unit Identity](unit-identity.md)
 - [Unit Types](unit-types.md)
+- [Orc Pits](orc-pits.md)
 - [Performance](../technical/performance.md)
