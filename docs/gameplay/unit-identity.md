@@ -1,6 +1,6 @@
 # Unit Identity
 
-**Status:** Idea (who has identity, traits, fame and infamy, standing and names decided 2026-12-22; each unit's own stats come in Phase 6; plain units may have no stored name or traits, 2026-12-28)
+**Status:** Idea (who has identity, traits, fame and infamy, standing and names decided 2026-12-22; each unit's own stats come in Phase 6; plain units may have no stored name or traits, and control and respect as their own system, 2026-12-28)
 **Roadmap phase:** 6 (its first fields, the unit's own stats), 13 (names, traits, fame and infamy, standing, inspection); status in 14, control and respect in 15 ([next roadmap](../ROADMAP-NEXT.md); needs [Combat](combat.md), Phase 7)
 
 ## Summary
@@ -38,8 +38,8 @@ Units aren't interchangeable. Nearly every unit has its own **name**, **stats** 
 ### Standing (decided 2026-12-22)
 
 - **Standing** is a unit's caste, rank and place in its faction.
-- **Higher standing feeds a future control/respect system**, like the control over slave populations: how likely other units are to take orders from a unit and obey it. A higher-ranking unit has more command, control and respect among its own caste and the castes below it.
-- **Shame is part of that system**, so units can go down in rank and caste as well as up ([Castes](castes.md#changing-caste-decided-2026-12-22)).
+- ~~**Higher standing feeds a future control/respect system**, like the control over slave populations: how likely other units are to take orders from a unit and obey it. A higher-ranking unit has more command, control and respect among its own caste and the castes below it.~~ Changed 2026-12-28: **control and respect are their own system** ([Control & Respect](control-and-respect.md)). Respect is what warriors think of the chieftain and each captain, and control is how well those leaders hold the slaves. Warriors with low respect still follow orders, sometimes slowly.
+- **Shame** comes with that system, so units can go down in rank and caste as well as up ([Castes](castes.md#changing-caste-decided-2026-12-22)).
 
 ### Status (decided 2026-12-22)
 
@@ -57,7 +57,7 @@ Units aren't interchangeable. Nearly every unit has its own **name**, **stats** 
 - [x] Are traits fixed at birth (pulled from a pit), earned, or both? **Both, plus traits from faction, subfaction, caste and maybe race; some are temporary** (decided 2026-12-22).
 - [ ] What earns notoriety: kills, duels, conquests, surviving battles? Can it be lost? **Winning battles; ideally lost only through defeat and shame** (decided 2026-12-22). Still open: the full list of what earns it, once more of the surrounding systems are built.
 - [x] Are notoriety, fame and status three separate values or one? **Fame and infamy are one scale, seen by the viewer; status is a unit's condition, a separate system** (decided 2026-12-22).
-- [ ] What does status unlock: promotion to commander/lord, eligibility to become chieftain, followers? **Standing feeds the future control/respect system: how willingly other units obey** (decided 2026-12-22). Still open: the details of the control/respect system.
+- [ ] What does status unlock: promotion to commander/lord, eligibility to become chieftain, followers? **Standing feeds the future control/respect system: how willingly other units obey** (decided 2026-12-22). That system was decided 2026-12-28 ([Control & Respect](control-and-respect.md)). Still open: how standing affects respect and control, beyond who is chieftain or captain.
 - [x] Do warriors have individual names? Generated how? **Every orc and human, from a pool of names; the player can rename them; titles for great feats** (decided 2026-12-22).
 - [x] Is enemy warrior notoriety visible (a feared, named enemy champion)? **Only if it was earned against your faction, or through intel** (decided 2026-12-22).
 
@@ -78,6 +78,7 @@ Units aren't interchangeable. Nearly every unit has its own **name**, **stats** 
 
 - [Unit Types](unit-types.md)
 - [Castes](castes.md)
+- [Control & Respect](control-and-respect.md)
 - [Chief Unit](chief.md)
 - [Combat](combat.md)
 - [Faction Conquest](faction-conquest.md)

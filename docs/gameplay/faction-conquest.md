@@ -1,6 +1,6 @@
 # Faction Conquest
 
-**Status:** Idea (confederation, breaking away, the chieftain duel and the player's own faction decided 2026-12-22; exile 2026-12-28)
+**Status:** Idea (confederation, breaking away, the chieftain duel and the player's own faction decided 2026-12-22; exile, and warriors with low respect breaking away, 2026-12-28)
 **Roadmap phase:** 13; breaking away in 15, human factions in 18 ([next roadmap](../ROADMAP-NEXT.md); needs [Combat](combat.md), Phase 7)
 
 ## Summary
@@ -29,13 +29,14 @@ Orc factions are constantly at war with each other. A defeated faction isn't sim
 
 ### Breaking away (decided 2026-12-22)
 
-- **Confederates can rebel or break away.** With low control and respect ([standing](unit-identity.md#standing-decided-2026-12-22)), orcs with a subfaction identity can form a splinter faction and try to overthrow or kill the chieftain, or escape to re-form their faction (or a new one under another name).
+- **Confederates can rebel or break away.** With low [control and respect](control-and-respect.md), orcs with a subfaction identity can form a splinter faction and try to overthrow or kill the chieftain, or escape to re-form their faction (or a new one under another name).
+- **Any warriors with low respect can break away too** (decided 2026-12-28, [Control & Respect](control-and-respect.md)): they may quietly leave to form a faction, plot a subfaction to challenge the chieftain, or revolt openly, with or without the slaves. A respected captain with low respect for the chieftain is a prime contender to lead a split.
 - This should be different from a [slave revolt](slave-revolts.md).
 
 ### The chieftain duel (decided 2026-12-22)
 
 - **Started by a challenge**, which either chieftain can declare only outside of combat, with its warband around it and in line of sight of the opposing chieftain.
-- **The challenge can be refused** without penalty if the challenger is considered weaker. Refusing an orc of equal or greater strength costs the chieftain a lot of respect.
+- **The challenge can be refused** without penalty if the challenger is considered weaker. Refusing an orc of equal or greater strength costs the chieftain a lot of [respect](control-and-respect.md#respect-decided-2026-12-28).
 - **Both sides stand back** while the chieftains duel.
 - **What happens to the losing side** depends on its warriors, and whether any have traits that make them step forward, rebel, and so on ([Chief](chief.md#duels-and-succession-decided-2026-12-22)).
 
@@ -74,6 +75,7 @@ Orc factions are constantly at war with each other. A defeated faction isn't sim
 
 - [Factions](../lore/factions.md)
 - [Castes](castes.md)
+- [Control & Respect](control-and-respect.md)
 - [Slave Revolts](slave-revolts.md)
 - [Combat](combat.md)
 - [Chief Unit](chief.md)

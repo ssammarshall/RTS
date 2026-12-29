@@ -1,7 +1,7 @@
 # Castes
 
-**Status:** In progress (labor rules designed 2026-10-13; castes built in Phase 5 scope 2 the same day; laborers, skilled, caste changes and labor shortages decided 2026-12-22; when slaves can have weapons changed 2026-12-28, and where challenges are fought decided the same day)
-**Roadmap phase:** 5 (labor rules), 6 (laborers and skilled), extended in 7 (warrior duties); slave masters, caste changes and brand marks in 15, human castes in 18 ([next roadmap](../ROADMAP-NEXT.md))
+**Status:** In progress (labor rules designed 2026-10-13; castes built in Phase 5 scope 2 the same day; laborers, skilled, caste changes and labor shortages decided 2026-12-22; when slaves can have weapons changed 2026-12-28; the slave fighting pit and slave challenges fought in it decided the same day)
+**Roadmap phase:** 5 (labor rules), 6 (laborers and skilled), extended in 7 (warrior duties); slave masters, caste changes, the slave fighting pit and brand marks in 15, human castes in 18 ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 
@@ -31,26 +31,36 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 - **Warriors are built for combat and aren't put on manual labor** (chopping wood, mining stone…) by the game.
 - **Labor shortages** (decided 2026-12-22): the game detects a shortage itself, but warriors never take labor jobs on their own. The chieftain can set **mandates** that make warriors take labor jobs during shortages ([Chief](chief.md)).
 - **The player can assign any unit to a task below its caste** (decided 2026-12-22): a warrior can do hard labor, but a slave can't be a slave master. Livestock and the chieftain are the exceptions.
-- **Warriors doing labor** (decided 2026-12-22) perform exceptionally well at slave jobs, but over time build resentment toward the chieftain and/or the tribe, and negative traits. This feeds the future **control/respect system**: how the tribe sees its chieftain and its most prominent members. Low control over the tribe and low respect among warriors bring more challenges, revolts, or even mutiny and civil war.
-- **Slaves normally have no weapons.** The only exceptions are when they're **revolting**, taking part in a **challenge** or **duel**, or (added 2026-12-28) **defending themselves** when attacked, e.g. by wild animals or humans.
-- **Slaves can carry weapons without equipping them** (decided 2026-12-28), whether freshly crafted, dropped or looted from a pile, as any unit can ([Combat](combat.md#death-decided-2026-12-22)). A slave only equips a looted weapon when it's ready to use it, to defend itself or to attack during a revolt.
+- **Warriors doing labor** (decided 2026-12-22) perform exceptionally well at slave jobs, but over time build resentment toward the chieftain and/or the tribe, and negative traits. It lowers their **respect** for the chieftain and captains (decided 2026-12-28, [Control & Respect](control-and-respect.md)). Low control and low respect bring more challenges, revolts, or even mutiny and civil war.
+- **Slaves normally have no weapons.** The only exceptions are when they're **revolting**, taking part in a **challenge** or **duel**, or (added 2026-12-28) **defending themselves** when attacked, e.g. by wild animals or humans. In a slave fight in the [slave fighting pit](#the-slave-fighting-pit-decided-2026-12-28), a slave has only what it carries or can grab (decided 2026-12-28).
+- **Slaves can carry weapons without equipping them** (decided 2026-12-28), whether freshly crafted, dropped or looted from a pile, as any unit can ([Combat](combat.md#death-decided-2026-12-22)). A slave only equips a looted weapon when it's ready to use it: to defend itself, to attack during a revolt, or in a slave fight in the pit.
 - Only the skilled can make the better weapons (obsidian).
 - **Phase 5 (decided 2026-10-13): slaves do all labor, and warriors are never handed labor jobs.** Mandates and assigning below caste come later.
 
 ### Changing caste (decided 2026-12-22)
 
-- **Slave to warrior: through a challenge.** A slave who formally challenges a warrior and beats it in combat earns its freedom and becomes a warrior ([Combat](combat.md)). Attacking or killing a warrior without a proper challenge isn't a path to freedom: that slave is simply revolting or escaping. The **slave fighting pit** (Phase 15) is where these challenges are fought, not a second way up (decided 2026-12-28).
-- **A slave who loses a challenge** and dies in the fight raises the faction's control over its slaves, who become less willing to revolt. One who survives can be killed for the same effect, or strung up as an example until it dies, for a longer-lasting one ([Slave Revolts](slave-revolts.md)).
+- **Slave to warrior: through a challenge.** A slave who formally challenges a warrior and beats it in combat earns its freedom and becomes a warrior ([Combat](combat.md)). Attacking or killing a warrior without a proper challenge isn't a path to freedom: that slave is simply revolting or escaping. **This is the only way up** (decided 2026-12-28): the player can set up a challenge but can't skip it. It has to be fought in the [slave fighting pit](#the-slave-fighting-pit-decided-2026-12-28), and fights between slaves never promote.
+- **A slave who loses a challenge** and dies in the fight raises the faction's [control](control-and-respect.md#control-decided-2026-12-28) over its slaves, who become less willing to revolt. One who survives can be killed for the same effect, or strung up as an example until it dies, for a longer-lasting one ([Slave Revolts](slave-revolts.md)).
 - **Warrior to slave.** Enemy warriors can be enslaved, and most likely have traits for aggressiveness and willingness to challenge authority. Your own warriors can ideally be enslaved too, most likely as punishment for challenging the chieftain, losing and surviving. Warriors fresh from a pit can be enslaved at once for an extra strong workforce, but are more likely to revolt, escape or challenge authority.
 - **Laborer to skilled: through work and exposure**, with enough intelligence. Very few orcs are born skilled.
 - **Slaves can't learn a skill** unless they already have a trait that helps with it. A slave who learns one stays a slave, since it is already branded, and ranks as a skilled slave. Slaves can also work skilled jobs at a penalty, where the player allows it ([Buildings](buildings-and-construction.md#staffing-and-specialization)).
-- Standing can also fall: shame, part of the future control/respect system, can lower an orc's rank and caste ([Unit Identity](unit-identity.md)).
+- Standing can also fall: shame can lower an orc's rank and caste ([Unit Identity](unit-identity.md#standing-decided-2026-12-22)).
+
+### The slave fighting pit (decided 2026-12-28)
+
+A building where slaves fight to entertain the tribe's non-slaves. It can also host duels and challenges.
+
+- **Slave fights never promote.** The slaves are unarmed, unless one carries a tool or weapon or is within grabbing range of one.
+- **A slave's challenge to a warrior has to be fought here.** Every other challenge and duel can be fought anywhere.
+- **Holding a duel or challenge here gives bonuses:** a chieftain who wins gains control and respect, and a winner with an audience can gain a positive [trait](unit-identity.md#traits-decided-2026-12-22).
+- **Its events raise control** over the slaves ([Control & Respect](control-and-respect.md)).
 
 ### Slave masters (described 2026-10-13)
 
 - Stronger orcs or warriors are assigned as **slave masters**, who control the slave population. They set how fast and how often riots and revolts happen ([Slave Revolts](slave-revolts.md)), how fast slaves work and how long they last, and are in charge of where resources go.
 - **Slave masters are assigned automatically**, unless the player overrides it, e.g. to pick a specific warrior (decided 2026-12-22). There can be several.
 - **How many slaves a master manages, and how well, depends on its traits and stats**, mainly menace and strength (decided 2026-12-22).
+- **Strong slave masters raise control** over the slaves (decided 2026-12-28, [Control & Respect](control-and-respect.md)).
 - A slave master either **auto-sorts** slaves to buildings by the buildings' priority, or puts a set number of slaves on specific buildings ([priorities and job slots](buildings-and-construction.md#priorities-and-job-slots-decided-2026-10-13)).
 - **Phase 5:** auto-sort and the per-building counts are a faction setting; the slave master unit and its effects come later.
 
@@ -60,6 +70,7 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 - **Standing, and fame and infamy** ([Unit Identity](unit-identity.md)): an orc's fame and infamy help set its standing, and standing can raise or lower its rank and caste.
 - **Conquest** ([Faction Conquest](faction-conquest.md)): a subjugated faction's whole population joins the conqueror's slave caste.
 - **Revolts** ([Slave Revolts](slave-revolts.md)): what happens when the slave caste pushes back.
+- **Control and respect** ([Control & Respect](control-and-respect.md)): how well the slaves are held, and what warriors think of the chieftain and captains.
 
 ## Open questions
 
@@ -69,6 +80,7 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 - [ ] Can an orc change caste? Slave → warrior through a challenge, warrior → slave as a punishment, promotion to skilled? **Yes: slave to warrior by challenge, warriors enslaved, laborers become skilled through work** (decided 2026-12-22). Still open: the full why and how of enslaving your own warriors as punishment.
 - [ ] How is a slave master assigned, how many slaves can one master manage, and how do masters change work speed, lifespan and revolts? **Automatically unless the player overrides it; several masters; their traits and stats, mainly menace and strength, set how many slaves they manage and how well** (decided 2026-12-22). Still open: the numbers, and exactly how a master changes work speed, lifespan and revolts.
 - [x] How does a skilled/specialized orc get that way (see specialization in [Buildings](buildings-and-construction.md#staffing-and-specialization))? **Laborers with enough intelligence move up through work and exposure; very few are born skilled** (decided 2026-12-22).
+- [ ] The slave fighting pit's numbers: how close grabbing range is, how big an audience has to be, and how much its bonuses are worth.
 - [x] Do human factions have castes or classes too (serfs, soldiers, smiths)? **Yes, and some keep human and/or orc slaves; details later** (decided 2026-12-22).
 
 ## Performance considerations
@@ -76,6 +88,7 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 - **Caste is a field on the unit's data** (part of its type/identity), not a class or node.
 - **Checking whether an orc can do a job is a table lookup** (caste → allowed jobs).
 - **Detecting a labor shortage uses per-faction caste counters,** updated on birth/death/enslavement/promotion events and never counted by scanning units.
+- **The slave fighting pit's audience is found through the [spatial partition](../technical/performance.md#spatial-partition)** when a fight ends, not with an `Area3D` around the pit.
 
 ## Implementation notes
 
@@ -89,6 +102,7 @@ Orc society is divided into **castes**. An orc's caste comes from its type and i
 
 - [Unit Types](unit-types.md)
 - [Unit Identity](unit-identity.md)
+- [Control & Respect](control-and-respect.md)
 - [Slave Revolts](slave-revolts.md)
 - [Buildings & Construction](buildings-and-construction.md)
 - [Combat](combat.md)

@@ -1,6 +1,6 @@
 # Slave Revolts
 
-**Status:** Idea (triggers, warnings, spreading, the end and the aftermath decided 2026-12-22)
+**Status:** Idea (triggers, warnings, spreading, the end and the aftermath decided 2026-12-22; how control leads to a revolt 2026-12-28)
 **Roadmap phase:** 15 ([next roadmap](../ROADMAP-NEXT.md); needs [Combat](combat.md), Phase 7)
 
 ## Summary
@@ -12,10 +12,12 @@ Slaves can rise up. Before a revolt they steal and hide weapons, and **how many 
 ### What triggers a revolt (decided 2026-12-22)
 
 - **Low control over the slaves, overwork, and slaves' negative traits.** Newly captured slaves and enslaved warriors are likelier to revolt ([Castes](castes.md#changing-caste-decided-2026-12-22)).
+- **Control falls in steps** (decided 2026-12-28, [Control & Respect](control-and-respect.md)): slaves first work slower, then steal and hide weapons, then revolt. Overwork, new captives, hunger and too few warriors lower it; strong slave masters, enough guards, slaves losing challenges, displayed rebels and slave fighting pit events raise it.
+- **Warriors with low respect** (decided 2026-12-28): many of them lower control too, and warriors who revolt openly may do it with the slaves.
 - **A revolt doesn't need a leader**, but one raises its morale and strength. A leader arises in secret to start it, and only if it has leadership traits and good standing among the slaves.
 - **Nearby enemies**, especially ones attacking the player, set off any revolt that was going to happen anyway.
 - **A slave losing a challenge to a warrior raises control over the slaves**, who become less willing to revolt. Dying in the fight or being killed afterwards has the same effect; being strung up as an example until death lasts longer ([Castes](castes.md#changing-caste-decided-2026-12-22)).
-- The slave-to-warrior ratio and food come later.
+- ~~The slave-to-warrior ratio and food come later.~~ Changed 2026-12-28: both count through control, as too few warriors and hunger.
 
 ### Planning: contraband
 
@@ -45,7 +47,7 @@ Slaves can rise up. Before a revolt they steal and hide weapons, and **how many 
 
 - **Escaped slaves:** a big enough group can form its own faction, or join a nearby rival. Escaped slaves who are caught can be put back to work, or killed for control bonuses.
 - **The remaining slaves work as before**, unless too many slaves got away or too many warriors died. Then they start plotting the next revolt and/or escape, which lowers productivity for a time.
-- **Revolting slaves captured alive can be strung up on display**, which raises the other slaves' productivity for a while. The bonus fades some time after the displayed slaves have died.
+- **Revolting slaves captured alive can be strung up on display**, which raises control (decided 2026-12-28) and the other slaves' productivity for a while. The bonus fades some time after the displayed slaves have died.
 
 ### Other factions (decided 2026-12-22)
 
@@ -79,6 +81,7 @@ Slaves can rise up. Before a revolt they steal and hide weapons, and **how many 
 
 ## Related
 
+- [Control & Respect](control-and-respect.md)
 - [Castes](castes.md)
 - [Combat](combat.md)
 - [Faction Conquest](faction-conquest.md)

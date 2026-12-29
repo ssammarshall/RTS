@@ -143,14 +143,16 @@ AFTER        Magic, dark lords, story campaign
   - Performance: worked out per stockpile when it's read, not ticked per item.
 
 ### Phase 15: Control, respect and revolts
-**Docs:** [Castes](gameplay/castes.md), [Slave Revolts](gameplay/slave-revolts.md), [Unit Identity](gameplay/unit-identity.md#standing-decided-2026-12-22), [Chief](gameplay/chief.md), [Faction Conquest](gameplay/faction-conquest.md#breaking-away-decided-2026-12-22), [Combat](gameplay/combat.md#challenges-and-duels-decided-2026-12-22) · **Status:** Idea
+**Docs:** [Control & Respect](gameplay/control-and-respect.md), [Castes](gameplay/castes.md), [Slave Revolts](gameplay/slave-revolts.md), [Unit Identity](gameplay/unit-identity.md#standing-decided-2026-12-22), [Chief](gameplay/chief.md), [Faction Conquest](gameplay/faction-conquest.md#breaking-away-decided-2026-12-22), [Combat](gameplay/combat.md#challenges-and-duels-decided-2026-12-22) · **Status:** Idea
 
 **Goal:** a tribe has to be held together. Weak control or lost respect brings challenges, revolts and splits.
 
-- [ ] **Control and respect** · L · core · needs: Phase 13's standing
-  - Two values: how well the chieftain controls the tribe and its slaves, and how much its warriors respect the chieftain and other prominent members. They set how likely units are to obey.
+- [ ] **Control and respect** · L · core · needs: Phase 11's regions, Phase 13's standing
+  - Two values, tracked per region: how well the chieftain and captains hold the slaves, and what warriors think of the chieftain and each captain (decided 2026-12-28, [Control & Respect](gameplay/control-and-respect.md)).
+  - Low control slows work, then brings theft and hidden weapons, then a revolt. Warriors with low respect still follow orders, sometimes slowly.
+  - With no chieftain both fall over time, until revolts and splits end the game.
   - Includes shame, which can lower a unit's rank and caste, and its fame and infamy after a defeat.
-  - Performance: changed by events and stored per faction and per prominent unit, never worked out between every pair of units.
+  - Performance: changed by events and stored per region, one control value per faction and one respect value per leader, never worked out between every pair of units.
 - [ ] **Slave masters** · M · core · needs: control and respect
   - Performance: a master's effect is applied to its group of slaves when the group changes, not to each slave every think.
 - [ ] **Caste changes** · M · core · needs: Phase 6's castes, Phase 7's challenges
@@ -158,10 +160,10 @@ AFTER        Magic, dark lords, story campaign
 - [ ] **Brand marks** · S · core · needs: caste changes
   - A brand scar and white chalk mark slaves.
   - Performance: most units are slaves, so the marks can't add a draw call each or a new shader variant mid-game.
-- [ ] **Slave fighting pit** · M · core · needs: caste changes
-  - A building where formal challenges are fought. Beating a warrior in a challenge stays the only way for a slave to become one (decided 2026-12-28).
-- [ ] **Promotion by direct selection** · S · maybe · needs: caste changes
-  - Would change the rule above.
+- [ ] **Slave fighting pit** · M · core · needs: caste changes, control and respect, Phase 13's traits
+  - A building where slave fights entertain non-slaves. A slave's challenge to a warrior has to be fought in it, and stays the only way for a slave to become one; fights between slaves never promote (decided 2026-12-28, [Castes](gameplay/castes.md#the-slave-fighting-pit-decided-2026-12-28)).
+  - Other duels and challenges can be fought anywhere, but holding one here gives bonuses: control and respect for a chieftain who wins, and a possible positive trait for a winner with an audience.
+- [ ] ~~**Promotion by direct selection**~~ Dropped 2026-12-28: the player can set up a challenge but can't skip it.
 - [ ] **Challenge effects** · S · core · needs: control and respect, the slave fighting pit
   - A slave losing a challenge raises control over the slaves, more so if it's killed or strung up afterwards.
 - [ ] **Trait-driven duels** · M · core · needs: Phase 13's traits, fame and standing
@@ -170,10 +172,11 @@ AFTER        Magic, dark lords, story campaign
 - [ ] **Deeper chieftain duels** · M · maybe · needs: Phase 13's confederation, control and respect
   - How, when, where and how often they happen, and whether they end in confederation or continued conflict.
 - [ ] **Slave revolts** · L · core · needs: control and respect, slave masters
-  - Stolen and hidden weapons, spreading, rounding up and the aftermath. The risk also depends on the slave-to-warrior ratio and on food: meat lowers it (Phase 14).
+  - Stolen and hidden weapons, spreading, rounding up and the aftermath. The slave-to-warrior ratio and food count through control: too few warriors and hunger lower it (decided 2026-12-28). Meat lowers the risk (Phase 14).
   - Performance: a revolt is a battle that starts all at once, with many units turning Full. Spreading only rolls for slaves near it, on scheduled ticks.
 - [ ] **Warrior plots** · M · core · needs: control and respect
-  - Mutiny and civil war when respect is low.
+  - Mutiny and civil war when respect is low: warriors quietly leave to form a faction, plot a subfaction to challenge the chieftain, or revolt openly, with or without the slaves (decided 2026-12-28).
+  - A respected captain with low respect for the chieftain is a prime contender to split off and challenge.
   - Performance: as for slave revolts.
 - [ ] **Breakaways** · M · core · needs: Phase 13's confederation, control and respect
   - Confederates split off, overthrow the chieftain or re-form their old faction.
@@ -183,7 +186,7 @@ AFTER        Magic, dark lords, story campaign
 - [ ] **Punishments and combat trials** · M · maybe · needs: control and respect
   - For warriors who flee a battle.
 
-**Open questions:** How does a breakaway or a warrior plot differ from a slave revolt in practice?
+**Open questions:** How does a breakaway or a warrior plot differ from a slave revolt in practice? Numbers and thresholds are in [Control & Respect](gameplay/control-and-respect.md#open-questions).
 
 ### Phase 16: Versus mode ★ the main mode
 **Docs:** none yet for its features; [World & Setting](lore/world.md#story-decided-2026-12-22), [Settlements & Territory](gameplay/settlements-and-territory.md#starts-decided-2026-12-22), [Orc Pits](gameplay/orc-pits.md#population-cap-decided-2026-12-22), [Factions](lore/factions.md) · **Status:** Idea

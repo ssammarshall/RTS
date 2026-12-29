@@ -20,7 +20,7 @@ How a match is won and lost. Until humans exist, the last orc tribe standing win
 ### Losing (decided 2026-12-28)
 
 - **At once,** with no warriors and no settlements.
-- **Slowly,** with no chieftain: the player keeps playing but gradually loses control, ending in game over ([Chief](chief.md#duels-and-succession-decided-2026-12-22)). This needs Phase 15's control and respect.
+- **Slowly,** with no chieftain: the player keeps playing, but control and the warriors' respect both fall over time, and the revolts and splits that follow end in game over ([Chief](chief.md#duels-and-succession-decided-2026-12-22)). This needs Phase 15's [control and respect](control-and-respect.md).
 
 ## Open questions
 
@@ -40,6 +40,7 @@ How a match is won and lost. Until humans exist, the last orc tribe standing win
 
 - [Faction Conquest](faction-conquest.md)
 - [Chief Unit](chief.md)
+- [Control & Respect](control-and-respect.md)
 - [Settlements & Territory](settlements-and-territory.md)
 - [Regions](regions.md)
 - [Castes](castes.md)

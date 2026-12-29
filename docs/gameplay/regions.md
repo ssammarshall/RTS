@@ -21,6 +21,7 @@ The world is split into **regions** that are separate but feel seamless. Only th
 - **Simulated:** every other region. This is a fourth level, but it applies to a whole region instead of a unit. A simulated region has no unit nodes, only group totals and its notable units.
 - **Its output is worked out from rates and time away,** and recalculated on events such as a raid, a full storage or a depleted pit (pits are infinite until [Phase 17](../ROADMAP-NEXT.md#phase-17-pits-corruption-and-tech)).
 - **AI factions use the same system.**
+- **Control and respect are tracked per region** ([Control & Respect](control-and-respect.md)).
 
 ### Notable and plain units (decided 2026-12-28)
 
@@ -56,6 +57,7 @@ The world is split into **regions** that are separate but feel seamless. Only th
 - [Settlements & Territory](settlements-and-territory.md)
 - [Unit Identity](unit-identity.md)
 - [Match Rules](match-rules.md)
+- [Control & Respect](control-and-respect.md)
 - [Camera & Control Modes](camera-and-control.md)
 - [Orc Pits](orc-pits.md)
 - [Performance](../technical/performance.md)

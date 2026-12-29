@@ -1,7 +1,7 @@
 # Combat
 
-**Status:** Idea (first version decided 2026-12-22: melee and ranged, damage minus armor, basic morale, RTS orders and stances, durability; who can loot, and passive units defending themselves, decided 2026-12-28; take captives moved to Phase 13 the same day)
-**Roadmap phase:** 7; take captives in 13, trait-driven duels and punishments in 15, injuries, stealth, the other later commands and a complex damage model unscheduled ([next roadmap](../ROADMAP-NEXT.md))
+**Status:** Idea (first version decided 2026-12-22: melee and ranged, damage minus armor, basic morale, RTS orders and stances, durability; who can loot, and passive units defending themselves, decided 2026-12-28; take captives moved to Phase 13, and where challenges and duels are fought decided, the same day)
+**Roadmap phase:** 7; take captives in 13, trait-driven duels, slaves' challenges and punishments in 15, injuries, stealth, the other later commands and a complex damage model unscheduled ([next roadmap](../ROADMAP-NEXT.md))
 
 ## Summary
 
@@ -31,6 +31,8 @@ What's already decided elsewhere:
 - **A challenge is a claim to another's rank or position:** a slave challenges a warrior, or a warrior challenges the chieftain (only at similar or greater strength). A slave who formally challenges a warrior and beats it earns its freedom and becomes a warrior; attacking or killing a warrior without a proper challenge isn't a path to freedom, only revolting or escaping ([Castes](castes.md#changing-caste-decided-2026-12-22)). Slaves can be armed for a challenge.
 - **A duel is between two units of the same or similar caste**, and comes from traits, fame and standing, e.g. an orc whose trait makes it jealous of, or likely to defy, a same-caste orc with higher perceived standing ([Unit Identity](unit-identity.md)). Trait-driven duels are mostly later content.
 - **A chieftain against a rival chieftain is also a duel.** Losing it opens a faction to confederation but doesn't guarantee it ([Faction Conquest](faction-conquest.md), [Chief](chief.md#duels-and-succession-decided-2026-12-22)).
+- **A slave's challenge to a warrior has to be fought in the [slave fighting pit](castes.md#the-slave-fighting-pit-decided-2026-12-28)** (decided 2026-12-28). Every other challenge and duel can be fought anywhere, but holding it in the pit gives bonuses.
+- **Results change respect and control** (decided 2026-12-28, [Control & Respect](control-and-respect.md)): the chieftain and captains gain respect by winning duels, challenges and battles, and lose it by losing battles or refusing an equal or stronger challenger. Slaves losing challenges raise control over the slaves.
 
 ### Morale (decided 2026-12-22)
 
@@ -108,6 +110,7 @@ Inspired by Age of Empires and Total War.
 ## Related
 
 - [Castes](castes.md)
+- [Control & Respect](control-and-respect.md)
 - [Crafting & Materials](crafting-and-materials.md)
 - [Slave Revolts](slave-revolts.md)
 - [Faction Conquest](faction-conquest.md)

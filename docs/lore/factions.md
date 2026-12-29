@@ -14,7 +14,7 @@ The game will have multiple factions: **orc factions** and **human factions**, e
 - **Caste system:** orcs are divided into castes by type and standing in the tribe: leaders, warriors, skilled, laborers and slaves (see [Castes](../gameplay/castes.md)).
 - **The economy runs on slave labor.** Slaves extract, haul, build and make basic tools. Warriors guard the stockpiles, police the slaves, raid other tribes and humans, and hunt. Warriors don't do manual labor unless the chieftain mandates it during a shortage, or the player assigns them.
 - **Where slaves come from** (decided 2026-12-22): they're either born slaves, designated when pulled from a pit, or captured from other tribes and enslaved.
-- **Slaves go unarmed** except in a revolt, a challenge or a duel, or when defending themselves (the last added 2026-12-28, see [Castes](../gameplay/castes.md#labor-rules)). Slaves planning to revolt steal and hide weapons (see [Slave Revolts](../gameplay/slave-revolts.md)).
+- **Slaves go unarmed** except in a revolt, a challenge or a duel, or when defending themselves (the last added 2026-12-28, see [Castes](../gameplay/castes.md#labor-rules)). In slave fights in the slave fighting pit they have only what they carry or can grab. Slaves planning to revolt steal and hide weapons (see [Slave Revolts](../gameplay/slave-revolts.md)).
 - Orcs are pulled from the earth at [pits](../gameplay/orc-pits.md) (see [World & Setting](world.md)).
 - **The chieftain duel** (decided 2026-12-22): declared outside of combat, with both warbands present and in line of sight of each other; both sides stand back while the chieftains fight ([Faction Conquest](../gameplay/faction-conquest.md#the-chieftain-duel-decided-2026-12-22)).
 
