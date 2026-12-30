@@ -66,13 +66,9 @@ func next_command(previous: UnitCommand = null) -> UnitCommand:
 	_source_at = _source.global_position
 	_dest_at = _dest.global_position
 	if source_leg >= 0.0 and stood and coarse_trips:
-		var to_source := _walk_ticks(source_leg)
-		return HaulTripCommand.new(self, to_source + _walk_ticks(leg), to_source, _source_spot)
+		var to_source := _walk_ticks(_unit, source_leg)
+		return HaulTripCommand.new(self, to_source + _walk_ticks(_unit, leg), to_source, _source_spot)
 	return command
-
-# Ticks a walking or jumping unit takes for a leg of `length`; it arrives on the first tick it's there by.
-func _walk_ticks(length: float) -> int:
-	return ceili(length / _unit.current_speed * Engine.physics_ticks_per_second)
 
 # Woken while waiting: a hauler that still has nothing to carry keeps waiting where it was going, with its claim.
 func think(unit: Unit, _delta: float) -> void:

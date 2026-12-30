@@ -28,6 +28,10 @@ func next_command(_previous: UnitCommand = null) -> UnitCommand:
 func home() -> Building:
 	return workplace if is_instance_valid(workplace) else null
 
+# Ticks a walking or jumping unit takes for a leg of `length`; it arrives on the first tick it's there by.
+static func _walk_ticks(unit: Unit, length: float) -> int:
+	return ceili(length / unit.current_speed * Engine.physics_ticks_per_second)
+
 func copy() -> Job:
 	var job := Job.new()
 	return job

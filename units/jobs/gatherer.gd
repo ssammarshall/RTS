@@ -139,17 +139,13 @@ func next_command(previous: UnitCommand = null) -> UnitCommand:
 		_left_pile = false
 		if _steady and pile_leg >= 0.0 and leg >= 0.0 and coarse_trips:
 			var tps := Engine.physics_ticks_per_second
-			var to_pile_end := _walk_ticks(pile_leg) + roundi(_unit.inventory.resource_limit * InteractCommand.INTERACT_INTERVAL * tps)
-			return TripCommand.new(self, to_pile_end + _walk_ticks(leg), to_pile_end, _pile_spot)
+			var to_pile_end := _walk_ticks(_unit, pile_leg) + roundi(_unit.inventory.resource_limit * InteractCommand.INTERACT_INTERVAL * tps)
+			return TripCommand.new(self, to_pile_end + _walk_ticks(_unit, leg), to_pile_end, _pile_spot)
 	else: # Leaving the pile.
 		_left_pile = regular and carried == _unit.inventory.resource_limit
 		_pile_leg = leg if _left_pile and _steady else -1.0
 		_pile_spot = _unit.global_position
 	return command
-
-# Ticks a walking or jumping unit takes for a leg of `length`; it arrives on the first tick it's there by.
-func _walk_ticks(length: float) -> int:
-	return ceili(length / _unit.current_speed * Engine.physics_ticks_per_second)
 
 func set_first_command(command: InteractCommand) -> void:
 	schedule.clear()
