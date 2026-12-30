@@ -6,21 +6,21 @@ const RAY_LENGTH: float = 1000
 const SCREEN_MARGIN: int = 16
 
 # Return 3d position of mouse.
-func mouse_raycast_3d_position(camera: Camera3D, mouse_pos: Vector2, mask: int = 1) -> Vector3:
+func mouse_raycast_3d_position(camera: Camera3D, mouse_pos: Vector2, mask: int = CollisionLayer.WORLD_MASK) -> Vector3:
 	var result:Dictionary = mouse_raycast(camera, mouse_pos, mask)
 	
 	if result.has("position"):return result["position"]
 	else:return Vector3.ZERO
 
 # Returns collision from raycast.
-func mouse_raycast_collider(camera: Camera3D, mouse_pos: Vector2, mask: int = 1) -> Object:
+func mouse_raycast_collider(camera: Camera3D, mouse_pos: Vector2, mask: int = CollisionLayer.WORLD_MASK) -> Object:
 	var result: Dictionary = mouse_raycast(camera, mouse_pos, mask)
 	
 	if result.has("collider"):return result["collider"]
 	else:return null
 
 # Return dictionary of raycast intersection from mouse position.
-func mouse_raycast(camera: Camera3D, mouse_pos: Vector2, mask: int = 1) -> Dictionary:
+func mouse_raycast(camera: Camera3D, mouse_pos: Vector2, mask: int = CollisionLayer.WORLD_MASK) -> Dictionary:
 	var from: Vector3 = camera.project_ray_origin(mouse_pos)
 	var to: Vector3 = from + camera.project_ray_normal(mouse_pos) * RAY_LENGTH
 	var ray_query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to)

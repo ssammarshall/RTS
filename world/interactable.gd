@@ -43,7 +43,7 @@ func _enter_tree() -> void:
 	if not map or not map.is_ancestor_of(self): return
 	_map = map
 	grid_handle = map.interactable_grid.insert(self, Vector2(global_position.x, global_position.z))
-	if get_collision_layer_value(Global.COLLISION_LAYER.WORLD): map.nav_grid.add_obstruction(self)
+	if get_collision_layer_value(CollisionLayer.WORLD): map.nav_grid.add_obstruction(self)
 
 func _exit_tree() -> void:
 	if grid_handle < 0: return
@@ -56,9 +56,9 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	select(false)
-	set_collision_layer_value(Global.COLLISION_LAYER.BUILDING, true)
-	interaction_area.set_collision_layer_value(Global.COLLISION_LAYER.BUILDING, true)
-	interaction_area.set_collision_mask_value(Global.COLLISION_LAYER.BUILDING, true)
+	set_collision_layer_value(CollisionLayer.BUILDING, true)
+	interaction_area.set_collision_layer_value(CollisionLayer.BUILDING, true)
+	interaction_area.set_collision_mask_value(CollisionLayer.BUILDING, true)
 
 func _type_changed() -> void:
 	pass

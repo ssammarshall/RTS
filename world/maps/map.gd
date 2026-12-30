@@ -33,7 +33,7 @@ func _ready() -> void:
 	SignalBus.building_remove_last.connect(Callable(_on_building_remove_last))
 
 	nav_grid.build(terrain_root)
-	var faces := Heightmap.terrain_faces(terrain_root, 1 << (Global.COLLISION_LAYER.TERRAIN - 1))
+	var faces := Heightmap.terrain_faces(terrain_root, CollisionLayer.TERRAIN_MASK)
 	_heightmap_task = WorkerThreadPool.add_task(_bake_heightmap.bind(faces))
 
 # Waits for the bake if it's still running, which only happens right after the map loads.

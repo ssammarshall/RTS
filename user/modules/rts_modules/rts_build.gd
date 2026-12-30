@@ -1,5 +1,11 @@
 class_name RTSBuild extends UserModule
 
+const GROUND_MASK := CollisionLayer.WORLD_MASK | CollisionLayer.BUILDING_MASK | CollisionLayer.TERRAIN_MASK
+
+const GREEN_TRANSPARENT := Color("43e34366")
+const RED_TRANSPARENT := Color("fa0d4e49")
+const YELLOW_TRANSPARENT := Color("ffe64366")
+
 var building: Building
 var can_place_building := false
 var can_rotate_building := false
@@ -19,7 +25,7 @@ func _on_start_building_placement(user: User, bldg: Building) -> void:
 	
 	user.get_tree().get_root().add_child(building)
 	building.display_building_preview(true)
-	building.set_interactable_collision_layer(1, false) # Disable collision when trying to place Building.
+	building.set_interactable_collision_layer(CollisionLayer.WORLD, false) # Disable collision when trying to place Building.
 
 func start_build(_user: User) -> void:
 	can_place_building = false
@@ -40,7 +46,7 @@ func update(user: User, _delta: float) -> void:
 		rotate_building(user)
 		return
 	
-	var pos: Vector3 = Util.mouse_raycast_3d_position(user.camera_rig.camera, user.camera_rig.mouse_current_position, 0b10000)
+	var pos: Vector3 = Util.mouse_raycast_3d_position(user.camera_rig.camera, user.camera_rig.mouse_current_position, CollisionLayer.TERRAIN_MASK)
 	if pos == Vector3.ZERO: return
 	
 	building.global_position = pos
@@ -58,7 +64,7 @@ func _discard() -> void:
 func check_building_placement(user: User) -> bool:
 	if not building: return false
 	
-	building.set_preview_color(Global.RED_TRANSPARENT)
+	building.set_preview_color(RED_TRANSPARENT)
 	
 	if building.interaction_area.has_overlapping_areas() or building.units_in_reach(): return false
 	
@@ -78,7 +84,7 @@ func check_building_placement(user: User) -> bool:
 		var from := area_corners[i]
 		var to := from + Vector3(0, -20, 0)
 		var ray_query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to)
-		ray_query.collision_mask = 0b11001
+		ray_query.collision_mask = GROUND_MASK
 		
 		var camera_rig: CameraRig = user.camera_rig
 		var camera: Camera3D = camera_rig.camera
@@ -98,10 +104,10 @@ func check_building_placement(user: User) -> bool:
 	if building is ResourceBuilding:
 		var rb := building as ResourceBuilding
 		if rb.spawns_in_range().is_empty():
-			rb.set_preview_color(Global.YELLOW_TRANSPARENT)
+			rb.set_preview_color(YELLOW_TRANSPARENT)
 		else:
-			rb.set_preview_color(Global.GREEN_TRANSPARENT)
-	else: building.set_preview_color(Global.GREEN_TRANSPARENT)
+			rb.set_preview_color(GREEN_TRANSPARENT)
+	else: building.set_preview_color(GREEN_TRANSPARENT)
 	
 	return true
 
@@ -116,7 +122,7 @@ func place_building(user: User) -> bool:
 		return false
 	
 	building.display_building_preview(true) # Keep Building preview active.
-	building.set_interactable_collision_layer(4, true) # Allow Units to pass thru Building but keep Building selectable by User.
+	building.set_interactable_collision_layer(CollisionLayer.BUILDING, true) # Allow Units to pass thru Building but keep Building selectable by User.
 	
 	SignalBus.building_placed.emit(building)
 	

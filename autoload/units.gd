@@ -134,7 +134,7 @@ func _raise(unit: Unit) -> void:
 func pick(camera: Camera3D, screen_pos: Vector2) -> Unit:
 	var origin := camera.project_ray_origin(screen_pos)
 	var dir := camera.project_ray_normal(screen_pos)
-	var hit := Util.mouse_raycast(camera, screen_pos, 1 << (Global.COLLISION_LAYER.TERRAIN - 1))
+	var hit := Util.mouse_raycast(camera, screen_pos, CollisionLayer.TERRAIN_MASK)
 	if hit.is_empty() or dir.y > -0.01: return null
 	var ground: Vector3 = hit.position
 	var top := origin + dir * maxf((ground.y + PICK_HEIGHT - origin.y) / dir.y, 0.0)
@@ -181,8 +181,8 @@ func _new_body(shape: CapsuleShape3D) -> RigidBody3D:
 	body.axis_lock_angular_x = true
 	body.axis_lock_angular_z = true
 	body.physics_material_override = _body_material
-	body.collision_layer = 1 << (Global.COLLISION_LAYER.UNIT - 1)
-	body.collision_mask = 1 << (Global.COLLISION_LAYER.WORLD - 1)
+	body.collision_layer = CollisionLayer.UNIT_MASK
+	body.collision_mask = CollisionLayer.WORLD_MASK
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	body.add_child(collision)

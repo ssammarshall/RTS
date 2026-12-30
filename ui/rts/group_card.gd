@@ -1,5 +1,7 @@
 class_name GroupCard extends Control
 
+const UNIT_CARD: PackedScene = preload("res://ui/rts/unit_card.tscn")
+
 @export var label: Label
 @export var h_box_container: HBoxContainer
 
@@ -24,7 +26,8 @@ func setup(grp: Group) -> void:
 	var i: int = 0
 	units = group.units
 	for unit in units:
-		var new_card := unit.create_unit_card(group_number + i)
+		var new_card := UNIT_CARD.instantiate() as UnitCard
+		new_card.setup(group_number + i, unit)
 		add_unit(new_card)
 		new_card.card_selected.connect(_on_card_selected)
 		i += 1

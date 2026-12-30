@@ -1,7 +1,7 @@
 class_name RTSController extends Controller
 # Handle User input while in RTS MODE.
 
-const CLICK_MASK := 0b11101 # Every layer but UNIT.
+const CLICK_MASK := CollisionLayer.WORLD_MASK | CollisionLayer.RESERVED_MASK | CollisionLayer.BUILDING_MASK | CollisionLayer.TERRAIN_MASK # Every layer but UNIT.
 
 enum MODE {
 	DEFAULT,

@@ -23,10 +23,12 @@ var _built_tick := 0
 var _build_task: ThinkTask
 
 const PREVIEW_TRANSPARENCY := 0.5
+const BUILDING_PREVIEW_MATERIAL: ShaderMaterial = preload("res://world/buildings/building_preview_material.tres")
+const WHITE_TRANSPARENT := Color("ffffff49")
 
 func _ready() -> void:
 	super._ready()
-	preview_mesh.material_overlay = Global.BUILDING_PREVIEW_MATERIAL
+	preview_mesh.material_overlay = BUILDING_PREVIEW_MATERIAL
 	preview_mesh.transparency = PREVIEW_TRANSPARENCY
 
 func _update_lists() -> void:
@@ -146,7 +148,7 @@ func display_building_preview(display: bool) -> void:
 	if display:
 		mesh.hide()
 		preview_mesh.show()
-		set_preview_color(Global.WHITE_TRANSPARENT)
+		set_preview_color(WHITE_TRANSPARENT)
 	else:
 		mesh.show()
 		preview_mesh.hide()
@@ -292,7 +294,7 @@ func complete_construction() -> void:
 		Scheduler.remove(_build_task)
 		_build_task = null
 	display_building_preview(false)
-	set_interactable_collision_layer(Global.COLLISION_LAYER.WORLD, true)
+	set_interactable_collision_layer(CollisionLayer.WORLD, true)
 	if _map: _map.nav_grid.add_obstruction(self)
 	_update_workforce()
 	_offer_slots()

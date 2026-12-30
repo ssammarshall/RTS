@@ -195,7 +195,7 @@ func _act_driven(delta: float) -> void:
 func _ground_hit() -> Dictionary:
 	if not _ground_query:
 		_ground_query = PhysicsRayQueryParameters3D.new()
-		_ground_query.collision_mask = 1 << (Global.COLLISION_LAYER.WORLD - 1)
+		_ground_query.collision_mask = CollisionLayer.WORLD_MASK
 	var pos := global_position
 	_ground_query.from = pos
 	_ground_query.to = pos + Vector3.DOWN * (height * 0.5 + DRIVEN_GROUND_MARGIN)
@@ -339,13 +339,6 @@ func is_at(node: Node3D, slack := 0.0) -> bool:
 func select(value: bool) -> void:
 	selectable.is_selected = value
 	selected.emit(value)
-
-# Create UnitCard with information for this Unit and given index.
-func create_unit_card(index: int) -> UnitCard:
-	var unit_card := Global.UNIT_CARD.instantiate() as UnitCard
-	unit_card.setup(index, self)
-
-	return unit_card
 
 # Back to a new unit's state, for reuse through Units.release. Its load is dropped on the ground.
 func reset() -> void:

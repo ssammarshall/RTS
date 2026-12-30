@@ -1,13 +1,18 @@
 class_name BuildingPanel extends PanelContainer
 
-@export var button: Button
-@export var storage_button: Button
+@export var building_scenes: Array[PackedScene]
+@export var buttons: HBoxContainer
 
 var user: User
 
 func _ready() -> void:
-	button.pressed.connect(_place.bind(Global.MINE))
-	storage_button.pressed.connect(_place.bind(Global.STORAGE))
+	for scene in building_scenes:
+		var building := scene.instantiate() as Building
+		var button := Button.new()
+		button.text = building.type.title
+		building.free()
+		button.pressed.connect(_place.bind(scene))
+		buttons.add_child(button)
 
 func _place(scene: PackedScene) -> void:
 	SignalBus.start_building_placement.emit(user, scene.instantiate() as Building)

@@ -61,13 +61,6 @@ func select(value: bool) -> void:
 	for unit in units:
 		unit.select(value)
 
-# Create GroupCard to be used by GUI.
-func create_group_card() -> GroupCard:
-	var group_card := Global.GROUP_CARD.instantiate() as GroupCard
-	group_card.setup(self)
-	
-	return group_card
-
 # Add path to each Unit's PathFinder.
 func add_path_pos(pos: Vector3) -> void:
 	for unit in units:

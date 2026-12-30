@@ -1,5 +1,7 @@
 class_name AvailableUnitsContainer extends Control
 
+const GROUP_CARD: PackedScene = preload("res://ui/rts/group_card.tscn")
+
 @export var background: HBoxContainer # Doesn't do anything...
 
 var user: User:
@@ -29,7 +31,8 @@ func _on_double_click_timer_timeout() -> void:
 	is_double_click = false
 
 func load_group(group: Group) -> void:
-	var new_card := group.create_group_card()
+	var new_card := GROUP_CARD.instantiate() as GroupCard
+	new_card.setup(group)
 	new_card.card_selected.connect(Callable(_on_card_selected))
 	
 	group_cards.append(new_card)
