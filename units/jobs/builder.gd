@@ -26,7 +26,7 @@ func copy() -> Builder:
 	builder.building = building
 	return builder
 
-func _again(unit: Unit, source: Depot, dest: Depot) -> bool:
+func _again(unit: Unit, source: StockHolder, dest: StockHolder) -> bool:
 	return not building.can_build() and super._again(unit, source, dest)
 
 func _plan(unit: Unit) -> UnitCommand:

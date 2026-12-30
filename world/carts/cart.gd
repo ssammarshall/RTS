@@ -1,4 +1,4 @@
-class_name Cart extends Depot
+class_name Cart extends StockHolder
 # Not a building: an object a unit takes up and pulls behind it, slowed by it. It's a storage on its faction's board,
 # standing or pulled; haulers chase it.
 

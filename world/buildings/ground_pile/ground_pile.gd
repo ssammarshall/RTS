@@ -1,4 +1,4 @@
-class_name GroundPile extends Depot
+class_name GroundPile extends StockHolder
 # Loads dropped on the ground. It isn't carved into the navmesh and is on the building layer only.
 # It gives everything it holds as outputs, so haulers empty it, and it's removed once empty.
 

@@ -4,7 +4,7 @@ class_name WaitAtCommand extends InteractCommand
 
 var job: Hauler
 
-func _init(hauler: Hauler, at: Building, _from: Depot = null) -> void:
+func _init(hauler: Hauler, at: Building, _from: StockHolder = null) -> void:
 	super(at, _from)
 	job = hauler
 

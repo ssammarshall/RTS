@@ -1,4 +1,4 @@
-class_name Building extends Depot
+class_name Building extends StockHolder
 
 var job: Job = null
 

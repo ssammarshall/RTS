@@ -1,4 +1,4 @@
-class_name Depot extends Interactable
+class_name StockHolder extends Interactable
 # Holds stock and posts it on its faction's board.
 
 var stock := Stockpile.new()

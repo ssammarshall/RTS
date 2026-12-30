@@ -1,5 +1,5 @@
 class_name Logistics extends RefCounted
-# A faction's board of stock. Per material: the buildings with some to spare and how much in all, what buildings still
+# A faction's board of stock. Per material: the holders with some to spare and how much in all, what buildings still
 # need below their minimums, by priority, and the storages with room for it. A hauler takes the nearest stock its
 # priority may take; a storage's haulers only take outputs, the stock spare anywhere but at a storage; a producer's
 # carry its outputs to the nearest storage with room. One that finds none waits here, and a wake-only think wakes as many
@@ -35,15 +35,15 @@ func _init() -> void:
 	for i in _queued.size() * PRIORITIES: _queues.append([])
 	_heads.resize(_queues.size())
 
-# A building's spare stock of `material` is now `spare`, changed by `spare_delta`; what it needs changed by
+# A holder's spare stock of `material` is now `spare`, changed by `spare_delta`; what it needs changed by
 # `unmet_delta`. An output is spare stock anywhere but at a storage.
-func post(building: Depot, material: int, spare: int, spare_delta: int, unmet_delta: int, priority: int, output: bool) -> void:
+func post(holder: StockHolder, material: int, spare: int, spare_delta: int, unmet_delta: int, priority: int, output: bool) -> void:
 	_free[material] += spare_delta
 	if output: _free_outputs[material] += spare_delta
 	_unmet[material * PRIORITIES + priority - 1] += unmet_delta
-	if _offer_index[material].has(building) != (spare > 0):
-		_relist(material, building)
-		if output: _relist(material + _free.size(), building)
+	if _offer_index[material].has(holder) != (spare > 0):
+		_relist(material, holder)
+		if output: _relist(material + _free.size(), holder)
 	var dirty := 1 << material if _queued[material] > 0 else 0
 	var outputs := material + _free.size()
 	if output and _queued[outputs] > 0: dirty |= 1 << outputs
@@ -52,7 +52,7 @@ func post(building: Depot, material: int, spare: int, spare_delta: int, unmet_de
 		Scheduler.wake(_task)
 
 # A storage's room is now `room`, changed by `delta`, for each material in `allowed`.
-func post_room(building: Depot, allowed: int, room: int, delta: int) -> void:
+func post_room(holder: StockHolder, allowed: int, room: int, delta: int) -> void:
 	var materials := _free.size()
 	var relist := (room > 0) != (room - delta > 0)
 	var dirty := 0
@@ -60,7 +60,7 @@ func post_room(building: Depot, allowed: int, room: int, delta: int) -> void:
 		if allowed & (1 << material) == 0: continue
 		_room[material] += delta
 		var line := material + Line.ROOM * materials
-		if relist: _relist(line, building)
+		if relist: _relist(line, holder)
 		if delta > 0 and _queued[line] > 0: dirty |= 1 << line
 	if dirty:
 		_dirty |= dirty
@@ -73,27 +73,27 @@ func available(material: int, priority: int, outputs := false) -> int:
 	return mini(free, _free_outputs[material]) if outputs else free
 
 # The supplier of `material` nearest `to`, if a building at `priority` may take any.
-func nearest_source(material: int, to: Vector3, priority: int, exclude: Depot, outputs := false) -> Depot:
+func nearest_source(material: int, to: Vector3, priority: int, exclude: StockHolder, outputs := false) -> StockHolder:
 	if available(material, priority, outputs) <= 0: return null
-	var best: Depot = null
+	var best: StockHolder = null
 	var best_distance := INF
-	for building in _offers[material + _free.size() if outputs else material]: # Untyped: a typed loop checks every class.
-		if building == exclude: continue
-		var distance := to.distance_squared_to(building.global_position)
+	for holder in _offers[material + _free.size() if outputs else material]: # Untyped: a typed loop checks every class.
+		if holder == exclude: continue
+		var distance := to.distance_squared_to(holder.global_position)
 		if distance < best_distance:
 			best_distance = distance
-			best = building
+			best = holder
 	return best
 
 # The storage with room for `material` nearest `to`.
-func nearest_room(material: int, to: Vector3) -> Depot:
-	var best: Depot = null
+func nearest_room(material: int, to: Vector3) -> StockHolder:
+	var best: StockHolder = null
 	var best_distance := INF
-	for building in _offers[_line(material, Line.ROOM)]:
-		var distance := to.distance_squared_to(building.global_position)
+	for holder in _offers[_line(material, Line.ROOM)]:
+		var distance := to.distance_squared_to(holder.global_position)
 		if distance < best_distance:
 			best_distance = distance
-			best = building
+			best = holder
 	return best
 
 # Until `material` (or room for it) may have come for it. A job is queued once per line until it's woken.
@@ -142,16 +142,16 @@ func _think(_delta: float) -> void:
 			_wake(line, p, ceili(can / float(LOAD)))
 			free -= _unmet[material * PRIORITIES + p]
 
-# Adds a building to the line's list, or takes it out.
-func _relist(line: int, building: Depot) -> void:
-	var index: int = _offer_index[line].get(building, -1)
+# Adds a holder to the line's list, or takes it out.
+func _relist(line: int, holder: StockHolder) -> void:
+	var index: int = _offer_index[line].get(holder, -1)
 	if index < 0:
-		_offer_index[line][building] = _offers[line].size()
-		_offers[line].append(building)
+		_offer_index[line][holder] = _offers[line].size()
+		_offers[line].append(holder)
 		return
-	var last: Depot = _offers[line].pop_back()
-	_offer_index[line].erase(building)
-	if last != building:
+	var last: StockHolder = _offers[line].pop_back()
+	_offer_index[line].erase(holder)
+	if last != holder:
 		_offers[line][index] = last
 		_offer_index[line][last] = index
 

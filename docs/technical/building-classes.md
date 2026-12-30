@@ -1,6 +1,6 @@
 # Building Classes
 
-**Status:** In progress (built 2026-12-27, in two steps: `Interactable` with `ResourceSpawn` on it, then `StockHolder` with `Cart` and `GroundPile` on it; step 1's names and type checks revised 2026-12-28; step 2's revision, which renames `Depot` to `StockHolder`, decided 2026-12-28, not built yet: the code still says `Depot`)
+**Status:** Done (built 2026-12-27, in two steps: `Interactable` with `ResourceSpawn` on it, then `StockHolder` with `Cart` and `GroundPile` on it; step 1's names and type checks revised 2026-12-28; step 2's revision, which renamed `Depot` to `StockHolder`, built 2026-12-29)
 **Roadmap phase:** 5 (after the pulled cart, before scope 8)
 
 ## Summary
@@ -42,8 +42,8 @@ Interactable (StaticBody3D)      something units walk up to and use
 | `units_for_order(units)` | `RTSOrder.set_target_interactable` | all of them | `Cart`: its puller, or the nearest that may pull it |
 
 - **Names say what they cover** (decided 2026-12-28). Members that cover every `Interactable` don't say "building". Names only for real buildings keep it: `Map.buildings`, `building_placed`, `building_constructed`, `building_remove_last`, `start_building_placement`. So does the `BUILDING` collision layer.
-- **`StockHolder`, not `Depot`** (decided 2026-12-28, not built yet). "Depot" sounds like a storage building, but the class also covers mines, sites, carts and piles.
-- **`Logistics` says `holder`, not `building`** (decided 2026-12-28, not built yet), for its parameters and variables, typed `StockHolder`. The loop variables in `nearest_source` and `nearest_room` are renamed but stay untyped ([Risks](#risks)). `Hauler.building` and `Job.workplace` keep their names, since workers belong to real buildings.
+- **`StockHolder`, not `Depot`** (decided 2026-12-28). "Depot" sounds like a storage building, but the class also covers mines, sites, carts and piles.
+- **`Logistics` says `holder`, not `building`** (decided 2026-12-28), for its parameters and variables, typed `StockHolder`. The loop variables in `nearest_source` and `nearest_room` stay untyped ([Risks](#risks)). `Hauler.building` and `Job.workplace` keep their names, since workers belong to real buildings.
 - **Tools aren't on `Interactable`** (decided 2026-12-28): `item_data` and `get_item_type` are on `ResourceSpawn` (the tool it needs) and `ResourceBuilding` (the tool it hands out), the only two that use them.
 - **`assign_worker` stays in one place,** on `Interactable`, using `work_job`, `has_slot_for` and `make_room`, which offer nothing by default. `Building` and `ResourceSpawn` override those three; `Cart` overrides `assign_worker` itself, as now.
 - **Hooks keep the order.** The `type` setter calls `_type_changed()`, where `StockHolder` takes the type's priority and applies the type (`_apply_type`: a `Building` makes its jobs first, and a site takes its cost instead of the type's storage). `remove()` and `_exit_tree` call `_leave()`, where a `StockHolder` leaves its faction's lists: before `removed` is emitted, so no worker freed by it takes its load back there.
@@ -65,7 +65,7 @@ Interactable (StaticBody3D)      something units walk up to and use
 Two refactors, each keeping behavior the same and on its own:
 
 1. *(built 2026-12-27, revised 2026-12-28)* **`Interactable`,** with `ResourceSpawn` moved onto it. The revision: tools off it, its members renamed, and methods to override in place of type checks.
-2. *(built 2026-12-27 as `Depot`; revision decided 2026-12-28, not built yet)* **`StockHolder`,** with `Cart` and `GroundPile` moved onto it. The revision: `Depot` (`world/depot.gd`) renamed, in `benchmarks/` too, and `building` renamed `holder` in `Logistics`.
+2. *(built 2026-12-27 as `Depot`, revised 2026-12-29)* **`StockHolder`,** with `Cart` and `GroundPile` moved onto it. The revision: `Depot` (`world/depot.gd`) renamed, in `benchmarks/` too, and `building` renamed `holder` in `Logistics`.
 
 **Done when:** both are in, with their revisions; `building.gd` has no code only a cart, pile or spawn uses; the tests below pass with only their types changed; and the measured costs are unchanged.
 
@@ -130,6 +130,19 @@ Two refactors, each keeping behavior the same and on its own:
 | `crowd500`, scheduler time per step (mean of 3 runs) | 0.798 ms | 0.799 ms |
 
 - Every test above gives the same results as before the revision, the failure now and then in `--test-outputs` (fixed later that day, above) included, and nothing leaks. The `map_0` script gives the same text on both versions.
+- **Step 2's revision (2026-12-29): costs unchanged,** before → after:
+
+| Measured | Before | After |
+|---|---|---|
+| The nearest of 30 stone sources (median of 4 runs; single runs 4.52–4.73) | 4.59 µs | 4.70 µs |
+| A stock change posted on the board (median of 4 runs) | 1.72 µs | 1.71 µs |
+| A stock change at a storage (median of 4 runs) | 2.97 µs | 2.95 µs |
+| A reservation made or given back (median of 4 runs) | 1.08 µs | 1.11 µs |
+| `--test-funnel`, Full, stone per game s (1 run) | 333.3 | 330.3 |
+| `crowd500`, average / p99 frame (mean of 2 runs) | 2.42 / 6.69 ms | 2.40 / 6.73 ms |
+| `crowd500`, scheduler time per step (mean of 2 runs) | 0.793 ms | 0.808 ms |
+
+- Every test above gives the same results as before the revision, and nothing leaks. `--test-build-menu` varies from run to run on both versions: its last mine sometimes can't be placed (3 of 20 runs before, 7 of 20 after), and Jolt often prints `ref_count <= 0` (18 and 15 of 20).
 
 ## Implementation notes
 
